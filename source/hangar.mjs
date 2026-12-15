@@ -1,0 +1,115 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { createHash } from 'node:crypto'
+import { Resvg } from '@resvg/resvg-js'
+import { page } from './page.cjs'
+import { testHangar } from './test-hangar.mjs'
+import { default as pkg } from './package.json' with { type: 'json' }
+
+const releases = path.resolve(import.meta.dirname, '../artifacts/hangar')
+const sha = bytes => createHash('sha256').update(bytes).digest('hex')
+const help = 'node source/hangar.mjs <KX-07 构建实体目录> <另一机体构建实体目录> [...]'
+
+// 从通过浏览器回归的单机成果取材。每个入口重新渲染，哈希资源原样复用。
+function machine(dir, write) {
+  if (!fs.lstatSync(dir).isDirectory()) throw Error('请传入构建实体目录，可先用 realpath 解析 ' + dir)
+  const report = JSON.parse(fs.readFileSync(path.join(dir, 'checks/report.json')))
+  if (report.localOnly) throw Error('仅本地学习的构建不能加入机库')
+  if (report.browserTest !== true || report.version !== pkg.version) {
+    throw Error(dir + ' 需要以当前版本执行 build --test')
+  }
+  function verified(file) {
+    const src = path.join(dir, file)
+    if (!fs.lstatSync(src).isFile()) throw Error('需要普通文件 ' + src)
+    const bytes = fs.readFileSync(src)
+    if (sha(bytes) !== report.sha256[file]) throw Error('文件摘要与构建记录不符 ' + src)
+    return bytes
+  }
+  const { id, name, latin, height, concept, localOnly } = JSON.parse(verified('checks/machine.json'))
+  if (localOnly) throw Error('仅本地学习的机体不能加入机库')
+  const { parts } = report
+  if (!/^[A-Z][A-Z0-9-]{1,9}$/.test(id) || id !== report.id || !Number.isInteger(parts) ||
+      !Number.isFinite(height) || !/^[\p{Script=Han}A-Za-z0-9·]{1,6}$/u.test(name) || !/^[A-Z][A-Z0-9-]{0,13}$/.test(latin)) {
+    throw Error('机体配置与构建信息无效 ' + dir)
+  }
+  const assets = {}
+  for (const file of Object.keys(report.sha256).filter(f => f.startsWith('dist/'))) {
+    const key = file.slice(5)
+    if (key === 'index.html') continue
+    if (key !== 'licenses.txt' && !/^[\w-]+-[a-f0-9]{12}\.(png|jpg|js|css|svg|woff2)$/.test(key)) {
+      throw Error('不支持的站点资源 ' + file)
+    }
+    write(key, verified(file))
+    const match = key.match(/^mechaidoll-[a-f0-9]{12}\.(js|css|svg)$/)
+    if (match) assets[match[1] === 'svg' ? 'logo' : match[1]] = './' + key
+  }
+  const item = { id, name, latin, height, parts, concept, url: id === 'KX-07' ? './' : './' + id.toLowerCase() + '.html' }
+  if (page(item, parts, assets) !== verified('dist/index.html').toString()) {
+    throw Error('单机页面与当前模板不一致，请重新构建 ' + id)
+  }
+  function thumbnail(prefix, bytes, w, h) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}"><image width="${w}" height="${h}" xlink:href="data:image/png;base64,${bytes.toString('base64')}"/></svg>`
+    const png = new Resvg(svg, {font:{loadSystemFonts:false}}).render().asPng()
+    const file = prefix + '-' + sha(png).slice(0, 12) + '.png'
+    write(file, png)
+    return './' + file
+  }
+  item.image = thumbnail('bay', verified('checks/iso.png'), 400, 512)
+  if (report.style) {
+    const style = JSON.parse(verified('checks/style.json')).id
+    const {front} = JSON.parse(verified('checks/measure.json'))
+    if (style !== report.style.id || !/^[a-z][a-z0-9-]{1,31}$/.test(style) || front === undefined) {
+      throw Error(id + ' 需要重新构建风格与正视标点')
+    }
+    const png = verified('checks/front.png')
+    const src = thumbnail('front', png, png.readUInt32BE(16)/2, png.readUInt32BE(20)/2)
+    item.style = style
+    item.front = {src, p:front?.map(pair => pair.map(n => n/2)) ?? null}
+  }
+  return { item, assets }
+}
+
+async function build(dirs) {
+  if (dirs.length < 2) throw Error(help)
+  fs.mkdirSync(releases, {recursive:true})
+  const stage = fs.mkdtempSync(path.join(releases, '.build-'))
+  const dist = path.join(stage, 'dist')
+  const sha256 = {}
+  function write(name, bytes) {
+    const file = 'dist/' + name, hash = sha(bytes)
+    if (sha256[file] === hash) return
+    if (sha256[file]) throw Error('同名资源内容冲突 ' + name)
+    fs.writeFileSync(path.join(dist, name), bytes, {flag:'wx'})
+    sha256[file] = hash
+  }
+  try {
+    fs.mkdirSync(dist)
+    const builds = dirs.map(dir => machine(dir, write))
+    const machines = builds.map(b => b.item)
+    if (machines[0].id !== 'KX-07') throw Error('请将 KX-07 作为根路径的首台机体')
+    const urls = new Set(['./index.html'])
+    for (const {item, assets} of builds) {
+      if (urls.has(item.url)) throw Error('重复编号或入口冲突 ' + item.id)
+      urls.add(item.url)
+      write(item.url.slice(2) || 'index.html', page(item, item.parts, assets, machines))
+    }
+    const report = { version: pkg.version, machines, sha256 }
+    await testHangar(dist, report)
+    fs.mkdirSync(path.join(stage, 'checks'))
+    fs.writeFileSync(path.join(stage, 'checks/report.json'), JSON.stringify({...report, browserTest:true}, null, 2) + '\n')
+    const latest = path.join(releases, 'latest')
+    const old = fs.lstatSync(latest, {throwIfNoEntry:false})
+    if (old && !old.isSymbolicLink()) throw Error('latest 已有用户文件，未覆盖')
+    const name = new Date().toISOString().replace(/[:.]/g, '-')
+    const pointer = path.join(releases, '.latest-' + process.pid)
+    fs.renameSync(stage, path.join(releases, name))
+    fs.symlinkSync(name, pointer, 'dir')
+    fs.renameSync(pointer, latest)
+    console.log('机库通过核验，发布目录', path.join(releases, name, 'dist'))
+  } finally {
+    fs.rmSync(stage, {recursive:true, force:true})
+  }
+}
+
+if (process.argv[2] === '--help') console.log(help)
+else build(process.argv.slice(2)).catch(e => { console.error(e.message); process.exitCode = 1 })

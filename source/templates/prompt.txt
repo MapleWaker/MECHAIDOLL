@@ -1,0 +1,15 @@
+Create a NEW original mecha, {{id}} / {{latin}}, {{height}} mm overall. Give it its own silhouette, sensor design, mission hardware, markings and color scheme. Exclude existing characters, franchise emblems, V-fin crests, weapons and handheld props.
+
+{{styleBrief}}
+
+UNIQUE TO THIS MACHINE
+- Task and original visual motif [role and one mechanical shape derived from the task]
+- Proportions [choose the body proportions for this machine's role and movement, respecting any specified measurements]
+- Head and sensors [upper contour and one sensor architecture]
+- Identity in three views [front landmark, profile break, rear equipment with exact count and mounting]
+- Moving equipment, if present [what stays fixed, which plates pivot or slide, hinge or rail locations, clearance when stowed]. Show one consistent assembled state with readable joints and seams in all views.
+- Paint distribution [main shell, secondary color masses, joint finish consistent with the style, small signal accent]
+- Asymmetry [robot's own left and right, or none]
+
+SHEET
+One high-resolution landscape 16:9 sheet. Exactly three equally large full-body orthographic projections in one row, FRONT, SIDE from the robot's own left with nose pointing to page left, BACK. Same design, stance, scale, crown level, sole baseline, part boundaries, paint and left/right identity in all three. Neutral white paper with clean gaps between views. Keep the outer contours unobstructed. Omit perspective, cast shadows on paper, scenic props, extra poses, callouts and exploded insets. Title "{{id}} / {{latin}}" and small view labels in margins only. No guessed dimensions or printed color codes.

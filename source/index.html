@@ -1,0 +1,170 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f4f5f7">
+<title>MECHAIDOLL 机偶工坊 · {{id}} {{name}} | MapleWaker</title><style>/*STYLE*/</style></head>
+<body>
+<header>
+ <div class="brandBlock">
+  <button id="aboutOpen" aria-haspopup="dialog" aria-controls="about" aria-label="关于 MECHAIDOLL 机偶工坊 · 枫唤 MapleWaker" title="关于机偶工坊">
+   <span class="brand"><svg viewBox="0 0 40 38" aria-hidden="true"><path fill="#fa5422" d="m20 0 18 9.8v9.4l-7 3.9v-9.2L20 8 9 13.9v9.2l-7-3.9V9.8z"/><path fill="currentColor" d="m2 23 11 5.9V17.1l7-4 7 4v11.8L38 23v5.1L22 37V20.6l-2-1.1-2 1.1V37L2 28.1z"/></svg>MECH<span>AI</span>DOLL</span>
+   <span class="byline" lang="en">{{leaf}} by MapleWaker</span>
+  </button>
+  {{switcher}}
+ </div>
+ <nav class="switch"><button id="assemble" class="active">@box 组装视图</button><button id="explode">@boxes 拆解视图</button><button id="motionOpen" hidden aria-pressed="false">@activity 动作试玩</button></nav>
+ <div class="actions"><button class="ic" id="undo" title="撤销涂装  ⌘ Z" disabled>@undo-2</button><button class="ic" id="redo" title="重做涂装  ⇧ ⌘ Z" disabled>@redo-2</button><i class="sep"></i>
+ <button class="outline" id="styleOpen" title="造型风格" aria-label="造型风格" aria-haspopup="dialog" aria-controls="stylePanel">@swatch-book<span>风格</span></button>
+ <button class="outline" id="blueprints" title="查看设计图">@book-open<span>设计图</span></button><button class="primary" id="export" aria-expanded="false" title="导出">@download<span>导出</span>@chevron-down</button></div>
+</header>
+<main>
+ <div id="stage">
+   <div id="platform"><div class="pad-ring"></div><div class="shadow"></div><div class="drive-only" id="track"></div></div>
+   <canvas id="model" aria-label="可旋转的 {{id}} {{name}}三维模型" tabindex="0"></canvas>
+   <div class="drive-only" id="driveSettings">
+    <select id="terrain" aria-label="选择路面"><option value="flat">平地</option><option value="slope">斜坡</option><option value="stairs">台阶</option><option value="hurdle">矮障</option></select>
+    <button id="strafe" aria-pressed="false" title="保持朝向，侧移或后退">@move-horizontal 平移</button>
+    <button id="nudge" title="连续轻推可触发倒地起身">@hand 轻推</button>
+   </div>
+   <div class="hero"><div class="kicker"><b></b><b></b><b></b> {{id}}</div><h1>{{latin}}</h1><span>{{spaced}}</span> <em> / </em> <span>{{height}} MM</span></div>
+   <svg class="axis" id="axis" viewBox="-44 -44 88 88" role="img" aria-label="坐标轴"></svg>
+   <output id="zoomTag" hidden></output>
+   <svg id="callout" aria-hidden="true"><path id="wire"/><circle id="pin" r="5.2"/><circle id="dot" r="2.5"/><g id="label"><rect width="116" height="29" x="0" y="0" rx="6"/><text id="annoId" x="10" y="19"></text><text id="annoText" x="43" y="19"></text></g></svg>
+   <button id="exitSolo" hidden>@arrow-left 返回整机</button>
+   <div class="drive-only" id="drivePad">
+    <div id="stick" aria-label="拖动摇杆移动，推到底奔跑"><b></b></div>
+    <button id="leap">@chevrons-up 跳跃</button>
+   </div>
+   <div class="dock">
+    <div id="bar">
+     <div class="transport motion-only">
+      <button id="motionPlay" class="ic" aria-label="播放">@play @pause</button>
+      <input type="range" id="motionTime" aria-label="动作进度" min="0" max="1000" value="0">
+      <output id="motionStamp"></output>
+     </div>
+     <div class="drive-only" id="telemetry">@gamepad-2 <span id="locomotion"></span><button id="exitDrive">退出驾驶</button></div>
+     <button class="ic motion-only" id="sound" aria-pressed="false" title="开启机械声" aria-label="开启机械声">@volume-x @volume-2</button>
+     <div class="decomp">@layers-2<span>拆解度</span><input type="range" min="0" max="100" value="0" id="range" aria-label="拆解程度"><output id="percent">0%</output></div>
+     <i class="sep"></i><button class="ic" id="minus" title="缩小">@minus</button><button class="ic" id="plus" title="放大 · 右键拖动可平移">@plus</button><button class="ic" id="fit" title="重置视角 · 快捷键 0">@scan</button><button class="ic" id="spin" title="自动旋转">@rotate-3d</button><button class="ic" id="view" title="正交视图与视角" aria-expanded="false">@cuboid</button>
+    </div>
+    <div class="hints"><span>@mouse-left 拖动旋转</span><i></i><span>@mouse 滚轮缩放</span><i></i><span>@mouse-pointer-2 点击选件</span></div>
+    <div class="hints motion-only"><span>@move 拖动机体摆姿势</span><i></i><span>@rotate-3d 拖动空白转视角</span><i></i><span>@keyboard 空格 播放 / 暂停</span></div>
+    <div class="hints drive-only"><span>@keyboard WASD 移动</span><i></i><span>Shift 奔跑</span><i></i><span>空格 跳跃</span></div>
+   </div>
+ </div>
+ <div class="mobile"><button id="showTree">@layers 零件</button><button id="showPaint">@paint-bucket 涂装</button></div>
+ <aside class="left panel">
+  <div class="panelhead">@layers 零件列表 <small id="partsCount">{{count}}</small><button class="ic" id="allVisible" title="显示全部零件">@eye</button><button class="ic close">@x</button></div>
+  <div id="tree"></div>
+ </aside>
+ <aside class="right panel">
+  <div class="panelhead">@paint-bucket 零件涂装<button class="ic" id="reset" title="恢复所选零件的原始涂装">@rotate-ccw</button><button class="ic close">@x</button></div>
+  <div class="paintBody">
+   <div id="selected"><canvas id="mini" width="176" height="152"></canvas><div><div class="partname" id="partName"></div><span id="partCode"></span></div><button class="ic" id="solo" title="单独查看当前零件">@scan-eye</button></div>
+   <div class="sectiontitle">涂装颜色<span class="spacer"></span><button id="sync" aria-pressed="false" title="同时更改原始主色相同的零件">同色联动<i></i></button></div>
+   <div id="swatches"></div>
+   <div id="custom"><input type="color" id="color" title="自定义颜色" aria-label="自定义颜色"><i class="sep"></i><input id="hex" spellcheck="false" aria-label="十六进制色值" maxlength="7"><button id="picker" class="ic" title="选择颜色">@pipette</button></div>
+   <div class="sectiontitle">表面材质</div>
+   <div id="materials"><button data-finish="matte"><b></b>哑光</button><button data-finish="gloss"><b></b>亮光</button><button data-finish="metal"><b></b>金属</button></div>
+   <div id="presets"><div class="sectiontitle">整机配色<button id="revert" title="恢复整机出厂涂装">恢复原色</button></div><div id="kits"></div></div>
+  </div>
+ </aside>
+ <div class="mobile motion-only"><button id="showClips">@activity <span>动作</span> @chevron-up</button><button id="touchDrive" title="自由驾驶" aria-label="自由驾驶">@gamepad-2</button><button id="showJoints">@sliders-horizontal <span>关节</span> @chevron-up</button></div>
+ <aside class="panel motion-only" id="clips">
+  <div class="panelhead">@activity 动作库<button class="ic close" aria-label="关闭动作库">@x</button></div>
+  <div class="clip-body">
+   <div id="clipTabs"><button id="presetsTab" aria-pressed="true">预设</button><button id="myClips" aria-pressed="false">自编 <span id="frameCount">00</span></button></div>
+   <div id="libraryPane">
+    <select id="category" aria-label="动作分类"></select>
+    <div id="clipList"></div>
+    <template id="clipIcons">@footprints @wind @chevrons-up @hand @scan-face @move-horizontal @person-standing @move-up @handshake @smile</template>
+    <details id="layers"><summary>@layers-2 叠加动作</summary>
+     <label>手臂<select id="armLayer" aria-label="叠加手臂动作"><option value="">跟随主动作</option></select></label>
+     <label>头部<select id="headLayer" aria-label="叠加头部动作"><option value="">跟随主动作</option></select></label>
+    </details>
+   </div>
+   <div id="timeline" hidden>
+    <form id="phrase"><input id="words" type="text" maxlength="96" placeholder="边走边挥手，然后点头" aria-label="用动作名称编排"><button title="按文字追加关键帧" aria-label="按文字追加关键帧">@wand-sparkles</button></form>
+    <div class="sectiontitle">关键帧 <output id="sequenceLength"></output><span class="spacer"></span>
+     <button id="undoFrame" disabled title="撤销编排" aria-label="撤销编排">@undo-2</button>
+     <button id="redoFrame" disabled title="重做编排" aria-label="重做编排">@redo-2</button>
+    </div>
+    <div id="frameRail" aria-label="关键帧列表"></div>
+    <p id="frameHint">摆好姿势或暂停预设，记下第一帧。</p>
+    <div class="frame-row">
+     <button id="addFrame">@diamond-plus 记一帧</button>
+     <button id="replaceFrame" disabled title="用当前姿势更新选中的帧">@replace 更新</button>
+     <button id="deleteFrame" disabled title="删除当前帧" aria-label="删除当前帧">@trash-2</button>
+    </div>
+    <label for="frameDuration">到下一帧 <output id="durationValue">0.8 s</output></label>
+    <input id="frameDuration" type="range" min="200" max="3000" value="800" step="100" disabled>
+    <button id="playSequence" disabled>@play 循环试播</button>
+    <div class="frame-row"><button id="importMotion" title="追加动作 JSON 或 BVH，导入备份会替换收藏和草稿，可撤销">@folder-open 导入</button><button id="exportMotion" disabled title="导出动作 JSON">@download 导出</button></div>
+    <input id="motionFile" type="file" accept="application/json,.json,.bvh" hidden>
+    <details id="curveTools" hidden><summary>过渡曲线</summary>
+     <select id="easing" aria-label="过渡方式"><option value="auto">自动平滑</option><option value="linear">匀速</option><option value="ease">缓入缓出</option><option value="custom">自定贝塞尔</option></select>
+     <svg id="curvePlot" viewBox="-8 -8 116 116" aria-label="调节贝塞尔曲线" hidden>
+      <path d="M0 0H100V100H0Z M50 0V100 M0 50H100"/>
+      <path id="handles"/><path id="curveLine"/>
+      <circle cx="25" cy="90" r="6" tabindex="0" aria-label="起点控制柄"/><circle cx="75" cy="10" r="6" tabindex="0" aria-label="终点控制柄"/>
+     </svg>
+    </details>
+    <details id="shelf"><summary>@bookmark 动作收藏</summary>
+     <div class="shelf-row"><input id="takeName" maxlength="32" placeholder="动作名称" aria-label="动作名称"><button id="keepTake" disabled>收藏</button></div>
+     <div id="takes"></div>
+     <div class="shelf-row"><button id="clearTake">新建动作</button><button id="saveBook">备份全部</button></div>
+    </details>
+   </div>
+   <div class="sectiontitle">播放速度</div>
+   <div id="rates"><button data-rate="0.25">¼×</button><button data-rate="0.5">½×</button><button data-rate="1" aria-pressed="true">1×</button><button data-rate="1.5">1.5×</button></div>
+   <button id="drive">@gamepad-2 自由驾驶</button>
+  </div>
+ </aside>
+ <aside id="joints" class="panel motion-only">
+  <div class="panelhead">@move-3d 关节调节 <small>14</small><button class="ic close" aria-label="关闭关节调节">@x</button></div>
+  <div class="joint-body">
+   <section id="mechanismTools" aria-label="机械联动" hidden>
+    <div class="mechanism-head">@cog <select id="mechanismPick" aria-label="选择机构"></select><output id="mechanismPercent" for="mechanismValue" aria-live="off"></output></div>
+    <input type="range" id="mechanismValue" min="0" max="100">
+    <div class="pose-tools" id="mechanismPresets"><button data-value="0"></button><button data-value="50"></button><button data-value="100"></button></div>
+   </section>
+   <div id="jointMap" aria-label="按正视图选择关节">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+     <g id="rightHalf"><path d="M100 13H88L79 19L73 5L77 24L76 35L87 46L100 48 M100 54H80L73 58L79 84L100 91 M100 99H82L76 114L90 119L100 115 M72 53L51 49L43 58L52 76L68 71Z M53 76L48 88L60 90L65 75Z M46 91L39 110L51 115L59 94Z M40 114L39 124L48 126L52 118Z M78 118L71 135L83 140L91 121Z M72 139L63 148L61 166L76 169L83 147Z M61 171L52 186L66 187L76 181L76 172Z"/></g>
+     <use href="#rightHalf" transform="translate(200 0) scale(-1 1)"/>
+     <path d="M85 27L100 31L115 27M90 75H110" fill="none"/>
+    </svg>
+   </div>
+   <div class="joint-tools">
+    <select id="jointPick" aria-label="选择关节"></select>
+    <button id="mirror" aria-pressed="false" title="编辑时同步另一侧同名关节">@flip-horizontal-2 镜像</button>
+    <button class="ic" id="resetJoint" title="当前关节归零" aria-label="当前关节归零">@rotate-ccw</button>
+   </div>
+   <div id="jointAxes"></div>
+   <details id="fineTools" hidden><summary id="fineTitle"></summary><div id="fineAxes"></div></details>
+   <div id="locks"><button id="lockFeet" aria-pressed="false" title="锁住双脚，拖动腰部移动身体">@footprints 锁脚</button><button id="pinL" aria-pressed="false">定左手</button><button id="pinR" aria-pressed="false">定右手</button></div>
+   <output id="clearance" role="status"></output>
+   <div class="pose-tools"><button id="restPose">@person-standing 恢复站姿</button><button id="captureFrame">@diamond-plus 记一帧</button></div>
+  </div>
+ </aside>
+ <div id="toast" role="status"></div>
+</main>
+<div class="popover" id="exportMenu" hidden><button id="saveImg">@image <span>当前视图</span> PNG</button><button id="saveGlb">@box <span>三维模型</span> GLB</button><button id="saveAnimation" class="motion-only">@clapperboard <span>带动画的模型</span> GLB</button><button id="saveParts">@table-2 <span>零件尺寸表</span> CSV</button><hr><button id="saveKit">@save <span>保存涂装</span> JSON</button><button id="loadKit">@folder-open <span>载入涂装</span> JSON</button></div>
+<div class="popover" id="views" hidden><button data-view="iso">默认视角</button><button data-view="front">正视图</button><button data-view="side">侧视图</button><button data-view="back">后视图</button><button data-view="top">俯视图</button></div>
+<input type="file" id="import" accept="application/json,.json" hidden>
+<dialog id="about" aria-labelledby="aboutTitle" itemscope itemtype="https://schema.org/WebApplication">
+ <div class="about-cover">
+  <img id="aboutModel" loading="lazy" alt="">
+  <button class="ic" id="aboutClose" aria-label="关闭关于机偶工坊" autofocus>@x</button>
+  <h2 id="aboutTitle"><span itemprop="name">MECH<i>AI</i>DOLL</span>机偶工坊 <small>v<span itemprop="softwareVersion">{{version}}</span></small></h2>
+  <p>我们希望机甲之于 3D 游戏，<br>就像像素画之于 2D 游戏。</p>
+ </div>
+ <div class="about-org" itemprop="publisher" itemscope itemtype="https://schema.org/Organization">
+  {{leaf}}
+  <div><small>项目组织</small><strong itemprop="alternateName">枫唤</strong> <span lang="en" itemprop="name">MapleWaker</span></div>
+  {{website}}
+ </div>
+</dialog>
+{{hangar}}
+<dialog id="stylePanel" aria-label="机甲风格工坊"></dialog>
+<dialog id="blue"><div class="sheetbar"><strong>{{id}}</strong><button id="sheetBtn" class="active">建模基准图</button><button id="conceptBtn">概念设定图</button><button id="detailBtn">零件详图</button><select id="detailList" aria-label="切换零件详图" hidden></select><div class="spacer"></div><button class="ic" id="shrink" title="缩小">@minus</button><button id="actual" title="适合窗口">100%</button><button class="ic" id="enlarge" title="放大">@plus</button><i class="sep"></i><button class="ic" id="saveSheet" title="下载原图">@download</button><button class="ic" id="closeSheet" title="关闭">@x</button></div>
+ <div id="paper"><img alt="{{name}}建模基准图" draggable="false"></div><div id="caption"></div>
+</dialog>
+<script>/*APP*/</script></body></html>

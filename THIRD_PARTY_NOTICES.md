@@ -1,0 +1,55 @@
+# 素材与第三方许可说明
+
+MECHAIDOLL 的自有代码（含机体建模脚本）、配置、技能、提示词及文档采用 [MIT](LICENSE)。六台示例机体的美术、模型及演示素材采用 [CC BY 4.0](ASSETS.md)，作者署名 vv4k3r。[轮廓对照工具](source/compare/LICENSE)保留 ISC 许可，仅用于本地构建。其他依赖遵循各自许可。
+
+## 组织标志
+
+[枫叶标志](source/templates/maplewaker.svg)来自[枫唤 MapleWaker 官网](https://www.maplewaker.com/assets/logo.svg)，署名 MapleWaker。按项目方要求，原版 SVG 随 MECHAIDOLL 源码、手册和工作台分发，用于标识项目组织。构建时内嵌图像，无需访问官网。标志的使用范围见[素材清单](ASSETS.md#maplewaker--枫唤)。
+
+## 机体与设定图
+
+六台机体用 JavaScript 描述造型。KX-07 的机体文件位于 `source/src/`，包括 `geometry.js`、`helmet.js`、`body.js`、`arms.js`、`legs.js`、`offsets.js`、`machine.json` 和 `layout.json`。其余五台的造型、配置、提示词与标定说明位于 [models](models)。
+
+| 机体 | 图像输入与来源记录 |
+| --- | --- |
+| KX-07 红隼 | [设定图](models/KX-07/KX-07-Concept.jpg)经 vv-nb 的 Antigravity 通道生成，见[红隼说明](README.zh-CN.md#首台机体-kx-07-红隼)。 |
+| DS-02 澜鲸 | [第三版设定](models/DS-02/notes.md)由 Antigravity 基于第二版调整背部。记录中没有可核实的模型 ID。 |
+| GL-03 镇岳 | [设定图](models/GL-03/notes.md)由 Antigravity 按风格和提示词生成。记录中没有可核实的模型 ID。 |
+| QF-04 青钛剑仙 | [02B 定稿](models/QF-04/master-02B.png)与[辅助三视图](models/QF-04/concept.png)分别留档。[制作记录](models/QF-04/notes.md)明确了三视图经 Gemini API 生成，定稿的图片元数据含 OpenAI 与 ChatGPT 标记。 |
+| AY-05 岚翎 | [03 版定稿](models/AY-05/notes.md)经 Gemini API 生成，结合了两款先前方案的设计。 |
+| SF-06 绯曜 | [01A 正视图](models/SF-06/notes.md)截自 Nano Banana 3 API 生成的三案原稿。 |
+
+红隼的 GLB、CSV、基准图、`source/assets/` 组件缩略图和 `source/fallback.png` 由模型导出。构建时会将机体设定图写入静态站并嵌入离线文件。作者已确认上述素材的再分发权限，具体范围见[机体资产许可](ASSETS.md)。生成工具名称只记录来源。
+
+## AY-05 实机演示
+
+[完整视频](models/AY-05/AY-05-demo.mp4)和[动态预览](models/AY-05/AY-05-preview.webp)署名 vv4k3r，按 [CC BY 4.0](ASSETS.md) 分发。视频在 Chrome 中通过脚本操作本仓库构建的 AY-05 岚翎，剪辑了拆装、涂装、羽翼联动和穿环训练。声音来自工坊内置音效。动态预览节选自同一次录制，部分片段加速并移除声音。
+
+## 随网页分发的依赖
+
+[构建脚本](source/build.cjs)从安装包读取许可原文，并附上 [Three.js 上游组件的署名与许可](source/templates/licenses/three-notices.txt)。静态站保留 `dist/licenses.txt`，离线版将其嵌入 `MECHAIDOLL.html` 的 `#licenses` 元素。图纸渲染使用本机系统字体，构建脚本只打包表中的 Web 字体。
+
+| 组件 | 锁定版本 | 随包许可 |
+| --- | --- | --- |
+| three | 0.180.0 | MIT |
+| n8ao | 2.1.1 | LICENSE 为 CC0-1.0，包元数据为 ISC，见下文 |
+| postprocessing | 6.39.6 | Zlib |
+| lucide-static | 1.91.0 | ISC，源自 Feather 的图标另附 MIT 声明 |
+| @fontsource/barlow、@fontsource/barlow-condensed、@fontsource/space-grotesk | 5.3.1 | OFL-1.1 |
+| @fontsource/ibm-plex-mono | 5.3.2 | OFL-1.1 |
+
+Three.js r180 的 [Earcut 实现](https://github.com/mrdoob/three.js/blob/r180/src/extras/lib/earcut.js)复制自 Mapbox Earcut 3.0.1（ISC）。[ConvexHull](https://github.com/mrdoob/three.js/blob/r180/examples/jsm/math/ConvexHull.js) 移植自 Mauricio Poppe 的 quickhull3d（MIT）。[RoomEnvironment](https://github.com/mrdoob/three.js/blob/r180/examples/jsm/environments/RoomEnvironment.js) 基于 Google model-viewer 的 EnvironmentScene（Apache-2.0）。升级 Three.js 时请对照上游源码复核这些声明。
+
+`n8ao` 2.1.1 的 `package.json` 与[锁文件](source/package-lock.json)写有 ISC，随包 `LICENSE`、`README.md` 和[上游许可说明](https://github.com/N8python/n8ao#license)写有 CC0。当前构建完整保留随包的 `LICENSE`。升级依赖时请复核这一差异。
+
+## 仅在构建和测试时使用的直接依赖
+
+| 组件 | 锁定版本 | 包声明 |
+| --- | --- | --- |
+| esbuild | 0.28.2 | MIT |
+| @resvg/resvg-js | 2.6.2 | MPL-2.0 |
+| playwright | 1.66.0 | Apache-2.0 |
+| jpeg-js | 0.4.4 | BSD-3-Clause |
+| pngjs | 7.0.0 | MIT |
+
+完整依赖树见[主工程锁文件](source/package-lock.json)和[轮廓对照工具锁文件](source/compare/package-lock.json)。升级时同步复核版本、许可原文和两个构建目标中的声明。

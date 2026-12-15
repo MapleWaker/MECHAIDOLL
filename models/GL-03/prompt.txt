@@ -1,0 +1,18 @@
+Create a NEW original mecha, GL-03 / ZHENYUE, 160 mm overall. Give it its own silhouette, sensor design, mission hardware, markings and color scheme. Exclude existing characters, franchise emblems, V-fin crests, weapons and handheld props.
+
+DESIGN STYLE / 陶釉 SD (GLAZE SD)
+取白瓷盖罐的圆肩与圈足，借大面积留白表现东方器物的静雅。瓷白釉面之间露出温暖的黄铜关节。
+Silhouette — 大头短身，盔顶如浅盖，肩线沿圆弧下落，胸腹向腰间收窄。前臂和小腿中段饱满，两端收口。双足低平，底缘如圈足微微外撇。
+Face and sensors — 面甲正中开一扇圆形月洞窗，瓷边内嵌墨青色镜片。单枚镜头只亮一点浅青，以镜头朝向传达神态，双颊留白。
+Construction — 胸壳下沿像瓷盖一样扣在腹甲上，沿口留一道细缝。肩、肘、髋、膝露出黄铜轴套，瓷壳在转轴两侧开半圆缺口，留出屈伸空间。
+Material and finish — 瓷白釉面映出连贯的柔亮高光，凹处积釉微泛青。黄铜轴套呈缎面，边缘磨亮。可在领口或腕口点一道青花弦纹，其余瓷面保持素白。
+Avoid — 外挑方肩、尖锐切面、密集刻线、塑料般的死白、通体描金、满铺纹样、仿古裂痕和拟人五官。
+
+UNIQUE TO THIS MACHINE
+- 镇岳, an imposing, squat super-deformed fantasy Chinese mountain gate guardian, a battle-ready armored automaton. Premium designer toy / physical model, realistic studio PBR product rendering with crisp specular reflections. Short, powerful, big helmet, strong silhouette. Upright, feet planted wide, arms hanging slightly out from torso, both fists closed. No cloth, no human wearer.
+- Helmet like the shallow domed lid of a Chinese white porcelain jar with a small stepped brass finial and a single polished cinnabar bead at the very top. A gently flared brim shades a large circular ink-teal moon window with brass inner rim and ONE luminous turquoise iris. Curved ceramic cheek guards, round brass ear bosses.
+- White chest cuirass with a small round cinnabar seal bearing a simple three-peak brass mountain device in relief. Two overlapping rounded ceramic lamellae on each shoulder, flared bell-shaped white gauntlets with a narrow underglaze cobalt-blue double stripe at the cuff, grouped dark finger plates. Short layered tassets at the waist, thick calves, projecting ceramic knee caps, grounded softly rounded boots. On the back one compact circular Chinese bronze mirror pack, concentric raised rims, eight evenly spaced bosses and a central jade cabochon, vertically mounted between the shoulder blades. Mirror only visible on rear and side. All fittings right and left symmetrical.
+- Dominant silky glossy warm porcelain white with pale celadon pooling in recesses, brushed warm antique brass articulations, deep blue-green enamel undersuit. Cinnabar red limited to finial and chest seal, lapis blue fine banding. Restrained, clean, polished with ample undecorated white surfaces. No text printed on any part.
+
+SHEET
+One high-resolution landscape 16:9 sheet. Exactly three equally large full-body orthographic projections in one row, FRONT, SIDE from the robot's own left with nose pointing to page left, BACK. Same design, stance, scale, crown level, sole baseline, part boundaries, paint and left/right identity in all three. Neutral white paper with clean gaps between views. Keep the outer contours unobstructed. Omit perspective, cast shadows on paper, scenic props, extra poses, callouts and exploded insets. Title "GL-03 / ZHENYUE" and small view labels in margins only. No guessed dimensions or printed color codes.

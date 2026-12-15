@@ -1,0 +1,62 @@
+{
+  "id": "DS-02",
+  "name": "澜鲸",
+  "latin": "CETUS",
+  "height": 160,
+  "style": "facet",
+  "selection": "B04",
+  "motion": {
+    "height": 588,
+    "pivots": {
+      "waist": [0, 306, 1],
+      "head": [0, 416, 0],
+      "shaft": [90, 394, -15],
+      "shoulder": [109, 394, -15],
+      "elbow": [125, 330, -24],
+      "wrist": [145.16, 247.25, 5.53],
+      "front": [42, 292, 74],
+      "rear": [40, 292, -46],
+      "skirt": [74.43, 295.08, -1],
+      "hip": [53.57, 247, 0],
+      "knee": [68.044, 175.716, -1.299],
+      "ankle": [95.221, 52, -19.73]
+    },
+    "bindings": {
+      "base": ["D01", "D02", "D03", "D04"],
+      "shaft": ["E01"],
+      "shield": ["E02", "E03", "E04", "E05", "E06"],
+      "upper": ["E07"],
+      "fore": ["E08", "E09", "E10"],
+      "hand": ["E11", "E12", "E13", "E14"],
+      "front": ["D05", "D06"],
+      "frontR": ["D09", "D10"],
+      "rear": ["D08"],
+      "rearR": ["D12"],
+      "skirt": ["D07"],
+      "skirtR": ["D11"],
+      "thigh": ["G01", "G02"],
+      "guard": ["G03", "G06", "G07"],
+      "shin": ["G04", "G05"],
+      "foot": ["G08", "G09", "G10", "G11", "G12", "G13", "G14"]
+    },
+    "sole": ["G11", "G12", "G14"]
+  },
+  "palette": {
+    "white": { "name": "陶瓷白", "hex": "#edf1f6" },
+    "shade": { "name": "深潜钴蓝", "hex": "#235eac" },
+    "dark": { "name": "海沟靛蓝", "hex": "#233958" },
+    "joint": { "name": "石墨灰", "hex": "#353b46" },
+    "ink": { "name": "玄黑", "hex": "#121924" },
+    "orange": { "name": "浮标黄", "hex": "#ffb82a" },
+    "light": { "name": "浮游青", "hex": "#27ebdf" },
+    "steel": { "name": "钛银", "hex": "#90a1b5" },
+    "glass": { "name": "夜海蓝", "hex": "#08273c" }
+  },
+  "calibration": {
+    "top": 110,
+    "baseline": 698,
+    "front": [62, 468, 262],
+    "side": [552, 893, 679],
+    "back": [901, 1293, 1095]
+  }
+}

@@ -1,0 +1,71 @@
+import spec from './machine.json' with { type: 'json' }
+import {T,parts,modules} from './kit.js'
+import {projectedBox} from './model.js'
+
+export function draft(st,p){
+ const cv=document.createElement('canvas')
+ cv.width=3400;cv.height=2320
+ const g=cv.getContext('2d')
+ g.scale(2,2)
+ const ink='#1b2024',paper='#f9faf7',faint='#c3cdce',mid='#5c6973',orange='#f85421'
+ const type=(x,y,str,size=18,color=ink,bold=600,align='left',font='Arial, "PingFang SC", sans-serif')=>{
+  g.fillStyle=color;g.textAlign=align;g.font=bold+' '+size+'px '+font;g.fillText(str,x,y)
+ }
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
+ const line=(x,y,u,v,c,w=1)=>{g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.lineWidth=w;g.strokeStyle=c;g.stroke()}
+ const fmt=x=>(Math.abs(x)<.0005?0:x).toFixed(3)
+ const dot=(x,y)=>{g.fillStyle=orange;g.beginPath();g.arc(x,y,3.1,0,Math.PI*2);g.fill()}
+ function measure(x,y,len,value,vertical=false){
+   g.save();g.translate(x,y)
+   if(vertical)g.rotate(-Math.PI/2)
+   line(-len/2,0,len/2,0,ink,1.2)
+   for(let end of [-len/2,len/2]){line(end,-7,end,10,ink);dot(end,0)}
+   type(0,-9,fmt(value),18,ink,600,'center','IBM,monospace')
+   g.restore()
+ }
+ rect(0,0,1700,1160,paper)
+ type(38,73,spec.id,Math.min(49,215/spec.id.length),ink,800)
+ type(202,73,'/',49,orange,800);type(237,73,p.idCode,49,ink,800)
+ type(393,70,modules[p.mod][1]+' · '+p.label,29)
+ type(1645,47,spec.latin+'   /   COMPONENT DETAIL',17,mid,600,'right')
+ type(1645,77,'零件详图     ·     单位 mm',18,ink,600,'right')
+ const center=p.rest.toArray(),size=p.dims.toArray()
+ type(39,112,'外形尺寸  W × H × D     '+size.map(fmt).join('  ×  '),18,mid)
+ type(764,112,'装配中心  X, Y, Z     '+center.map(fmt).join(' ,  '),18,mid)
+ rect(1490,93,37,21,'#'+p.paint.color.getHexString())
+ type(1645,111,'#'+p.paint.color.getHexString().toUpperCase(),18,ink,600,'right','IBM,monospace')
+ rect(36,135,1628,933,'#f5f7f5')
+ for(let x=50;x<=1660;x+=25)line(x,135,x,1068,'#e3e9e8',.7)
+ for(let y=150;y<=1062;y+=25)line(36,y,1664,y,'#e3e9e8',.7)
+ line(36,135,1664,135,ink,2);line(36,1068,1664,1068,ink,2)
+ line(850,135,850,1068,faint,1.3);line(36,601,1664,601,faint,1.3)
+ const scale=Math.min(640/Math.max(...size),313/Math.max(size[1],size[2]))
+ const cam=[[0,0,'正视图','FRONT',0,1],[Math.PI/2,0,'侧视图','SIDE',2,1],[0,Math.PI/2,'俯视图','TOP',0,2],[p.mod==='pack'?3*Math.PI/4:p.mod.endsWith('R')?-Math.PI/4:Math.PI/4,Math.asin(1/Math.sqrt(3)),'立体图','ISOMETRIC']]
+ for(let pt of parts)pt.visible=pt===p
+ const w=696,h=344
+ st.size(w*2,h*2)
+ for(let [i,[yaw,pitch,cn,en,xi,yi]] of cam.entries()){
+   const ox=36+(i%2)*814,oy=135+Math.floor(i/2)*466
+   const midX=ox+422,midY=oy+265
+   type(ox+22,oy+34,'0'+(i+1),17,orange,600,'left','IBM,monospace')
+   type(ox+61,oy+34,cn,19)
+   type(ox+138,oy+34,en,16,mid)
+   const box=projectedBox(p,yaw,pitch)
+   let factor=i===3?Math.min(640/box.size.x,319/box.size.y):scale
+   st.view(yaw,pitch,h/factor,box.center)
+   st.draw()
+   g.drawImage(st.renderer.domElement,midX-w/2,midY-h/2,w,h)
+   if(i===3)continue
+   const dx=size[xi]*factor,dy=size[yi]*factor
+   for(let s of [-1,1]){
+    const x=midX+s*dx/2,y=midY+s*dy/2
+    line(x,oy+76,x,midY-dy/2-4,'#9daaad')
+    line(ox+66,y,midX-dx/2-5,y,'#9daaad')
+   }
+   measure(midX,oy+76,dx,size[xi])
+   measure(ox+66,midY,dy,size[yi],true)
+ }
+ type(38,1119,'三视图采用同一比例。尺寸取装配姿态下的轴对齐包围盒，装配中心取包围盒中心。',17,mid,500)
+ type(1647,1119,'+X 向右      +Y 向上      +Z 向前',17,mid,600,'right')
+ return cv.toDataURL('image/png')
+}

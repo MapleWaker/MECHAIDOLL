@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{policy}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MECHAIDOLL 机偶工坊 · 本地草绘台</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <div class="brand">{{logo}}<b>MECH<i>AI</i>DOLL</b><span>@lock-keyhole 仅本地学习</span></div>
+  <nav id="subjects" aria-label="练习主题"></nav>
+  <div class="tools">
+    <button id="undo" title="撤销" aria-label="撤销">@undo-2</button>
+    <button id="redo" title="重做" aria-label="重做">@redo-2</button>
+    <button id="importDraft" title="导入草稿 JSON" aria-label="导入草稿">@folder-open <span>导入</span></button>
+    <input type="file" accept=".json" id="load" hidden>
+    <button id="save" title="导出草稿 JSON" aria-label="导出草稿">@save <span>导出草稿</span></button>
+  </div>
+</header>
+<main>
+  <aside class="lesson">
+    <div class="heading"><h1><span id="title"></span><b id="code"></b></h1>
+      <button id="usePicture" title="载入临时参考图" aria-label="载入临时参考图">@image-plus</button>
+      <input type="file" id="reference" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+    <div class="picture"><img id="ref" alt="" hidden><label for="reference">@image-plus 载入本机参考图</label></div>
+    <div id="refs" hidden></div>
+    <a id="modelLink" target="_blank" rel="noopener noreferrer" hidden>@boxes 打开整机拆解与涂装 @arrow-up-right</a>
+    <h2 id="focus"></h2>
+    <ol id="steps"></ol>
+  </aside>
+  <section id="stage" aria-label="三维草绘">
+    <canvas id="scene" aria-label="三维草稿，可拖动旋转和点击选件"></canvas>
+    <div class="hud"><strong>@pencil-ruler 草绘台</strong><span id="status" role="status"></span></div>
+    <div class="dock">
+      <nav aria-label="调整视角">
+        <button data-view="iso">@box 斜视</button>
+        <button data-view="front">正面</button>
+        <button data-view="side">侧面</button>
+        <button data-view="back">背面</button>
+        <button data-view="fit" aria-label="适合窗口" title="适合窗口">@scan</button>
+      </nav>
+      <small>拖动旋转　·　滚轮缩放　·　点击选件</small>
+    </div>
+  </section>
+  <aside class="properties">
+    <div class="heading"><h2>@sliders-horizontal 零件参数</h2><small>mm</small></div>
+    <div class="add">
+      <button data-add="box" title="添加方块">@box 方块</button>
+      <button data-add="cylinder" title="添加圆柱">@cylinder 圆柱</button>
+      <button data-add="wedge" title="添加三角棱柱">@triangle 棱柱</button>
+    </div>
+    <div class="parts">
+      <select id="parts" aria-label="选择零件"></select>
+      <button id="duplicate" aria-label="复制零件" title="复制零件">@copy</button>
+      <button id="remove" aria-label="删除零件" title="删除零件">@trash-2</button>
+    </div>
+    <fieldset id="fields">
+      <div class="row"><input id="partName" aria-label="零件名称" placeholder="零件名"><label><input type="checkbox" id="mirror">左右镜像</label></div>
+      <div id="controls"></div>
+      <h3>零件颜色</h3>
+      <div class="row"><div id="colors"></div><input type="color" id="color" aria-label="自选颜色"></div>
+    </fieldset>
+  </aside>
+</main>
+<script type="application/json" id="lessons">/*LESSONS*/</script>
+<script>/*APP*/</script>
+<script type="text/plain" id="licenses">/*LICENSES*/</script>
+</body></html>

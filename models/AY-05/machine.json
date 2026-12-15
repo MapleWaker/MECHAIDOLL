@@ -1,0 +1,66 @@
+{
+  "id": "AY-05",
+  "name": "岚翎",
+  "latin": "GALEPLUME",
+  "style": "facet",
+  "height": 160,
+  "selection": "B08",
+  "palette": {
+    "white":  { "name": "霜白", "hex": "#eaf0f7" },
+    "shade":  { "name": "雾蓝灰", "hex": "#9fadc1" },
+    "dark":   { "name": "深靛蓝", "hex": "#3d4e79" },
+    "joint":  { "name": "枪灰", "hex": "#374256" },
+    "ink":    { "name": "墨黑", "hex": "#101a2b" },
+    "orange": { "name": "钴蓝", "hex": "#356cc4" },
+    "steel":  { "name": "香槟金", "hex": "#edbd70" },
+    "glass":  { "name": "朱砂", "hex": "#d13829" },
+    "light":  { "name": "晴空青", "hex": "#40eaf7" }
+  },
+  "calibration": {
+    "top": 251,
+    "baseline": 1897,
+    "front": [100, 3300, 1632],
+    "side": [3350, 4960, 3994],
+    "back": [5010, 8100, 6560]
+  },
+  "motion": {
+    "height": 562,
+    "pivots": {
+      "waist": [0, 215, 0],
+      "head": [0, 322, 0],
+      "shaft": [65, 295, 0],
+      "shoulder": [104, 298, -4],
+      "elbow": [117, 240, -6],
+      "wrist": [133, 182, 1],
+      "hip": [41, 169, 0],
+      "knee": [64, 117, 1],
+      "ankle": [83, 41, -20],
+      "front": [36, 202, 52],
+      "rear": [36, 202, -39],
+      "skirt": [62, 201, 1],
+      "centerFront": [0, 208, 60],
+      "centerRear": [0, 208, -42]
+    },
+    "bindings": {
+      "base": ["D01", "D02"],
+      "centerFront": ["D03", "D04", "D05"],
+      "centerRear": ["D06"],
+      "front": ["D07", "D08"],
+      "rear": ["D09"],
+      "skirt": ["D10", "D11"],
+      "frontR": ["D12", "D13"],
+      "rearR": ["D14"],
+      "skirtR": ["D15", "D16"],
+      "shaft": ["E01"],
+      "shield": ["E03", "E04", "E05", "E06"],
+      "upper": ["E02", "E07", "E08"],
+      "fore": ["E09", "E10", "E11"],
+      "hand": ["E12", "E13", "E14", "E15", "E16", "E17", "E18"],
+      "thigh": ["G01", "G02"],
+      "guard": ["G03", "G04", "G05"],
+      "shin": ["G06", "G07", "G08", "G09"],
+      "foot": ["G10", "G11", "G12", "G13", "G14", "G15", "G16", "G17"]
+    },
+    "sole": ["G14", "G15"]
+  }
+}

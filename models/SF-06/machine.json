@@ -1,0 +1,24 @@
+{
+  "id": "SF-06",
+  "name": "绯曜",
+  "latin": "SOLFLARE",
+  "style": "facet",
+  "height": 160,
+  "selection": "B09",
+  "palette": {
+    "white":  { "name": "珍珠白", "hex": "#faf8f2" },
+    "shade":  { "name": "钛灰", "hex": "#aab2c1" },
+    "dark":   { "name": "夜靛蓝", "hex": "#364568" },
+    "joint":  { "name": "枪灰", "hex": "#414557" },
+    "ink":    { "name": "墨黑", "hex": "#181825" },
+    "orange": { "name": "绯红", "hex": "#e53e3d" },
+    "steel":  { "name": "日轮铜", "hex": "#ff9045" },
+    "glass":  { "name": "蔷薇晶", "hex": "#ff7097" },
+    "light":  { "name": "薄荷绿", "hex": "#44ffc2" }
+  },
+  "calibration": {
+    "top": 143, "baseline": 1786,
+    "front": [150, 2910, 1530]
+  },
+  "motion": "auto"
+}

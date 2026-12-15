@@ -1,0 +1,12 @@
+{
+  "name": "compare",
+  "version": "1.0.0",
+  "description": "供 MECHAIDOLL 的 build --compare 对照概念图与模型投影。",
+  "private": true,
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0"
+  }
+}
