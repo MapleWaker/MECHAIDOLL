@@ -65,8 +65,10 @@ function page(spec, count, assets, machines) {
     .replace('<title>', meta + '<title>')
   if (local) return localPage(html)
   if (!assets) return html
-  return html.replace('<style>/*STYLE*/</style>', `<link rel="icon" type="image/svg+xml" href="${assets.logo}"><link rel="stylesheet" href="${assets.css}"><link rel="license" href="./licenses.txt">`)
-    .replace('<script>/*APP*/</script>', `<script defer src="${assets.js}"></script>`)
+  // 换机时等脚本完成首帧初始化，避免 #battle 整备页中途露出浅色工作台。
+  const head = `<link rel="icon" type="image/svg+xml" href="${assets.logo}"><link rel="stylesheet" href="${assets.css}"><link rel="license" href="./licenses.txt">
+    <script defer blocking="render" src="${assets.js}"></script>`
+  return html.replace('<style>/*STYLE*/</style>', head).replace('<script>/*APP*/</script>', '')
 }
 
 module.exports = { page, logo, icon }

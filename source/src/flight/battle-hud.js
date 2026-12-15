@@ -46,8 +46,9 @@ export function battleHUD(panel,config,actions){
       <div class="dispatch">
         <button id="playMatch">AI 对战 <span>90 秒　›</span></button>
         <button id="playRange">射击练习</button>
+        <button id="playFlight" title="穿环训练或自由飞行">试飞</button>
       </div>
-      <p class="rule">对战有 3 条命，限时击败 12 架训练机。练习时敌机不会还击。</p>
+      <p class="rule">对战限 3 次出击，击败 12 架。练习无反击，试飞可穿环。</p>
     </div>
   </section>
   <div class="fight">
@@ -57,7 +58,7 @@ export function battleHUD(panel,config,actions){
     <div class="cross"><i></i></div><div class="wound"></div>
     <div class="feedback" role="status"></div>
     <div class="arsenal">${gear.map((g,i)=>'<button data-slot="'+i+'">'+symbol(i)+'<span><small>'+(i+1)+'　'+g.name+'</small><b></b></span><i></i></button>').join('')}</div>
-    <div class="fightGuide">左键攻击　右键锁定　Q 切换目标　1–3 换装　P 暂停</div>
+    <div class="fightGuide">移动鼠标转向　左键攻击　右键锁定　Q 切换目标　1–3 换装　P 暂停　Esc 释放鼠标</div>
     <div class="stateTag"></div>
   </div>
   <div class="resultScreen"><section>
@@ -69,12 +70,14 @@ export function battleHUD(panel,config,actions){
   $('.readings').insertAdjacentHTML('afterbegin','<div class="health"><b></b><span></span><div><i></i></div></div>')
   $('.touch').insertAdjacentHTML('beforeend','<button data-drive="attack">攻击</button><button data-drive="lock">锁定</button><button data-drive="cycle">换目标</button>')
   $('.pauseMenu dl').insertAdjacentHTML('beforebegin','<p class="keysBattle">左键或 J 攻击，右键或 E 锁定与解除，Q 切换目标。数字 1–3 或滚轮换装。按 F 切换鼠标捕获。<span>触屏点下方装备切换，按住攻击可连续出招。</span></p>')
-  $('#resumeFlight').insertAdjacentHTML('afterend','<button id="backToGear">调整装备与机体</button>')
+  $('#resumeFlight').insertAdjacentHTML('afterend','<button id="backToGear">返回整备</button>')
   const help=$('.pauseMenu p'),old=help.textContent
   $('#playMatch').onclick=()=>actions.start('match')
   $('#playRange').onclick=()=>actions.start('range')
+  $('#playFlight').onclick=()=>actions.start('flight')
   $('#again').onclick=()=>actions.start('match')
-  $('#refit').onclick=$('#backToGear').onclick=()=>actions.start('preview')
+  const refit=()=>actions.start('preview')
+  $('#refit').onclick=$('#backToGear').onclick=refit
   $('#toBench').onclick=actions.close
   const preview=()=>{
     for(const btn of all('[data-fit]'))choose(btn,Number(btn.dataset.fit)===config.slot)
@@ -113,11 +116,12 @@ export function battleHUD(panel,config,actions){
     label.textContent=play?'战斗暂停':'训练暂停'
     $('#resumeFlight').firstChild.textContent=play?'继续战斗 ':'继续试飞 '
     const exit=$('#flightExit')
-    exit.title=play?'返回整备':'返回工作台'
+    const direct=value==='flight'&&location.hash==='#flight'
+    $('#backToGear').hidden=direct
+    exit.onclick=direct?actions.close:refit
+    exit.title=direct?'返回工作台':'返回整备'
     exit.setAttribute('aria-label',exit.title)
-    const keys=all('.pauseMenu dd')
-    keys[4].textContent=play?'中键拖动转向，F 捕获鼠标，Esc 解锁':'拖动转向，单击锁定鼠标，Esc 解锁'
-    keys[5].textContent=play?'重新开始 / 暂停或继续':'回到起点 / 暂停或继续'
+    all('.pauseMenu dd')[5].textContent=play?'重新开始 / 暂停或继续':'回到起点 / 暂停或继续'
     reset.title=play?'重新开始 · R':'回到起点 · R'
     reset.setAttribute('aria-label',reset.title)
     preview()

@@ -1,8 +1,8 @@
 #flight{--gap:clamp(16px,2.3vw,44px);--navy:#0e2037e8;--blue:#68efff;width:100%;height:100%;max-width:none;max-height:none;border-radius:0;background:#94bfdf;color:white;user-select:none;touch-action:none;overflow:hidden;outline:none}
 #flight::backdrop{background:#213346;backdrop-filter:none}
 #flight #model{pointer-events:none}
-#flight .pan{position:absolute;inset:0;outline:none;cursor:grab;background:linear-gradient(#11264833,transparent 17%,transparent 70%,#0719319e)}
-#flight .pan:active{cursor:grabbing}
+#flight .pan{position:absolute;inset:0;outline:none;cursor:none;background:linear-gradient(#11264833,transparent 17%,transparent 70%,#0719319e)}
+#flight.released .pan{cursor:default}
 #flight :is(.tools,.course,.readings,.guide,.marker,.notice,.radar){position:absolute;pointer-events:none}
 #flight :is(.tools,.course){display:flex;align-items:center;top:var(--gap);background:var(--navy);box-shadow:0 2px 12px #001e3924;border:1px solid #ffffff3d;border-radius:11px}
 #flight .course{left:var(--gap);padding:10px 16px 10px 12px;gap:12px}
@@ -26,7 +26,7 @@
 #flight .guide{bottom:var(--gap);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:10px 16px;border-radius:9px;background:var(--navy);font-size:12px;white-space:nowrap;transition:opacity .42s}
 #flight .guide kbd{font:600 12px var(--font);border-bottom:2px solid #a5bacb;background:#eef7ff;color:#112c45;padding:3px 6px;border-radius:4px;margin-left:6px}
 #flight .guide kbd:first-child{margin:0}
-#flight.started .guide,#flight.locked .guide{opacity:0}
+#flight.started .guide{opacity:0}
 #flight .radar{width:clamp(110px,10vw,168px);height:auto;right:var(--gap);bottom:var(--gap);border-radius:50%;border:1px solid #eefaffab;background:linear-gradient(transparent 49.7%,#c1eaff38 50%,transparent 50.3%),linear-gradient(90deg,transparent 49.7%,#c1eaff38 50%,transparent 50.3%),radial-gradient(transparent 45%,#c1eaff44 46%,transparent 47%),#0e243dd6;box-shadow:0 0 0 4px #08142d21,inset 0 0 0 4px #06213b5e}
 #flight .marker{transform:translate(-50%,-100%);display:grid;justify-items:center;gap:5px;filter:drop-shadow(0 1px 2px #1c192b66)}
 #flight .marker span{background:var(--navy);border-radius:5px;color:white;padding:4px 9px;font:500 12px IBM;border-left:3px solid #ff7117;white-space:nowrap}

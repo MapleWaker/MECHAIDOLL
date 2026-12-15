@@ -16,17 +16,11 @@ const two=n=>String(n).padStart(2,'0')
 const clock=t=>two(Math.floor(t/60))+':'+two(Math.floor(t%60))+'.'+two(Math.floor(t*100)%100)
 const iconButton=(id,label,image)=>'<button id="'+id+'" title="'+label+'" aria-label="'+label+'">'+image+'</button>'
 export function interfaceFor(stage){
-  const launch=document.createElement('button')
-  launch.id='flightOpen'
-  launch.innerHTML=wing+'试飞'
-  launch.title='进入穿环训练场'
   const combat=document.createElement('button')
   combat.id='battleOpen'
   combat.innerHTML=svg('M9 4H4v5M15 4h5v5M4 15v5h5m6 0h5v-5M12 9a3 3 0 1 0 .01 0')+'战斗试玩'
-  const modes=document.createElement('div')
-  modes.id='gameModes'
-  modes.append(combat,launch)
-  stage.append(modes)
+  combat.title='选择机体，试飞、射击练习或 AI 对战'
+  stage.append(combat)
   const panel=document.createElement('dialog')
   panel.id='flight'
   panel.setAttribute('aria-label',spec.name+'训练场')
@@ -50,7 +44,7 @@ export function interfaceFor(stage){
       <div class="levels"><span>推进 <b id="fuel"></b>%</span><span>高度 <b id="altitude"></b> M</span></div>
     </div>
     <canvas class="radar" width="300" height="300" aria-label="航环与平台方位图"></canvas>
-    <div class="guide"><kbd>WASD</kbd> 移动 <kbd>Shift</kbd> 推进 <kbd>空格</kbd> 按住升空 <kbd>C</kbd> 下降 <kbd>拖动</kbd> 转向</div>
+    <div class="guide"><kbd>WASD</kbd> 移动 <kbd>Shift</kbd> 推进 <kbd>空格</kbd> 按住升空 <kbd>C</kbd> 下降 <kbd>鼠标</kbd> 转向 <kbd>Esc</kbd> 释放鼠标</div>
     <div class="touch"><div class="stick" aria-label="移动摇杆"><i></i></div>
       <button data-drive="up">${up}升空</button><button data-drive="down">${up}下降</button><button data-drive="boost">${dash}推进</button>
     </div>
@@ -63,7 +57,7 @@ export function interfaceFor(stage){
         <dt>Shift</dt><dd>轻点短冲，按住持续推进</dd>
         <dt>空格</dt><dd>轻点跳跃，长按升空，松开悬停</dd>
         <dt>C</dt><dd>取消悬停，按住快速下降</dd>
-        <dt>鼠标 / 方向键</dt><dd>拖动转向，单击锁定鼠标，Esc 解锁</dd>
+        <dt>鼠标 / 方向键</dt><dd>移动鼠标转向，Esc 释放鼠标，F 重新捕获</dd>
         <dt>R &nbsp; / &nbsp; P</dt><dd>回到起点 / 暂停或继续</dd>
       </dl>
       <p class="mobileHelp">左手摇杆移动，右手拖动转向。按住升空再松开即可悬停，左手推动摇杆时可同时按住推进。</p>
@@ -78,7 +72,7 @@ export function interfaceFor(stage){
     b.setAttribute('aria-label',b.title)
     b.setAttribute('aria-pressed',on)
   }
-  return {panel,launch,combat,audio}
+  return {panel,combat,audio}
 }
 
 function radar(ctx,s,g){

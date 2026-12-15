@@ -8,7 +8,7 @@ import {machines,accents,profile} from './roster.js'
 import {sortie,tickBattle} from './battle.js'
 
 export function training(st,parts,stage,prepare,restore){
-  const {panel,launch,combat,audio}=interfaceFor(stage)
+  const {panel,combat,audio}=interfaceFor(stage)
   const $=q=>panel.querySelector(q)
   const canvas=st.renderer.domElement,anchor=canvas.nextSibling
   const config={id:spec.id,mod:0,accent:accents[0],slot:machines[spec.id].slot,rotation:spec.id==='QF-04'?.45:-.45}
@@ -71,7 +71,7 @@ export function training(st,parts,stage,prepare,restore){
     if(audible)sound(value!=='preview')
     render(0)
     if(value==='preview')$('#playMatch').focus({preventScroll:true})
-    else $('.pan').focus()
+    else input.focus()
     id=requestAnimationFrame(frame)
   }
   function restart(){start(mode)}
@@ -96,7 +96,7 @@ export function training(st,parts,stage,prepare,restore){
     }else{
       last=0
       id=requestAnimationFrame(frame)
-      $('.pan').focus()
+      input.focus()
     }
     if(audible)sound(!on)
   }
@@ -125,10 +125,8 @@ export function training(st,parts,stage,prepare,restore){
     const [enabled]=await Promise.all([view.effects.enable(on),view.battleFX.enable(on&&!!s.battle)])
     return enabled
   }
-  launch.onclick=()=>{history.replaceState(null,'','#flight');open(false)}
   combat.onclick=()=>{history.replaceState(null,'','#battle');open(true)}
   $('#flightPause').onclick=()=>pause(true)
-  $('#flightExit').onclick=()=>mode==='flight'?close():start('preview')
   $('#leaveFlight').onclick=close
   $('#resumeFlight').onclick=()=>pause(false)
   $('#flightReset').onclick=restart

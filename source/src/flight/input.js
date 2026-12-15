@@ -3,17 +3,25 @@ import {clamp,step} from './simulation.js'
 export function controls(panel,{pause,restart}){
   const area=panel.querySelector('.pan'),stick=panel.querySelector('.stick')
   const keys=new Set(),tap=new Map(),fingers=new Map()
-  let pitch=.145,yaw=0,x=0,z=0,pan,thumb,pulse=false,jump=false
+  let pitch=.145,yaw=0,x=0,z=0,pan,hover,thumb,pulse=false,jump=false
   const combat=()=>panel.classList.contains('combat')
   const active=()=>panel.open&&!panel.matches('.paused,.fitting,.finished')
   let cmd={},mouse=false
-  const capture=()=>area.requestPointerLock?.()?.catch(()=>{})
+  function capture(){
+    panel.classList.remove('released')
+    if(document.pointerLockElement!==area)area.requestPointerLock?.()?.catch(()=>{})
+  }
+  function focus(){
+    area.focus()
+    // Direct #flight visits have no activation. Use in-field mouse movement until a click.
+    if(matchMedia('(pointer:fine)').matches&&navigator.userActivation?.isActive!==false)capture()
+  }
   const held=id=>keys.has(id)
   const direction=()=>({forward:held('KeyW')-held('KeyS')+z,right:held('KeyD')-held('KeyA')+x})
-  function clear(){
+  function clear(keepLock=false){
     cmd={}
     mouse=false
-    pan=thumb=null
+    pan=hover=thumb=null
     keys.clear()
     tap.clear()
     fingers.clear()
@@ -21,28 +29,33 @@ export function controls(panel,{pause,restart}){
     pulse=jump=false
     stick.firstElementChild.style.transform=''
     for(const b of panel.querySelectorAll('.held'))b.classList.remove('held')
-    if(document.pointerLockElement===area)document.exitPointerLock()
+    panel.classList.remove('released')
+    if(!keepLock&&document.pointerLockElement===area)document.exitPointerLock()
   }
   function reset(){
-    clear()
+    clear(active())
     pitch=combat()?-.08:.145
     yaw=0
   }
   const clampPitch=value=>combat()?clamp(value,-1.17,1.17):clamp(value,-.42,1.03)
-  function look(dx,dy,k){
+  const mouseGain=.0032
+  function look(dx,dy,k=mouseGain){
     yaw+=clamp(dx*k,-.55,.55)
     pitch=clampPitch(pitch+dy*k)
   }
   panel.addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey)return
     const id=e.code
-    if(combat()&&active()&&['KeyJ','KeyE','KeyQ','KeyF','Digit1','Digit2','Digit3'].includes(id)){
+    if(id==='KeyF'&&active()){
       e.preventDefault()
       if(e.repeat)return
-      if(id==='KeyF'){
-        if(document.pointerLockElement===area)document.exitPointerLock()
-        else capture()
-      }
+      if(document.pointerLockElement===area)document.exitPointerLock()
+      else capture()
+      return
+    }
+    if(combat()&&active()&&['KeyJ','KeyE','KeyQ','Digit1','Digit2','Digit3'].includes(id)){
+      e.preventDefault()
+      if(e.repeat)return
       if(id==='KeyE')cmd.lock=true
       if(id==='KeyQ')cmd.cycle=true
       if(id==='KeyJ'){keys.add(id);cmd.fire=true}
@@ -87,27 +100,43 @@ export function controls(panel,{pause,restart}){
     if(combat()&&e.pointerType!=='mouse')e.preventDefault()
     if(combat()&&e.pointerType==='mouse'&&e.button===2)return
     area.setPointerCapture(e.pointerId)
+    hover=null
     pan={id:e.pointerId,x:e.clientX,y:e.clientY,travel:0}
   }
+  area.onpointerleave=()=>{hover=null}
   area.onpointermove=e=>{
-    if(!active()||pan?.id!==e.pointerId||document.pointerLockElement===area)return
+    if(!active()||document.pointerLockElement===area)return
+    if(!pan){
+      if(e.pointerType!=='mouse'||e.buttons)return
+      // Start a new delta on entry so returning from a menu never turns the camera.
+      if(hover)look(e.clientX-hover.x,e.clientY-hover.y)
+      hover={x:e.clientX,y:e.clientY}
+      return
+    }
+    if(pan.id!==e.pointerId)return
     const dx=e.clientX-pan.x,dy=e.clientY-pan.y
     pan.travel+=Math.abs(dx)+Math.abs(dy)
     pan.x=e.clientX
     pan.y=e.clientY
-    look(dx,dy,e.pointerType==='mouse'?.0065:.009)
+    const gain=e.pointerType==='mouse'?(combat()?mouseGain:.0065):.009
+    look(dx,dy,gain)
   }
   area.onpointerup=area.onpointercancel=area.onlostpointercapture=e=>{
     if(pan?.id!==e.pointerId)return
-    const capture=e.type==='pointerup'&&e.pointerType==='mouse'&&e.button===0&&pan.travel<4
+    const click=e.type==='pointerup'&&e.pointerType==='mouse'&&e.button===0&&pan.travel<4
     pan=null
-    if(capture&&!combat())area.requestPointerLock?.()?.catch(()=>{})
+    if(click&&!combat())capture()
   }
   document.addEventListener('mousemove',e=>{
-    if(document.pointerLockElement===area&&active())look(e.movementX,e.movementY,.0032)
+    if(document.pointerLockElement===area&&active())look(e.movementX,e.movementY)
   })
   document.addEventListener('pointerlockchange',()=>{
-    panel.classList.toggle('locked',document.pointerLockElement===area)
+    const locked=document.pointerLockElement===area
+    if(locked&&!active())return document.exitPointerLock()
+    pan=null
+    hover=null
+    if(!locked)mouse=false
+    panel.classList.toggle('released',!locked&&active())
   })
   stick.onpointerdown=e=>{
     if(thumb!=null||!active())return
@@ -163,5 +192,5 @@ export function controls(panel,{pause,restart}){
     pulse=jump=false
     return state
   }
-  return {read,reset,clear,face(a,b){yaw=a;pitch=b},get pitch(){return pitch}}
+  return {read,reset,clear,focus,face(a,b){yaw=a;pitch=b},get pitch(){return pitch}}
 }

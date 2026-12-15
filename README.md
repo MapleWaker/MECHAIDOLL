@@ -47,6 +47,7 @@ The interface is in Chinese. Start with the front plate on Kestrel's left should
 | Inspect a part | Select `E04`, change its color, and drag **拆解度** to see how the plate fits over the shoulder frame. |
 | Check dimensions | Open **设计图 → 零件详图** to see the selected part with its current paint and dimensions. |
 | Pose the model | Open **动作试玩**, pause a walk cycle, and drag a hand to move the arm. |
+| Pilot a mecha | Open **战斗试玩** and choose **试飞** for the ring course, **射击练习** for practice, or **AI 对战** for a match. On desktop the pointer disappears and the camera follows the mouse. Press Esc to release the pointer, F to capture it again, or P to pause. |
 | Save your work | Open **导出** to save a PNG, a GLB model, or a CSV parts list. Choose **保存涂装** to back up the paint scheme as JSON. |
 | About the project | Click the MECHAIDOLL logo in the upper left to see the version and project details. Follow the link to visit MapleWaker in a new tab (internet access required). |
 

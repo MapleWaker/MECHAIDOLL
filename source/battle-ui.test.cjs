@@ -26,24 +26,66 @@ async function play(browser,mobile){
   const selected=n=>page.waitForSelector('[data-slot="'+n+'"].selected')
   const kills=()=>page.waitForFunction(()=>parseInt(document.querySelector('#kills').textContent)>0)
   const unit=id=>'[data-unit="'+id+'"]'
+  const captured=()=>page.waitForFunction(()=>document.pointerLockElement===document.querySelector('#flight .pan')&&
+    getComputedStyle(document.pointerLockElement).cursor==='none')
+  async function release(){
+    await captured()
+    await key.press('f')
+    await page.waitForSelector('#flight.released')
+    assert.equal(await page.evaluate(()=>document.pointerLockElement),null)
+  }
+  async function checkFlight(id){
+    await click('#playFlight')
+    await page.waitForSelector('.course')
+    assert.ok((await text('.course .ident')).startsWith(id))
+    assert.equal(await page.isVisible('.arsenal'),false)
+    if(!mobile)await release()
+    await click('#flightExit')
+    await page.waitForSelector(unit(id)+'[aria-current]')
+  }
+  async function checkMouseLook(button){
+    const box=await page.locator(button).boundingBox()
+    const x=Math.round(box.x+box.width/2),y=Math.round(box.y+box.height/2)
+    await page.mouse.click(x,y)
+    await captured()
+    // The nearby drone starts straight ahead. Looking up and right shifts it down and left.
+    const target=page.locator('.track').first()
+    const start=await target.boundingBox()
+    await page.mouse.move(x+80,y-55,{steps:5})
+    await page.waitForFunction(({x,y})=>{
+      const drone=document.querySelector('.track').getBoundingClientRect()
+      return drone.x<x-75&&drone.y>y+45
+    },start,{timeout:2000})
+    await key.press('r')
+    await captured()
+  }
   await page.goto(new URL('ay-05.html#battle',site).href)
   await page.waitForSelector('#playMatch')
   try{
     if(!mobile){
+      // Simulate a slow first switch so an early workbench paint is observable.
+      await page.route('**/*.js',async route=>{
+        await new Promise(resolve=>setTimeout(resolve,350))
+        await route.continue()
+      },{times:1})
       for(const {id} of fleet.filter(m=>m.id!=='AY-05').concat({id:'AY-05'})){
         await click(unit(id))
         await page.waitForSelector(unit(id)+'[aria-current]')
+        await page.waitForFunction(()=>performance.getEntriesByType('paint').length>0)
+        assert.ok(await page.evaluate(()=>performance.getEntriesByType('paint')[0].startTime>=
+          performance.getEntriesByType('navigation')[0].domContentLoadedEventStart),id+' 换机先显示了未初始化的工作台')
         assert.equal(await text('.unitTitle span'),id)
         assert.equal(await page.locator('[data-unit]').count(),6)
         assert.equal(await page.locator('.unitStrip img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0)),true)
         await snap(id)
-        await click('#playRange')
+        await checkMouseLook('#playRange')
         await selected(machines[id].slot)
         await key.press('e')
         await page.waitForSelector('.track.focused')
         await key.down('j')
         await kills()
         await key.up('j')
+        await release()
         await click('#flightExit')
       }
     }
@@ -53,10 +95,12 @@ async function play(browser,mobile){
     assert.equal(await text('#ratedHP'),'145')
     assert.equal(await page.locator('[data-glow="1"]').getAttribute('aria-pressed'),'true')
     await snap('fit')
+    await checkFlight('AY-05')
     await click('#playRange')
     await selected(1)
     assert.equal(await text('.health b'),'HP 145 / 145')
     if(mobile){
+      assert.equal(await page.evaluate(()=>document.pointerLockElement),null)
       await click('[data-drive=lock]')
       await page.waitForSelector('.track.focused')
       const client=await page.context().newCDPSession(page)
@@ -80,6 +124,7 @@ async function play(browser,mobile){
       await snap('landscape')
       await click(unit('QF-04'))
       await page.waitForSelector(unit('QF-04')+'[aria-current]')
+      await checkFlight('QF-04')
       await click('#playMatch')
       await selected(2)
       await click('[data-drive=lock]')
@@ -88,9 +133,13 @@ async function play(browser,mobile){
       await click('#flightExit')
     }else{
       const m=page.mouse
+      await release()
       await click('#flightSound')
       await page.waitForSelector('#flightSound[aria-pressed=true]')
-      await m.click(655,355,{button:'right'})
+      await key.press('f')
+      await captured()
+      await m.down({button:'right'})
+      await m.up({button:'right'})
       await page.waitForSelector('.track.focused')
       await m.down()
       await kills()
@@ -106,17 +155,20 @@ async function play(browser,mobile){
       await selected(0)
       await key.press('p')
       await page.waitForSelector('#resumeFlight')
+      await page.waitForFunction(()=>!document.pointerLockElement)
       const clock=await text('#battleTime')
       await page.waitForTimeout(1100)
       assert.equal(await text('#battleTime'),clock)
       await click('#resumeFlight')
+      await captured()
       await key.press('r')
       await selected(1)
       assert.equal(await text('#points'),'0')
+      await release()
       await click('#flightExit')
       await click('[data-fit="0"]')
       await click('[data-mod="0"]')
-      await click('#playMatch')
+      await checkMouseLook('#playMatch')
       await selected(0)
       await key.down('d')
       await key.down('j')
@@ -129,6 +181,7 @@ async function play(browser,mobile){
       await key.up('j')
       await key.up('d')
       await page.waitForSelector('#again')
+      await page.waitForFunction(()=>!document.pointerLockElement)
       await snap('victory')
       assert.equal(await text('#verdict'),'胜利')
       assert.equal(await text('.results span:first-child b'),'12 / 12')
@@ -145,11 +198,9 @@ async function play(browser,mobile){
     await page.waitForSelector('#stage #model')
     await snap('bench')
     await click('#battleOpen')
+    await page.waitForSelector('#playFlight')
     await click('#toBench')
-    await click('#flightOpen')
-    await page.waitForSelector('.course')
-    assert.equal(await page.isVisible('.arsenal'),false)
-    await click('#flightExit')
+    await page.waitForSelector('#stage #model')
     assert.deepEqual(errors,[])
     console.log(mobile?'触屏锁定、升空攻击、横屏切机和近战通过':'六机换装、键鼠战斗、胜负结算、重开与返回工作台通过')
   }catch(e){

@@ -1,5 +1,11 @@
 # MECHAIDOLL · 开发日志
 
+## 0.1.2 · 2026-12-15 · 统一试玩入口与鼠标视角
+
+- 在[战斗试玩](https://maplewaker.github.io/MECHAIDOLL/#battle)选好机体后，可直接试飞、射击练习或参加 AI 对战。试飞结束可返回整备页继续换模式，原有 `#flight` 链接仍可直达穿环训练。
+- 桌面端进入场地时自动隐藏并捕获鼠标，移动鼠标即可转动镜头。按 Esc 释放鼠标，按 F 重新捕获，暂停时恢复光标。
+- 修复整备页切换机体时短暂显示工作台的问题，增加了模拟慢速加载的换机测试。
+
 ## 0.1.1 · 2026-12-15 · 六机机库上线
 
 - 在 [GitHub Pages](https://maplewaker.github.io/MECHAIDOLL/) 打开六机机库，无需安装 Node.js 即可切换机体、调整涂装和编排动作。中英文手册均提供在线入口和[岚翎展翼演示](https://maplewaker.github.io/MECHAIDOLL/ay-05.html#motion?clip=fly)。
