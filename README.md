@@ -4,6 +4,8 @@
 
 MECHAIDOLL is an open-source project by <a href="https://www.maplewaker.com/"><img src="source/templates/maplewaker.svg" width="20" height="20" align="absmiddle" alt=""> MapleWaker (枫唤)</a>. Use the 3D workbench to design, paint, and animate original mecha in your browser.
 
+**[Open the six-mecha hangar](https://maplewaker.github.io/MECHAIDOLL/)** · Select **机库** to switch models, or [watch Galeplume spread its wings](https://maplewaker.github.io/MECHAIDOLL/ay-05.html#motion?clip=fly).
+
 **We want mecha to do for 3D games what pixel art does for 2D games.**
 
 A few blocks of color can give a sprite a distinctive silhouette. In 3D, armor plates and moving parts can do the same. Even from behind, you can tell Cetus by its twin thrusters and Galeplume by its layered wings.

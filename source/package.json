@@ -1,6 +1,6 @@
 {
   "name": "mechaidoll",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "MECHAIDOLL · 机偶工坊，枫唤 MapleWaker 的开源项目，用 AI 驱动原创机甲的参数化设计。",
   "scripts": {

@@ -1,5 +1,9 @@
 # MECHAIDOLL · 开发日志
 
+## 0.1.1 · 2026-12-15 · 六机机库上线
+
+- 在 [GitHub Pages](https://maplewaker.github.io/MECHAIDOLL/) 打开六机机库，无需安装 Node.js 即可切换机体、调整涂装和编排动作。中英文手册均提供在线入口和[岚翎展翼演示](https://maplewaker.github.io/MECHAIDOLL/ay-05.html#motion?clip=fly)。
+
 ## 0.1.0 · 2026-12-15 · 初始版本
 
 - 机偶工坊是[枫唤 MapleWaker](https://www.maplewaker.com/) 的开源 3D 机甲创作工具。点击工作台左上角的 MECHAIDOLL 标志，可查看项目介绍、版本和组织信息。

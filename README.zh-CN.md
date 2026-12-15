@@ -4,6 +4,8 @@
 
 MECHAIDOLL 机偶工坊是 <a href="https://www.maplewaker.com/"><img src="source/templates/maplewaker.svg" width="20" height="20" align="absmiddle" alt=""> 枫唤 MapleWaker</a> 旗下的开源 3D 机甲创作工具。你可以在浏览器里拆解原创机甲、设计涂装和编排动作。
 
+**[在线体验六机机库](https://maplewaker.github.io/MECHAIDOLL/)** · 点击左上角「机库」切换机体，或直接[观看岚翎展翼](https://maplewaker.github.io/MECHAIDOLL/ay-05.html#motion?clip=fly)。
+
 **我们希望机甲之于 3D 游戏，就像像素画之于 2D 游戏。**
 
 几组色块就能勾勒出一个像素角色。在 3D 里，几块装甲和一组会动的零件也能赋予机甲鲜明的个性。只看背影，你就能凭双环推进器认出澜鲸，凭层叠的羽翼认出岚翎。
@@ -310,6 +312,8 @@ node source/test-hangar.mjs "$release"
 ```
 
 合站会检查版本、资源摘要、入口冲突，在 Chrome 桌面与模拟触屏中测试选机、拆解、风格、图纸和涂装隔离。核验成功后才更新 `artifacts/hangar/latest`。根目录 `dist` 仅供红隼单机回归，直接发布会丢失机库入口。
+
+[GitHub Pages](https://maplewaker.github.io/MECHAIDOLL/) 从 `codex/gh-pages` 分支根目录发布。更新站点时，将该分支的文件同步为本次通过核验的 `$release/dist/` 中的全部文件，移除旧版资源后再推送。推送 `main` 只更新源码。
 
 自行托管时，仅上传本次机库实体目录的 `dist/` 静态内容，包括 `licenses.txt`。离线版、源码、截图和核验记录保留在本地。上线后，可在同一个终端用本次构建的机库核对自托管站点。把下方示例地址换成实际站点根地址，并保留末尾斜杠。
 
