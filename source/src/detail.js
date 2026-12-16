@@ -1,6 +1,7 @@
 import spec from './machine.json' with { type: 'json' }
 import {T,parts,modules} from './kit.js'
 import {projectedBox} from './model.js'
+import {materials} from './materials.js'
 
 export function draft(st,p){
  const cv=document.createElement('canvas')
@@ -65,7 +66,14 @@ export function draft(st,p){
    measure(midX,oy+76,dx,size[xi])
    measure(ox+66,midY,dy,size[yi],true)
  }
- type(38,1119,'三视图采用同一比例。尺寸取装配姿态下的轴对齐包围盒，装配中心取包围盒中心。',17,mid,500)
+ const {material,purpose,mount,curve}=p.design
+ const finish={factory:'原厂',matte:'哑光',gloss:'亮光',metal:'金属'}[p.paint.userData.finish]
+ const assembly=purpose?'     /     '+(mount?'安装于 '+mount:'主承架')+' · '+purpose:''
+ g.save()
+ g.beginPath();g.rect(36,1070,1270,90);g.clip()
+ type(38,1104,materials[material].name+' · '+finish+'     /     粗糙度 '+p.paint.roughness+'     金属度 '+p.paint.metalness+assembly,17,ink)
+ type(38,1136,'三视图同尺度，尺寸和中心取装配态外形包围盒。'+(curve?'     曲面依据　'+curve:''),16,mid,500)
+ g.restore()
  type(1647,1119,'+X 向右      +Y 向上      +Z 向前',17,mid,600,'right')
  return cv.toDataURL('image/png')
 }

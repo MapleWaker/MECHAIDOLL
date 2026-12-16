@@ -11,7 +11,7 @@
     "generate": "node generate.cjs && node drawing/sheet.cjs",
     "mech": "node mech.mjs",
     "smoke": "node smoke.cjs",
-    "test:unit": "node --test \"motion-*.test.mjs\" \"flight*.test.mjs\" styles.test.mjs",
+    "test:unit": "node --test \"motion-*.test.mjs\" \"flight*.test.mjs\" styles.test.mjs materials.test.mjs",
     "test:workflow": "node --test workflow.test.mjs"
   },
   "type": "module",

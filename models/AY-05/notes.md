@@ -39,7 +39,7 @@
 
 ## 本地复验
 
-运行 `node source/mech.mjs check AY-05` 与 `node source/mech.mjs build AY-05 --test --compare`。按 [动作验收](../../.agents/skills/mechaidoll/references/motion.md) 将本次实体目录中的 MECHAIDOLL.html 作为 MECHAIDOLL_URL 运行 `node source/motion.test.cjs`。
+运行 `node source/mech.mjs check AY-05` 与 `node source/mech.mjs build AY-05 --test --compare`。按[动作验收](../../.agents/skills/mechaidoll/references/motion.md)启动本次完整机库，运行 `MECHAIDOLL_URL=http://127.0.0.1:8788/ay-05.html node source/motion.test.cjs`。
 
 - GLB 回读 55,384 个三角面，零件尺寸、颜色、中心与位移均与尺寸表一致。固定拆解布局的默认斜视最小间距 4.018 mm，正视 4.003 mm。
 - 三视图的轮廓交并比分别为正视 93.99%、侧视 88.76%、背视 94.29%。该数值只衡量轮廓，侧面差异主要可见于头冠、翼根和羽片后掠。

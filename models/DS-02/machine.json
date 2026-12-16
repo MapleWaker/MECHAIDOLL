@@ -42,15 +42,24 @@
     "sole": ["G11", "G12", "G14"]
   },
   "palette": {
-    "white": { "name": "陶瓷白", "hex": "#edf1f6" },
-    "shade": { "name": "深潜钴蓝", "hex": "#235eac" },
-    "dark": { "name": "海沟靛蓝", "hex": "#233958" },
-    "joint": { "name": "石墨灰", "hex": "#353b46" },
-    "ink": { "name": "玄黑", "hex": "#121924" },
-    "orange": { "name": "浮标黄", "hex": "#ffb82a" },
-    "light": { "name": "浮游青", "hex": "#27ebdf" },
-    "steel": { "name": "钛银", "hex": "#90a1b5" },
-    "glass": { "name": "夜海蓝", "hex": "#08273c" }
+    "white": { "name": "陶瓷白", "hex": "#edf1f6", "material": "armor" },
+    "shade": { "name": "深潜钴蓝", "hex": "#235eac", "material": "armor" },
+    "dark": { "name": "海沟靛蓝", "hex": "#233958", "material": "frame" },
+    "joint": { "name": "石墨灰", "hex": "#353b46", "material": "frame" },
+    "ink": { "name": "玄黑", "hex": "#121924", "material": "polymer" },
+    "orange": { "name": "浮标黄", "hex": "#ffb82a", "material": "enamel" },
+    "light": { "name": "浮游青", "hex": "#27ebdf", "material": "emitter" },
+    "steel": { "name": "钛银", "hex": "#90a1b5", "material": "steel" },
+    "glass": { "name": "夜海蓝", "hex": "#08273c", "material": "glass" }
+  },
+  "partMaterials": {
+    "A03": "glass", "A04": "polymer",
+    "B02": "steel", "B07": "armor", "B10": "armor",
+    "C07": "steel", "C20": "steel",
+    "D01": "steel",
+    "E01": "steel", "F01": "steel",
+    "G01": "steel", "H01": "steel",
+    "G11": "rubber", "H11": "rubber"
   },
   "calibration": {
     "top": 110,

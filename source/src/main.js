@@ -3,7 +3,8 @@ import {draft} from './detail.js'
 import {T,root,parts,byMod,modules,colors,names} from './kit.js'
 import {setup,refs,glb,csv,projectedBox} from './model.js'
 import offsets from './layout.json' with { type: 'json' }
-import {studio} from './studio.js'
+import {studio,finishPreview} from './studio.js'
+import {materials,paintSurface,loadPaint,savePaint} from './materials.js'
 import {motionPlayer} from './motion/player.js'
 import {imgs,icons,sheet,concept,styleProfiles,designTemplate} from './embedded.js'
 import {mountStylePanel} from '../templates/style-panel.js'
@@ -105,7 +106,7 @@ function resize(){
  refreshMini=true
  schedule()
 }
-const matByKey={matte:[.68,.045],gloss:[.18,.14],metal:[.27,.86]}
+const previewFinishes=finishPreview(st,$$('#materials button'))
 function mini(){
  const r=st.renderer
  const c=$('#mini'),ct=c.getContext('2d')
@@ -119,7 +120,7 @@ function mini(){
  r.render(st.scene,st.camera)
  ct.clearRect(0,0,c.width,c.height)
  ct.drawImage(canvas,0,canvas.height-c.height,c.width,c.height,0,0,c.width,c.height)
- r.setViewport(0,0,canvas.width,canvas.height)
+ previewFinishes(current)
  applyVisible()
  refreshMini=false
 }
@@ -369,31 +370,22 @@ const sets=[
  ['赤焰',{white:'#cc3532',shade:'#a02c32',dark:'#2a2a32',orange:'#ffc85b',light:'#79f5ff',joint:'#353239',steel:'#867d79',ink:'#16151c',glass:'#1f181d'}],
  ['荒漠',{white:'#d7be96',shade:'#ac9578',dark:'#555244',orange:'#ac6439',light:'#deff9a',joint:'#38342d',steel:'#8f8370',ink:'#221f19',glass:'#191d15'}]
 ]
-const initial=parts.map(p=>[colors[p.key],p.defaultFinish])
-// 机体可单独调整釉面或镜片。复原时使用建模时的材质参数，与基准图和 GLB 保持一致。
-const surfaces=parts.map(({paint})=>[paint.roughness,paint.metalness])
+const initial=parts.map(p=>[colors[p.key],'factory'])
 let state=initial.map(p=>[...p]),undo=[],redo=[],editing=null
 const storeKey='mechaidoll_paint_'+spec.id
-const paintFile=()=>({model:spec.id,version:1,parts:Object.fromEntries(parts.map((p,i)=>[p.idCode,state[i]]))})
-function readPaint(data){
- if(data?.model!==spec.id||data.version!==1||!data.parts)return
- return parts.map(p=>data.parts[p.idCode])
-}
-const valid=data=>Array.isArray(data)&&data.length===parts.length&&data.every(a=>Array.isArray(a)&&/^#[a-f0-9]{6}$/i.test(a[0])&&Object.keys(matByKey).includes(a[1]))
+const paintFile=()=>savePaint(spec.id,parts,state)
+const readPaint=data=>loadPaint(spec.id,parts,data)
 try{
  const next=readPaint(JSON.parse(localStorage.getItem(storeKey)))
- if(valid(next))state=next
+ if(next)state=next
 }catch{}
 function persist(){
  try{localStorage.setItem(storeKey,JSON.stringify(paintFile()))}catch{}
 }
 function updatePaint(){
  for(let i=0;i<parts.length;i++){
-  const p=parts[i],m=p.paint,[col,fx]=state[i]
-  m.color.set(col)
-  if(p.key==='light')m.emissive.set(col)
-  ;[m.roughness,m.metalness]=fx===p.defaultFinish?surfaces[i]:matByKey[fx]
-  m.envMapIntensity=fx==='metal'?2.26:p.key==='glass'?.27:1
+  const p=parts[i]
+  paintSurface(p.paint,p.factory,...state[i])
  }
  refreshMini=true;schedule()
 }
@@ -402,6 +394,16 @@ function showPaint(){
  $('#partName').textContent=current.label
  $('#partCode').textContent=modules[current.mod][1]+' / '+current.idCode
  $('#selected').title='外形尺寸（宽 × 高 × 深） '+dims(current)
+ const {purpose,mount,material}=current.design
+ $('#assembly').hidden=!purpose
+ $('#purpose').textContent=purpose||''
+ $('#mount').hidden=!mount
+ $('#mount span').textContent=mount?'安装于 '+refs[mount].name:''
+ $('#materialName').textContent='出厂 · '+materials[material].name
+ const {roughness,metalness}=current.paint
+ const response=fx==='factory'?materials[material].response:{matte:'柔和的漫反射',gloss:'明亮的漆面高光',metal:'清晰的金属反射'}[fx]
+ $('#surfaceInfo').textContent=response
+ $('#surfaceInfo').title='粗糙度 '+roughness+' · 金属度 '+metalness
  $('#color').value=col;$('#hex').value=col.toUpperCase()
  $$('#swatches button').forEach(b=>{
    const active=b.dataset.color===col
@@ -428,6 +430,7 @@ function mapActive(col,fx,src=state){
  return src.map((v,i)=>parts[i]===current||sync&&parts[i].key===current.key?[col||v[0],fx||v[1]]:v)
 }
 on('#undo',()=>travel(true));on('#redo',()=>travel(false))
+on('#mount',()=>selectPart(refs[current.design.mount]))
 on('#sync',()=>{sync=!sync;$('#sync').setAttribute('aria-pressed',sync);msg(sync?'同步修改原始主色相同的 '+parts.filter(p=>p.key===current.key).length+' 组零件':'仅修改当前零件')})
 on('#reset',()=>{change(state.map((v,i)=>parts[i]===current?[...initial[i]]:v));msg('已恢复 '+current.idCode+' 原始涂装')})
 on('#revert',()=>{change(initial.map(a=>[...a]));msg('已恢复整机原色')})
@@ -577,7 +580,7 @@ $('#import').onchange=async e=>{
    if(file.size>100000)throw Error()
    const info=JSON.parse(await file.text())
    let next=readPaint(info)
-   if(!valid(next))throw Error()
+   if(!next)throw Error()
    change(next);msg('涂装已载入')
  }catch{msg('请选择 '+spec.id+' 的涂装 JSON 文件')}
  e.target.value=''

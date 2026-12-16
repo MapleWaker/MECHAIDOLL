@@ -46,16 +46,21 @@ function stylePart(part,source,settings,shell,materials){
   }
   if(!finish)return
   const role=key===shell?'shell':key==='shade'||key==='white'||key==='steel'?'trim':key
-  if(!finish[role])return
-  if(!materials.has(role)){
+  const material=source.design.material
+  if(!finish[role]||['rubber','glass','emitter','crystal','jade','fiber'].includes(material))return
+  // Two pieces of the same color may be a painted shell and an exposed bearing.
+  const slot=role+'/'+material
+  if(!materials.has(slot)){
     const paint=source.paint.clone()
     paint.color.set(finish[role])
-    paint.roughness=finish.roughness
-    paint.metalness=finish.metalness
-    paint.envMapIntensity=finish.metalness>.5?2.26:1
-    materials.set(role,paint)
+    if(['armor','ceramic'].includes(material)||role==='shell'){
+      paint.roughness=finish.roughness
+      paint.metalness=finish.metalness
+      paint.envMapIntensity=finish.metalness>.5?2.26:1
+    }
+    materials.set(slot,paint)
   }
-  for(const mesh of part.children)if(mesh.material===source.paint)mesh.material=materials.get(role)
+  for(const mesh of part.children)if(mesh.material===source.paint)mesh.material=materials.get(slot)
 }
 
 // Share immutable geometries but keep preview transforms and finishes off the live parts.
@@ -63,7 +68,7 @@ export function captureFront({parts,root,st,spec,projectedBox,resize},settings){
   const subject=root.clone(false),materials=new Map(),visible=root.visible
   // Machines use different paint keys for their main armor. Identify it by frontal area.
   const area=p=>p.dims.x*p.dims.y
-  const shell=parts.filter(p=>['white','glass','steel'].includes(p.key)).sort((a,b)=>area(b)-area(a))[0]?.key
+  const shell=parts.filter(p=>['armor','ceramic','steel'].includes(p.design.material)).sort((a,b)=>area(b)-area(a))[0]?.key
   try{
     for(const source of parts){
       const part=source.clone()

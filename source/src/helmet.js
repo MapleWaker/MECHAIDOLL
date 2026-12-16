@@ -30,17 +30,17 @@ function side(p,xy,x,w,b,k){
   return poly(g,xy,0,w,b,k)
 }
 export function helmet(){
-  const head=(n,k,v)=>part('head',n,k,v)
-  const cap=head('头盔主壳','white',[0,72,-5])
-  const core=head('内衬骨架','joint',[0,26,0])
-  const rear=head('后脑护环','white',[0,45,-40])
-  const shield=head('光学面罩','glass',[0,37,26])
-  const eyes=head('双目传感器','light',[0,34,44])
-  const face=head('前颊面甲','white',[0,29,53])
-  const jaw=head('下颌护块','dark',[0,18,60])
-  const brow=head('眉部装甲','white',[0,56,39])
-  const beak=head('额心护板','white',[0,58,56])
-  const crest=head('头顶导流罩','white',[0,93,-1])
+  const head=(...args)=>part('head',...args)
+  const cap=head('头盔主壳','white',[0,72,-5],{material:'armor',mount:'A02',purpose:'覆盖内衬顶部并承托导流罩',curve:'保留原稿穹顶轮廓，与后脑护环相接'})
+  const core=head('内衬骨架','joint',[0,26,0],{material:'frame',mount:'B01',purpose:'将头盔与面罩固定在颈轴上',curve:'贴合盔壳内壁并向颈轴收口'})
+  const rear=head('后脑护环','white',[0,45,-40],{material:'armor',mount:core.idCode,purpose:'封护头盔后侧与颈部间隙',curve:'环绕内衬并贴合主壳后缘'})
+  const shield=head('光学面罩','glass',[0,37,26],{material:'glass',mount:core.idCode,purpose:'为双目提供连续的观察窗',curve:'视窗从正面连续延伸到两颊'})
+  const eyes=head('双目传感器','light',[0,34,44],{material:'emitter',mount:shield.idCode,purpose:'标示双目观测方向',curve:'发光片贴合面罩弧度'})
+  const face=head('前颊面甲','white',[0,29,53],{material:'armor',mount:core.idCode,purpose:'遮护面罩下缘和进气口'})
+  const jaw=head('下颌护块','dark',[0,18,60],{material:'polymer',mount:face.idCode,purpose:'包覆面甲下端的接缝'})
+  const brow=head('眉部装甲','white',[0,56,39],{material:'armor',mount:cap.idCode,purpose:'从上方遮挡直射入眼的光线'})
+  const beak=head('额心护板','white',[0,58,56],{material:'armor',mount:brow.idCode,purpose:'封住左右眉甲的中缝'})
+  const crest=head('头顶导流罩','white',[0,93,-1],{material:'armor',mount:cap.idCode,purpose:'连接盔顶前后通风口'})
   oval(core,[[97,11,9,2],[99.2,15,16,2],[104,20,20.5,0],[113,22.5,23.5,-1],[126,22,23,-1],[133,18,19,-1],[137,12,15,-1]])
   oval(cap,[[121,22.2,22.8,-1],[122,22.75,23.7,-1],[126,22.65,23.7,-1],[130,22.15,23.2,-1],[134,21,22,-1],[137.5,19.2,20.9,-1],[141.5,16,18,-1],[144,12,15,-1],[146.4,6,10,-1],[147,1,5,-1]],undefined,80)
   oval(rear,[[100.1,13.8,15,-6.1],[101,16.2,17.1,-5.15],[108,20.6,19,-4.55],[113.5,21.2,21,-4],[119,21,21,-4]])
@@ -128,7 +128,7 @@ export function helmet(){
     for(let y of [108.9,110.72]){
       facet(p,[[0,y],[2.72,y-.92],[2.7,y+.08],[0,y+1]],(x,y)=>zMask(x,y)+2.32,.32,.05,'ink')
     }
-    const cheek=head((s>0?'左':'右')+'颊侧护甲','white',[s*31,37,21])
+    const cheek=head((s>0?'左':'右')+'颊侧护甲','white',[s*31,37,21],{material:'armor',mount:core.idCode,purpose:'护住面罩侧缘和耳座前侧'})
     let c=mir(cheek,s)
     // White angular cheek bars framing the visor
     const rim=[[17.7,127.1],[21.3,125.5],[20.9,111.3],[15.1,101.8],[11.25,99.8],[10.15,111.05],[17.12,116.3]]
@@ -138,7 +138,7 @@ export function helmet(){
     facet(c,[[12.09,109.97],[14.35,110.86],[13.8,102.8],[12.5,102.45]],(x,y)=>zR(x,y)+1.53,.58,.11,'ink')
     hull(c,[[11.5,100,22],[11,111.8,23],[12.55,100,8],[20.7,112,12],[21.2,124,10],[20.4,107,4],[14.8,103,-9],[16,117,-11],[20.1,110,-9]])
     side(c,[[1,117],[15.9,110.8],[15.1,107.4],[1.44,111.05]],20,1.8,.22,'shade')
-    const ear=head((s>0?'左':'右')+'耳部圆盘','white',[s*49,43,-1])
+    const ear=head((s>0?'左':'右')+'耳部圆盘','white',[s*49,43,-1],{material:'armor',mount:core.idCode,purpose:'支撑天线根部并封闭侧舱',curve:'外盖与侧舱圆座同轴贴合'})
     let a=mir(ear,s)
     cyl(a,[22.55,118.65,-4.12],11.35,4.6,'x','joint',56,.48)
     cyl(a,[24.41,118.65,-4.12],10.98,5.72,'x',undefined,56,.87)
@@ -146,12 +146,12 @@ export function helmet(){
     cyl(a,[27.98,118.65,-4.12],8.55,1.12,'x',undefined,56,.49)
     box(a,[28.54,122.56,-8.01],[.12,1.25,4.6],.05,[.79,0,0],'shade')
     box(a,[28.57,122.56,-8.01],[.14,.5,3.9],.02,[.79,0,0],'joint')
-    const mast=head((s>0?'左':'右')+'通讯天线','white',[s*42,64,-16])
+    const mast=head((s>0?'左':'右')+'通讯天线','white',[s*42,64,-16],{material:'polymer',mount:ear.idCode,purpose:'将通信端伸出盔壳上方'})
     let m=mir(mast,s)
     let blade=hull(m,[[22,126,-11.4],[25.28,126,-11.4],[21.35,128.35,.18],[24.7,128.35,.18],[22.04,136,-5.4],[25.38,136,-5.4],[25.84,153.78,-21.14],[28.35,153.78,-21.14],[28.93,150.93,-27.5],[25.5,150.93,-27.5]])
     // inclined rear edge picks up a thin silver return
     rail(m,[25.22,136.4,-10.8],[27.77,151.2,-24.38],.32,'shade')
-    let tip=mir(head((s>0?'左':'右')+'天线端帽','orange',[s*46,77,-23]),s)
+    let tip=mir(head((s>0?'左':'右')+'天线端帽','orange',[s*46,77,-23],{material:'enamel',mount:mast.idCode,purpose:'封住天线末端并标示最高点'}),s)
     hull(tip,[[25.45,151,-27.52],[28.99,151,-27.52],[25.7,153.97,-20.88],[28.58,153.97,-20.88],[28.1,159.9,-25.46],[29.7,159.9,-25.46],[30.17,159,-27.42],[28.17,160,-26.78],[29.77,160,-26.78],[29.73,155.36,-28.38],[26.48,155.36,-28.38]])
     cyl(m,[22.5,130.8,-7.6],2.7,4.5,'x','shade')
   }

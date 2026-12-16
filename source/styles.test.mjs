@@ -28,6 +28,15 @@ test('新建、派生、导入和选用独立造型风格，旧机体保留自�
     }else assert.equal(r.status,0,r.stderr)
     return r.stdout
   }
+  function checkConstruction(prompt,style){
+    for(const field of ['silhouette','face','armor','finish']) assert.ok(prompt.includes(style[field]))
+    assert.match(prompt,/silhouette, proportions and visual focus/)
+    assert.match(prompt,/curves selectively for silhouette, light or function/)
+    assert.doesNotMatch(prompt,/Reserve curves for working surfaces/)
+    if(style.id==='facet')assert.match(prompt,/盔壳.*连续圆弧/)
+    assert.match(prompt,/every part a purpose and a mounting point/)
+    assert.match(prompt,/Materials by part.*inserts.*material, finish and response to light/)
+  }
   const styles=cli('style list')
   assert.match(styles,/facet 棱甲 默认/)
   for(const [id,name] of Object.entries({facet:'棱甲',streamline:'流线',glaze:'陶釉',qingfeng:'青锋',cangxiang:'藏相'})){
@@ -38,6 +47,7 @@ test('新建、派生、导入和选用独立造型风格，旧机体保留自�
     assert.deepEqual(preset.ranges,{shoulders:null,head:null,stance:null})
     const prompt=cli('prompt QA-01 参照 FIRST --style '+id)
     assert.ok(prompt.includes(name+' ('+id.toUpperCase()+')'))
+    checkConstruction(prompt,preset)
     assert.doesNotMatch(prompt,/\bSD\b|大头短身|短腿|短大腿|Helmet shell from|Shoulder armor width|Outer foot span/i)
     if(id!=='cangxiang'){
       assert.equal(cli('style show '+id+'-sd'),profileText)

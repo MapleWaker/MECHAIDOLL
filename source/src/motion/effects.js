@@ -53,7 +53,7 @@ export function effects(scene,rig,button){
   const move=actuators(rig,group)
   const eyes=new Map()
   for(const p of rig.parts)if(p.mod==='head')for(const m of p.children){
-    if(m.material.name==='light'||(p.key==='light'&&m.material===p.paint))eyes.set(m.material,m.material.emissiveIntensity)
+    if(m.material.userData.materialId==='emitter')eyes.set(m.material,m.material.emissiveIntensity)
   }
   const clouds=rig.feet.map(()=>{
     const geometry=new T.BufferGeometry(),points=new T.Float32BufferAttribute(new Float32Array(54),3)

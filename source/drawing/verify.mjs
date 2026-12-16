@@ -91,6 +91,9 @@ for(const mod of root.children){
   if(primary.length!==1) issues.push(["mainMaterial",id,primary.length]);
   else {
    const mat=primary[0].material;
+   if(!p.design?.material || mat.userData.materialId!==p.design.material ||
+     mat.userData.finish!=="factory" || JSON.stringify(part.userData.design)!==JSON.stringify(p.design))
+    issues.push(["partDesign",id,p.design,part.userData.design,mat.userData]);
    mainMaterials.add(mat.uuid);
    const hex='#'+mat.color.getHexString();
    const swatch=palette.size ? palette.get(p.key) : data.colors.find(color=>color.name===r[9]);
@@ -102,6 +105,7 @@ for(const mod of root.children){
   for(const mesh of part.children){
    const {geometry:g,material:mat}=mesh,{position,normal}=g.attributes;
    materials.add(mat.uuid); c.nMeshes++; c.nVertices+=position.count;
+   if(!mat.userData.materialId)issues.push(["materialId",id,mat.name]);
    if(!mesh.isMesh||!mat.isMeshStandardMaterial||!position.count||normal.count!==position.count||mesh.children.length)
     issues.push(["mesh",id,mesh.name]);
    if(mat!==primary[0]?.material && palette.size && palette.get(mat.name)?.hex?.toLowerCase()!=="#"+mat.color.getHexString())

@@ -30,8 +30,12 @@ export function assemble(spec) {
     if (!node.idCode && !node.isMesh) return
     const material = node.idCode ? node.paint : node.material
     const key = node.key ?? material.name
+    if (key === 'light') {
+      material.emissive.copy(material.color)
+      material.emissiveIntensity = node.mod === 'chest' ? .16 : .72
+    }
+    if (material.userData.materialId !== spec.palette[key]?.material) return
     if (finish[key]) [material.roughness, material.metalness] = finish[key]
     if (key === 'steel') material.envMapIntensity = 1.65
-    if (key === 'light') material.emissiveIntensity = node.mod === 'chest' ? .16 : .72
   })
 }

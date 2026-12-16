@@ -1,13 +1,38 @@
 import spec from './machine.json' with { type: 'json' }
 import {T,root,parts,byMod,modules,colors,names,mechanical} from './kit.js'
 import {assemble} from './geometry.js'
+import {factorySurface,materials} from './materials.js'
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
 export const refs={}
+function checkDesign(){
+ for(const id of Object.keys(spec.partMaterials??{}))if(!refs[id])throw Error('材质指定了不存在的零件 '+id)
+ const filled=v=>typeof v==='string'&&v.trim().length>0
+ for(const p of parts){
+   const {mount,purpose,curve}=p.design
+   if(!spec.requireDesign&&mount===undefined&&purpose===undefined)continue
+   if(!filled(purpose))throw Error(p.name+' 缺少用途')
+   if(mount!==null&&(!filled(mount)||!Object.hasOwn(refs,mount)))throw Error(p.name+' 安装件不存在 '+mount)
+   if(curve!==undefined&&!filled(curve))throw Error(p.name+' 请说明曲面的造型或功能依据')
+ }
+ if(!spec.requireDesign)return
+ const checked=new Set()
+ for(const p of parts){
+   const chain=new Set()
+   for(let node=p;node&&!checked.has(node);node=refs[node.design.mount]){
+     if(chain.has(node))throw Error(node.name+' 安装关系成环')
+     chain.add(node)
+   }
+   for(const node of chain)checked.add(node)
+ }
+ if(parts.filter(p=>p.design.mount===null).length!==1)throw Error('请指定一个主承架，安装件设为 null')
+}
 const bounds=o=>new T.Box3().setFromObject(o,true)
 const extents=o=>{let b=bounds(o);return {min:b.min.toArray(),max:b.max.toArray()}}
 export function setup(offsets={}){
  assemble(spec)
+ for(const p of parts)refs[p.idCode]=p
+ checkDesign()
  root.updateMatrixWorld(true)
  if(mechanical.controls.length&&!spec.motion)throw Error('机械关节需要先启用机体动作 motion')
  mechanical.resolve(root,parts)
@@ -18,7 +43,6 @@ export function setup(offsets={}){
  }
  for(let p of parts){
    if(offsets[p.idCode])p.displace.fromArray(offsets[p.idCode])
-   refs[p.idCode]=p
    p.rest=bounds(p).getCenter(new T.Vector3())
    p.dims=bounds(p).getSize(new T.Vector3())
 
@@ -65,14 +89,21 @@ export function setup(offsets={}){
      m.castShadow=m.receiveShadow=true
      p.add(m)
    }
-   p.defaultFinish=p.key==='steel'?'metal':p.key==='glass'||p.key==='light'?'gloss':'matte'
+   p.paint.userData.materialId=p.design.material
+   p.paint.userData.finish='factory'
+   p.factory=factorySurface(p.paint)
+   for(const mat of buckets.keys()){
+     if(!Object.hasOwn(materials,mat.userData.materialId))throw Error(p.name+' 网格材质未定义 '+mat.name)
+     if(![mat.roughness,mat.metalness,mat.opacity].every(n=>Number.isFinite(n)&&n>=0&&n<=1)
+        ||![mat.envMapIntensity,mat.emissiveIntensity].every(n=>Number.isFinite(n)&&n>=0))throw Error(p.name+' 材质参数无效 '+mat.name)
+   }
    p.updateWorldMatrix(true,true);bounds(p).getSize(p.dims)
-   p.userData={id:p.idCode,name:p.label,assembledCenterMM:p.rest.toArray(),sizeMM:p.dims.toArray(),explodeMM:p.displace.toArray()}
+   p.userData={id:p.idCode,name:p.label,design:p.design,assembledCenterMM:p.rest.toArray(),sizeMM:p.dims.toArray(),explodeMM:p.displace.toArray()}
  }
  root.updateMatrixWorld(true)
 }
 export function measurements(){
- return {...extents(root),modules:Object.keys(byMod).map(k=>({id:k,name:modules[k][1],...extents(byMod[k])})),parts:parts.map(p=>({id:p.idCode,name:p.label,...extents(p),key:p.key,displace:p.displace.toArray()})),colors:Object.entries(colors).map(([k,hex])=>({key:k,name:names[k],hex}))}
+ return {...extents(root),modules:Object.keys(byMod).map(k=>({id:k,name:modules[k][1],...extents(byMod[k])})),parts:parts.map(p=>({id:p.idCode,name:p.label,...extents(p),key:p.key,design:p.design,displace:p.displace.toArray()})),colors:Object.entries(colors).map(([k,hex])=>({key:k,name:names[k],hex}))}
 }
 export function csv(){
  const f=a=>a.toArray().map(x=>x.toFixed(4))

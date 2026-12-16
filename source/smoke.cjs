@@ -16,7 +16,7 @@ function primaryMaterials(file) {
   const gltf = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString())
   const primary = gltf.materials.filter(m => /^[A-H]\d{2} /.test(m.name))
   assert.equal(primary.length, parts.length)
-  return Object.fromEntries(primary.map(m => [m.name, m.pbrMetallicRoughness]))
+  return Object.fromEntries(primary.map(m => [m.name, m]))
 }
 
 async function check(browser, url, mobile = false) {
@@ -107,6 +107,9 @@ async function check(browser, url, mobile = false) {
   assert.equal(Number(await text('#partsCount')), parts.length)
   assert.equal(await page.locator('#detailList option').count(), parts.length)
   assert.ok((await text('#partCode')).endsWith(spec.selection))
+  assert.equal(await page.locator('#materials .chosen').getAttribute('data-finish'),'factory')
+  assert.ok((await text('#materialName')).includes('出厂'))
+  if(spec.requireDesign)assert.ok((await text('#purpose')).length>0)
   assert.equal(await page.isVisible('#motionOpen'),Boolean(spec.motion))
   if (spec.motion) {
     await click('#motionOpen')

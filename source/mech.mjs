@@ -53,7 +53,7 @@ function startMachine(cmd, dir, id, args, local) {
   const style=opt===-1?defaultStyle:canonicalStyleId(args.splice(opt,2)[1])
   const [name, latin, mm='160'] = args
   if (args.length<2||args.length>3) throw Error(help)
-  const spec={id,name,latin,style,height:Number(mm),selection:'A01',palette:{orange:{name:'信号橙',hex:'#ff7029'}}}
+  const spec={id,name,latin,style,height:Number(mm),selection:'A01',requireDesign:true,palette:{orange:{name:'信号橙',hex:'#ff7029'}}}
   if (local) spec.localOnly=true
   validate(spec,id)
   if (id===stock||fs.existsSync(dir)) throw Error('编号已存在，保留原机体 '+id)
@@ -94,7 +94,7 @@ function prepare(dir,stage,spec,compare) {
   const copy = (file,from=source,to=file) => fs.copyFileSync(path.join(from,file),path.join(src,to))
   for (const f of ['LICENSE','ASSETS.md']) copy(f,root,'../'+f)
   for (const f of ['package.json','index.html','app.css','build.cjs','page.cjs','model-assets.mjs','generate.cjs','smoke.cjs','drawing/sheet.cjs','drawing/verify.mjs']) copy(f)
-  for (const f of ['kit','model','detail','main','studio','generate']) copy('src/'+f+'.js')
+  for (const f of ['kit','materials','model','detail','main','studio','generate']) copy('src/'+f+'.js')
   for (const f of fs.readdirSync(dir)) {
     if (!f.endsWith('.js')||f==='embedded.js') continue
     if (spec.id===stock && !['geometry.js','helmet.js','body.js','arms.js','legs.js','offsets.js'].includes(f)) continue
@@ -119,11 +119,42 @@ function prepare(dir,stage,spec,compare) {
   return src
 }
 
+// Smooth shading is a review cue. Counting triangles would overstate tiny, finely
+// tessellated details, so rank only primary surfaces by their area in model space.
+function reviewDesign(parts,refs,T) {
+  const materials={},smooth=[],gaps=[]
+  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
+  for(const p of parts){
+    const {material,mount,curve}=p.design
+    materials[material]=(materials[material]??0)+1
+    const parent=refs[mount]
+    if(parent){
+      const delta=a.subVectors(p.rest,parent.rest).set(Math.abs(a.x),Math.abs(a.y),Math.abs(a.z))
+      const distance=delta.addScaledVector(p.dims,-.5).addScaledVector(parent.dims,-.5).max(b.setScalar(0)).length()
+      if(distance>.0001)gaps.push({id:p.idCode,mount,mm:+distance.toFixed(4)})
+    }
+    let area=0
+    for(const mesh of p.children)if(mesh.material===p.paint){
+      const {index,attributes:{position,normal}}=mesh.geometry
+      for(let i=0;i<index.count;i+=3){
+        const x=index.getX(i),y=index.getX(i+1),z=index.getX(i+2)
+        a.fromBufferAttribute(normal,x)
+        if(a.distanceToSquared(b.fromBufferAttribute(normal,y))<1e-8&&a.distanceToSquared(c.fromBufferAttribute(normal,z))<1e-8)continue
+        a.fromBufferAttribute(position,x)
+        area+=b.fromBufferAttribute(position,y).sub(a).cross(c.fromBufferAttribute(position,z).sub(a)).length()/2
+      }
+    }
+    if(area>0)smooth.push({id:p.idCode,name:p.label,mm2:+area.toFixed(3),curve})
+  }
+  smooth.sort((a,b)=>b.mm2-a.mm2)
+  return {materials,smooth,gaps}
+}
+
 async function inspect(src,dir,spec) {
   const {layout,checkLayout} = await import('./layout.mjs')
   const load = f => import(pathToFileURL(path.join(src,'src',f)))
   const {setup,measurements,refs} = await load('model.js')
-  const {parts,byMod} = await load('kit.js')
+  const {parts,byMod,T} = await load('kit.js')
   setup()
   const info=measurements()
   for (const [mod,group] of Object.entries(byMod)) if (!group.children.length) throw Error('组件为空 '+mod)
@@ -146,7 +177,14 @@ async function inspect(src,dir,spec) {
     if (view.overlaps.length) throw Error('拆解间距不足 2.5 mm '+JSON.stringify(view.overlaps.slice(0,8)))
   }
   put(path.join(src,'src/layout.json'),offsets)
-  const report={id:spec.id,height,parts:parts.length,modules:info.modules.length,layout:locked?'fixed':'auto',views}
+  const design=reviewDesign(parts,refs,T)
+  const report={id:spec.id,height,parts:parts.length,modules:info.modules.length,layout:locked?'fixed':'auto',views,design}
+  console.log(spec.id,Object.keys(design.materials).length,'种主材质，主材质平滑面面积较大的零件',design.smooth.slice(0,5).map(p=>p.id+p.name).join('、')||'无')
+  if(spec.requireDesign){
+    const review=design.smooth.filter(p=>!p.curve)
+    if(review.length)console.log('请复核平滑面的造型或功能依据',review.map(p=>p.id).join('、'))
+    if(design.gaps.length)console.log('建议复核安装间隔',design.gaps.map(g=>g.id+' / '+g.mount+' '+g.mm+' mm').join('，'))
+  }
   if (Object.hasOwn(spec,'motion')) {
     if(spec.motion==='auto'){
       const {inferMotion}=await load('motion/bind.js')
@@ -175,7 +213,7 @@ function deliver(stage,src,spec,{report,expected},flags,profile) {
   for (const [i,p] of measures.parts.entries()) {
     const ref=expected[i]
     const same=(a,b)=>a.length===b.length&&a.every((v,j)=>Number.isFinite(v)&&Math.abs(v-b[j])<=.0001)
-    if (['id','key','name'].some(k=>p[k]!==ref[k])||['min','max','displace'].some(k=>!same(p[k],ref[k]))) {
+    if (['id','key','name'].some(k=>p[k]!==ref[k])||JSON.stringify(p.design)!==JSON.stringify(ref.design)||['min','max','displace'].some(k=>!same(p[k],ref[k]))) {
       throw Error('浏览器与本地模型不一致，请检查随机数或平台差异 '+p.id)
     }
   }

@@ -58,11 +58,18 @@
   <div class="panelhead">@paint-bucket 零件涂装<button class="ic" id="reset" title="恢复所选零件的原始涂装">@rotate-ccw</button><button class="ic close">@x</button></div>
   <div class="paintBody">
    <div id="selected"><canvas id="mini" width="176" height="152"></canvas><div><div class="partname" id="partName"></div><span id="partCode"></span></div><button class="ic" id="solo" title="单独查看当前零件">@scan-eye</button></div>
+   <div id="assembly" hidden><span id="purpose"></span><button id="mount" title="查看安装件"><span></span>@chevron-right</button></div>
    <div class="sectiontitle">涂装颜色<span class="spacer"></span><button id="sync" aria-pressed="false" title="同时更改原始主色相同的零件">同色联动<i></i></button></div>
    <div id="swatches"></div>
    <div id="custom"><input type="color" id="color" title="自定义颜色" aria-label="自定义颜色"><i class="sep"></i><input id="hex" spellcheck="false" aria-label="十六进制色值" maxlength="7"><button id="picker" class="ic" title="选择颜色">@pipette</button></div>
-   <div class="sectiontitle">表面材质</div>
-   <div id="materials"><button data-finish="matte"><b></b>哑光</button><button data-finish="gloss"><b></b>亮光</button><button data-finish="metal"><b></b>金属</button></div>
+   <div class="sectiontitle">表面处理<span class="spacer"></span><span id="materialName"></span></div>
+   <div id="materials">
+    <button data-finish="factory" title="保留当前颜色，恢复零件的出厂材质"><canvas width="64" height="64"></canvas>原厂</button>
+    <button data-finish="matte"><canvas width="64" height="64"></canvas>哑光</button>
+    <button data-finish="gloss"><canvas width="64" height="64"></canvas>亮光</button>
+    <button data-finish="metal"><canvas width="64" height="64"></canvas>金属</button>
+   </div>
+   <div id="surfaceInfo"></div>
    <div id="presets"><div class="sectiontitle">整机配色<button id="revert" title="恢复整机出厂涂装">恢复原色</button></div><div id="kits"></div></div>
   </div>
  </aside>

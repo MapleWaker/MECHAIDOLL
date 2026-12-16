@@ -1,11 +1,12 @@
-import {part,box,poly,cyl,hull,loft,group,bolt,mesh,sections,T} from './kit.js'
+import {part,box,poly,cyl,hull,loft,group,bolt,mesh,sections,T,modules} from './kit.js'
 
 const both = [-1, 1]
 
 export function legs(){
   for (const sign of [1,-1]){
-    function unit(name, key, [dx,dy,dz], origin, rotation) {
-      const base = part(sign===1?'legL':'legR', name, key, [dx*sign,dy,dz])
+    const leg=sign===1?'legL':'legR',code=modules[leg][0]
+    function unit(name, key, [dx,dy,dz], design, origin, rotation) {
+      const base = part(leg, name, key, [dx*sign,dy,dz], design)
       const mirrored = group(base)
       mirrored.scale.x = sign
       return group(mirrored,origin,rotation)
@@ -14,15 +15,15 @@ export function legs(){
     const guard = (...a) => unit(...a,[20.88,32.08,9.75],[.035,.29,.241])
     const calf = (...a) => unit(...a,[19.62,27.5,-3.45],[.034,.15,.226])
     const boot = (...a) => unit(...a,[23.66,0,-5.36],[0,.353,0])
-    upperLeg(knee)
-    kneecap(guard)
-    lowerLeg(calf)
-    foot(boot)
+    upperLeg(knee,code)
+    kneecap(guard,code)
+    lowerLeg(calf,code)
+    foot(boot,code)
   }
 }
 
-function upperLeg(knee){
-  const thigh = knee('大腿护甲','white',[14,-45,13])
+function upperLeg(knee,code){
+  const thigh = knee('大腿护甲','white',[14,-45,13],{material:'armor',mount:'D01',purpose:'包覆髋轴与膝轴之间的支架'})
   cyl(thigh,[0,18.5,1.2],5.3,13.4,'x','joint',28,.48)
   loft(thigh,[
     [2.8,0,.6,14.4,13.6,2.6],
@@ -42,7 +43,7 @@ function upperLeg(knee){
     bolt(cheek,[7.91,11.25,1.6],.58,'x','steel')
   }
   box(thigh,[0,3.53,-6.26],[8.1,.78,.57],.14,[0,0,0],'shade')
-  const pivot = knee('膝关节','joint',[41,-44,4])
+  const pivot = knee('膝关节','joint',[41,-44,4],{material:'steel',mount:code+'01',purpose:'连接大小腿并允许屈膝',curve:'横轴与膝部轴套同心'})
   cyl(pivot,[0,0,0],4.9,8.1,'x',undefined,32,.3)
   cyl(pivot,[0,0,0],4.04,14.2,'x','ink')
   for (let s of both) {
@@ -56,8 +57,8 @@ function upperLeg(knee){
   box(pivot,[0,-4.18,.03],[7.5,3.9,5.9],.42)
 }
 
-function kneecap(guard){
-  const shell = guard('膝甲','white',[64,-35,3])
+function kneecap(guard,code){
+  const shell = guard('膝甲','white',[64,-35,3],{material:'armor',mount:code+'02',purpose:'从正面遮护膝关节'})
   loft(shell,[
     [-8.9,0,-1.66,4.3,2.7,.82],
     [-8.43,0,-1.25,5.8,3.57,1.18],
@@ -70,7 +71,7 @@ function kneecap(guard){
   const hatch = group(shell,[0,6.75,5.782],[-.148,0,0])
   poly(hatch,[[-1.67,1.15],[1.67,1.15],[1.1,-.89],[.7,-1.21],[-.7,-1.21],[-1.1,-.89]],0,.21,.066,'steel')
   poly(hatch,[[-1.41,1.03],[1.41,1.03],[.94,-.83],[.65,-1.07],[-.65,-1.07],[-.94,-.83]],.095,.18,.035)
-  const lens = guard('膝甲嵌板','dark',[54,-40,16])
+  const lens = guard('膝甲嵌板','dark',[54,-40,16],{material:'polymer',mount:code+'03',purpose:'封住膝甲下缘的安装槽'})
   const socket = group(lens,[0,-5.43,2.847],[.678,0,0])
   box(socket,[0,0,-.04],[3.97,7.63,1.47],.41,[0,0,0],'joint')
   box(socket,[0,-.14,.48],[3.68,7.17,1.13],.38)
@@ -78,8 +79,8 @@ function kneecap(guard){
   box(socket,[0,-.27,1.15],[1.81,3.72,.092],.04,[0,0,0],'joint')
 }
 
-function lowerLeg(calf){
-  const shell = calf('小腿外壳','white',[6,-54,-5])
+function lowerLeg(calf,code){
+  const shell = calf('小腿外壳','white',[6,-54,-5],{material:'armor',mount:code+'02',purpose:'保护小腿上段并为膝轴留出转动空间'})
   const shoulder=[1.36,0,.24,21.52,17.08,5.25]
   loft(shell,[
     [-7.05,0,.67,11.57,9.04,2.64],
@@ -108,7 +109,7 @@ function lowerLeg(calf){
   box(socket,[0,0,-.69],[3.04,3.44,.29],.13,[0,0,0],'ink')
   box(socket,[0,0,-.834],[2.43,2.88,.16],.06,[0,0,0],'joint')
 
-  const shin=calf('胫部护甲','white',[24,-60,-3])
+  const shin=calf('胫部护甲','white',[24,-60,-3],{material:'armor',mount:code+'05',purpose:'包覆小腿下段并衔接踝座'})
   loft(shin,[
     [-13.28,.15,.14,16.78,18.45,3.87],
     [-12.68,.15,.16,17.7,19.55,4.08],
@@ -127,8 +128,8 @@ function section([y,back,xb,mid,xm,tip,xt,cut]){
     [-xt+cut,y,tip],[-xt,y,tip-cut],[-xm,y,mid],[-xb,y,back+cut]
   ]
 }
-function foot(boot){
-  const axis = boot('踝关节','joint',[38,-75,-2])
+function foot(boot,code){
+  const axis = boot('踝关节','joint',[38,-75,-2],{material:'steel',mount:code+'06',purpose:'连接足部底座并允许脚掌俯仰',curve:'踝轴从两侧轴承孔穿过'})
   cyl(axis,[0,11.6,0],4.98,19.8,'x',undefined,32,.48)
   cyl(axis,[0,11.6,0],3.75,23.57,'x','steel')
   for (let s of both){
@@ -139,7 +140,7 @@ function foot(boot){
   box(axis,[0,12.8,0],[9.36,10.25,7.72],.84)
   box(axis,[0,3.19,1.45],[16.01,3.47,13.46],.53,[0,0,0],'ink')
 
-  const heel=boot('后跟','dark',[5,-80,-10])
+  const heel=boot('后跟','dark',[5,-80,-10],{material:'polymer',mount:code+'07',purpose:'支撑脚跟并承托后侧防滑垫'})
   loft(heel,[
     [.32,0,-5.14,17.63,9.17,1.95],
     [1.26,0,-5.27,19.82,11.23,2.62],
@@ -148,7 +149,7 @@ function foot(boot){
     [6.39,0,-5.22,17.38,8.68,1.94]
   ])
   box(heel,[0,1.06,-10.44],[7.94,1.23,.93],.24,[0,0,0],'joint')
-  const sole=boot('前掌底座','dark',[34,-84,6])
+  const sole=boot('前掌底座','dark',[34,-84,6],{material:'polymer',mount:code+'07',purpose:'分散前掌着地压力并承托防滑条'})
   mesh(sole,sections([
     [.32,5.42,8.93,11.39,10.76,29.28,9.36,3.52],
     [1.14,4.35,9.85,11.32,11.43,31.39,10.18,3.88],
@@ -160,16 +161,17 @@ function foot(boot){
   for(const s of both)box(sole,[3.01*s,1.58,31.37],[.27,.76,.31],.06,[0,0,0],'joint')
 
   // Recessed tread channels and a split heel pad, with the treads seated at y=0.
+  const tread={key:'joint',material:'rubber'}
   for (let s of both){
     const pad=group(sole)
     pad.scale.x=s
     for (const [z,w] of [[8.7,7],[13.36,8.05],[18.02,7.63],[22.68,6.97],[27,4.86]]){
-      box(pad,[w*.5+.65,.3,z],[w,.6,3.53],.23,[0,-.096,0],'joint')
+      box(pad,[w*.5+.65,.3,z],[w,.6,3.53],.23,[0,-.096,0],tread)
     }
-    box(heel,[s*4.08,.31,-5.07],[6.89,.62,6.86],.29,[0,0,0],'joint')
+    box(heel,[s*4.08,.31,-5.07],[6.89,.62,6.86],.29,[0,0,0],tread)
   }
 
-  const upper=boot('脚背甲','white',[66,-72,-1])
+  const upper=boot('脚背甲','white',[66,-72,-1],{material:'armor',mount:code+'09',purpose:'覆盖前掌上方的接缝'})
   loft(upper,[
     [5.59,0,15.59,17.65,20.1,3.74],
     [6.19,0,15.48,17.73,19.75,3.78],
@@ -177,19 +179,19 @@ function foot(boot){
     [13.9,0,9.42,13.48,10.84,3.23]
   ])
   box(upper,[0,11.97,16.91],[5.99,.56,4.5],.24,[.625,0,0],'joint')
-  const trim=boot('后跟护甲','white',[5,-71,-15])
+  const trim=boot('后跟护甲','white',[5,-71,-15],{material:'armor',mount:code+'08',purpose:'包住后跟上缘并保护踝座后侧'})
   loft(trim,[
     [6.01,0,-5.36,16.62,7.84,2],
     [6.74,0,-5.27,16.67,8.43,2],
     [9.26,0,-5.14,15.52,7.51,1.6]
   ])
   for(const s of both)box(trim,[s*5.77,9.53,-6.89],[3.61,2.13,3.28],.59)
-  const band=boot('足尖标识','orange',[59,-78,11])
+  const band=boot('足尖标识','orange',[59,-78,11],{material:'enamel',mount:code+'10',purpose:'标示足尖朝向'})
   box(band,[0,6.73,24.62],[6.04,2.87,.6],.24,[-.953,0,0])
 
-  const bridge=boot('踝部护板','white',[66,-41,13])
+  const bridge=boot('踝部护板','white',[66,-41,13],{material:'armor',mount:code+'07',purpose:'遮护踝轴前侧与脚背间隙'})
   ankleShield(bridge)
-  const caps=boot('踝轴盖','white',[59,-62,-11])
+  const caps=boot('踝轴盖','white',[59,-62,-11],{material:'armor',mount:code+'07',purpose:'遮盖两侧踝轴端面',curve:'圆盖与踝轴端部同心贴合'})
   cyl(caps,[0,11.6,0],1.39,22.61,'x','steel',20)
   for(const s of both){
     const x=s*11.32

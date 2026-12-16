@@ -155,7 +155,7 @@ function boot(unit) {
   loft(sole, [[.65, 0, -35, 63, 31, 8], [4, 0, -35, 73, 36, 9], [14, 0, -34, 65, 32, 7]])
   box(sole, [0, 14, -11], [65, 13, 66], 5)
   for (const z of [0, 23, 46, 69, 92, -38]) {
-    box(sole, [0, 1, z], [56, 2, 8], .45, undefined, 'ink')
+    box(sole, [0, 1, z], [56, 2, 8], .45, undefined, {key:'ink', material:'rubber'})
   }
 
   const heel = unit('后跟压载块', 'shade', 188, -300, -53)

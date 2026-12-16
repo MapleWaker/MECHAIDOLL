@@ -33,6 +33,37 @@ function fixture(t) {
   return {dir,run,read,write}
 }
 
+test('逐件检查材质、用途与安装链，兼容旧式零件编号', t => {
+  const {dir,run,read,write}=fixture(t)
+  run('new QA-01 测试 SAMPLE')
+  const input=path.join(dir,'models/QA-01')
+  const file=path.join(input,'machine.json'),geo=path.join(input,'geometry.js')
+  const {requireDesign,motion,...legacy}=read(file)
+  assert.equal(requireDesign,true)
+  const template=fs.readFileSync(geo,'utf8')
+  const check=(design,expected)=>{
+    const source=template.replace('    const p = part(',`    if (name === '头盔') design = ${JSON.stringify(design)}
+    const p = part(`)
+    fs.writeFileSync(geo,source)
+    return run('check QA-01',expected)
+  }
+  const helmet={material:'armor',mount:'B02',purpose:'保护头部传感器'}
+  check({...helmet,curve:'盔顶连续弧线衬托眉甲的折角'})
+  check({...helmet,curve:' '},/A01.*曲面的造型或功能依据/)
+  check({...helmet,purpose:' '},/A01.*缺少用途/)
+  check({...helmet,material:undefined},/A01.*缺少主材质/)
+  check({...helmet,material:'unknown'},/未知材质 unknown/)
+  check({...helmet,mount:'B99'},/A01.*安装件不存在 B99/)
+  check({...helmet,mount:'A02'},/A01.*安装关系成环/)
+  check({...helmet,mount:null},/指定一个主承架/)
+  assert.match(check({...helmet,mount:'D01'}),/建议复核安装间隔.*A01 \/ D01/)
+
+  // An explicit non-sequential ID must work as the selected part without a design declaration.
+  write(file,{...legacy,selection:'A91'})
+  fs.writeFileSync(geo,template.replace('value * scale), design)',"value * scale), name === '头盔' ? 'A91' : undefined)"))
+  run('check QA-01')
+})
+
 test('独立创建、构建、锁定布局和失败恢复', t => {
   const {dir,run,read,write}=fixture(t)
   const input=path.join(dir,'models/QA-02'),latest=path.join(dir,'artifacts/QA-02/latest')
@@ -73,6 +104,19 @@ test('独立创建、构建、锁定布局和失败恢复', t => {
   write(styleFile,profile)
   write(file,spec)
   assert.equal(report.parts,30)
+  const measured=read(path.join(snapshot,'checks/measure.json')).parts
+  const designs=Object.fromEntries(measured.map(p=>[p.id,p.design]))
+  assert.equal(measured.length,report.parts)
+  assert.ok(measured.every(p=>p.design.material&&p.design.purpose&&(p.design.mount===null||designs[p.design.mount])))
+  assert.equal(designs.B01.mount,null)
+  assert.equal(designs.E03.mount,'E02')
+  assert.equal(designs.F03.mount,'F02')
+  assert.equal(designs.G04.material,'rubber')
+  assert.deepEqual(report.design.materials,{armor:10,frame:5,glass:1,emitter:1,steel:4,enamel:3,polymer:4,rubber:2})
+  assert.deepEqual(report.design.gaps,[])
+  const smooth=report.design.smooth
+  assert.deepEqual(smooth.map(p=>p.id).sort(),['B02','E02','F02'])
+  assert.ok(smooth.every((p,i)=>p.curve&&p.curve===designs[p.id].curve&&p.mm2>0&&(!i||p.mm2<=smooth[i-1].mm2)))
   assert.ok(!fs.existsSync(path.join(latest,'models')))
   for (const name of ['QA-02.glb','QA-02-Parts.csv','QA-02-Reference.png']) assert.ok(report.sha256[name])
   const {contacts,...motionStats}=report.motion
@@ -146,7 +190,7 @@ test('独立创建、构建、锁定布局和失败恢复', t => {
   // fixture. The now-asymmetric part numbers must follow the geometry.
   const variant=text.replace('s * 25, 46, 0','s * 24, 45.5, 0').replace('    const hand = piece',`
     if (s < 0) {
-      const cover = piece(arm,'检修盖','steel',[-39,5,3])
+      const cover = piece(arm,'检修盖','steel',[-39,5,3],{material:'steel',mount:'F03',purpose:'封闭前臂检修口'})
       bind(cover,'fore')
       box(cover,[s*27,39,8],[8,7,1.5],.6)
     }

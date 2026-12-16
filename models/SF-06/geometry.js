@@ -31,7 +31,7 @@ export function assemble(spec) {
     if (!obj.isMesh && !obj.idCode) return
     const m = obj.idCode ? obj.paint : obj.material
     const key = obj.key ?? m.name
-    if (!finish[key]) return
+    if (!finish[key] || m.userData.materialId !== spec.palette[key]?.material) return
     const [roughness, metalness] = finish[key]
     m.roughness = roughness
     if (metalness != null) m.metalness = metalness

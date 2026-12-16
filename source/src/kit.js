@@ -2,6 +2,7 @@ import spec from './machine.json' with { type: 'json' }
 import * as T from 'three'
 import {ConvexGeometry} from 'three/addons/geometries/ConvexGeometry.js'
 import {mechanismRegistry} from './motion/mechanism.js'
+import {defaults,materials,surface} from './materials.js'
 export {T}
 export const mechanical=mechanismRegistry()
 export const mechanism=mechanical.mechanism
@@ -11,6 +12,7 @@ export const colors={
 export const names={white:'瓷白',shade:'银灰',dark:'石墨蓝',joint:'枪灰',ink:'碳黑',orange:'信号橙',light:'薄荷青',steel:'钛灰',glass:'墨青'}
 for(const [key,color] of Object.entries(spec.palette||{})){
   if(!Object.hasOwn(colors,key)||!/^#[a-f0-9]{6}$/i.test(color.hex)||!color.name)throw Error('请检查色板 '+key)
+  if('material' in color&&!Object.hasOwn(materials,color.material))throw Error('未知材质 '+color.material+' / '+key)
   colors[key]=color.hex.toLowerCase()
   names[key]=color.name
 }
@@ -24,24 +26,30 @@ for(const [id,[key,name]] of Object.entries(modules)){
   g.name=key+' '+name
   root.add(g)
 }
-const fixed={}
-export function material(key){
+for(const [id,value] of Object.entries(spec.partMaterials??{})){
+  if(typeof value!=='string'||!Object.hasOwn(materials,value))throw Error(id+' 未知材质 '+value)
+}
+const fixed=new Map()
+export function material(key,id=spec.palette?.[key]?.material??defaults[key]){
   if(!Object.hasOwn(colors,key))throw Error('未知色键 '+key)
-  let m=new T.MeshStandardMaterial({color:colors[key],roughness:key==='glass'?.17:key==='steel'?.32:.52,metalness:key==='steel'?.66:key==='joint'?.34:key==='dark'?.22:key==='glass'?.37:.085})
+  const m=surface(id,colors[key])
   m.name=key
-  if(key==='light'){m.emissive.copy(m.color);m.emissiveIntensity=.85}
-  if(key==='glass')m.envMapIntensity=.27
   return m
 }
-export function part(mod,name,key,vec,id){
+export function part(mod,name,key,vec,options){
+  const design=typeof options==='object'&&options!==null?options:{id:options}
   const g=new T.Group()
   const prefix=modules[mod][0]
-  g.idCode=id??(prefix+String(byMod[mod].children.length+1).padStart(2,'0'))
+  g.idCode=design.id??(prefix+String(byMod[mod].children.length+1).padStart(2,'0'))
   if(g.idCode[0]!==prefix||!/^[A-H][0-9]{2}$/.test(g.idCode)||parts.some(p=>p.idCode===g.idCode))throw Error('零件编号无效或重复 '+g.idCode)
   if(!name||/[<>&,\r\n]|^[=+@-]/.test(name))throw Error('请检查零件名称 '+name)
   if(!Array.isArray(vec)||vec.length!==3||!vec.every(Number.isFinite))throw Error('拆解位移无效 '+g.idCode)
   g.name=g.idCode+' '+name
-  g.label=name;g.mod=mod;g.key=key;g.paint=material(key);g.paint.name=g.name
+  if(spec.requireDesign&&!design.material)throw Error(g.name+' 缺少主材质')
+  g.label=name;g.mod=mod;g.key=key
+  g.paint=material(key,design.material??spec.partMaterials?.[g.idCode])
+  g.paint.name=g.name
+  g.design={material:g.paint.userData.materialId,purpose:design.purpose,mount:design.mount,curve:design.curve}
   g.displace=new T.Vector3(...vec)
   byMod[mod].add(g);parts.push(g)
   return g
@@ -83,7 +91,13 @@ export function bindPackTrim(bearing,upper,lower){
   }
 }
 export function mesh(p,geo,pos=zero,r=zero,k){
-  const m=k?(fixed[k]??=material(k)):p.paint
+  let m=p.paint
+  if(k){
+    const {key,material:id}=typeof k==='string'?{key:k}:k
+    const slot=key+'/'+(id??'')
+    if(!fixed.has(slot))fixed.set(slot,material(key,id))
+    m=fixed.get(slot)
+  }
   if(!m)throw new Error('missing paint '+p.name)
   let o=new T.Mesh(geo,m)
   o.castShadow=o.receiveShadow=true

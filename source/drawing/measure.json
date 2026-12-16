@@ -138,6 +138,12 @@
         23.26749954223633
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "覆盖内衬顶部并承托导流罩",
+        "mount": "A02",
+        "curve": "保留原稿穹顶轮廓，与后脑护环相接"
+      },
       "displace": [
         5.41,
         107.97,
@@ -158,6 +164,12 @@
         19.102501846313476
       ],
       "key": "joint",
+      "design": {
+        "material": "frame",
+        "purpose": "将头盔与面罩固定在颈轴上",
+        "mount": "B01",
+        "curve": "贴合盔壳内壁并向颈轴收口"
+      },
       "displace": [
         1.07,
         72.66,
@@ -178,6 +190,12 @@
         17.68000124581456
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "封护头盔后侧与颈部间隙",
+        "mount": "A02",
+        "curve": "环绕内衬并贴合主壳后缘"
+      },
       "displace": [
         45.73,
         94.05,
@@ -198,6 +216,12 @@
         21.73439988708496
       ],
       "key": "glass",
+      "design": {
+        "material": "glass",
+        "purpose": "为双目提供连续的观察窗",
+        "mount": "A02",
+        "curve": "视窗从正面连续延伸到两颊"
+      },
       "displace": [
         -45.22,
         78.47,
@@ -218,6 +242,12 @@
         22.765623093261716
       ],
       "key": "light",
+      "design": {
+        "material": "emitter",
+        "purpose": "标示双目观测方向",
+        "mount": "A04",
+        "curve": "发光片贴合面罩弧度"
+      },
       "displace": [
         -39.31,
         55.1,
@@ -238,6 +268,11 @@
         25.840704048271178
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮护面罩下缘和进气口",
+        "mount": "A02"
+      },
       "displace": [
         -13.24,
         51.11,
@@ -258,6 +293,11 @@
         25.486980541229247
       ],
       "key": "dark",
+      "design": {
+        "material": "polymer",
+        "purpose": "包覆面甲下端的接缝",
+        "mount": "A06"
+      },
       "displace": [
         1.78,
         43.4,
@@ -278,6 +318,11 @@
         31.87272871246345
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "从上方遮挡直射入眼的光线",
+        "mount": "A01"
+      },
       "displace": [
         -43.14,
         106.6,
@@ -298,6 +343,11 @@
         32.54999923706055
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "封住左右眉甲的中缝",
+        "mount": "A08"
+      },
       "displace": [
         -22.09,
         137.35,
@@ -318,6 +368,11 @@
         25.153032343638394
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "连接盔顶前后通风口",
+        "mount": "A01"
+      },
       "displace": [
         -3.41,
         129.2,
@@ -338,6 +393,11 @@
         19.709438529930114
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "护住面罩侧缘和耳座前侧",
+        "mount": "A02"
+      },
       "displace": [
         -64.16,
         76.13,
@@ -358,6 +418,12 @@
         7.230000381469726
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "支撑天线根部并封闭侧舱",
+        "mount": "A02",
+        "curve": "外盖与侧舱圆座同轴贴合"
+      },
       "displace": [
         -94.19,
         66.46,
@@ -378,6 +444,11 @@
         0.1800001561641693
       ],
       "key": "white",
+      "design": {
+        "material": "polymer",
+        "purpose": "将通信端伸出盔壳上方",
+        "mount": "A12"
+      },
       "displace": [
         -88.58,
         84.67,
@@ -398,6 +469,11 @@
         -20.8799991607666
       ],
       "key": "orange",
+      "design": {
+        "material": "enamel",
+        "purpose": "封住天线末端并标示最高点",
+        "mount": "A13"
+      },
       "displace": [
         -92.02,
         91.83,
@@ -418,6 +494,11 @@
         19.709438529930114
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "护住面罩侧缘和耳座前侧",
+        "mount": "A02"
+      },
       "displace": [
         76.24,
         81.96,
@@ -438,6 +519,12 @@
         7.230000381469726
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "支撑天线根部并封闭侧舱",
+        "mount": "A02",
+        "curve": "外盖与侧舱圆座同轴贴合"
+      },
       "displace": [
         83.69,
         77.91,
@@ -458,6 +545,11 @@
         0.1800001561641693
       ],
       "key": "white",
+      "design": {
+        "material": "polymer",
+        "purpose": "将通信端伸出盔壳上方",
+        "mount": "A16"
+      },
       "displace": [
         59.39,
         91.33,
@@ -478,6 +570,11 @@
         -20.8799991607666
       ],
       "key": "orange",
+      "design": {
+        "material": "enamel",
+        "purpose": "封住天线末端并标示最高点",
+        "mount": "A17"
+      },
       "displace": [
         57.87,
         98.23,
@@ -498,6 +595,12 @@
         9
       ],
       "key": "joint",
+      "design": {
+        "material": "steel",
+        "purpose": "支撑头部并允许转头",
+        "mount": "B02",
+        "curve": "回转轴与颈部轴套同心"
+      },
       "displace": [
         -14.62,
         41.89,
@@ -518,6 +621,11 @@
         20.29999828338623
       ],
       "key": "dark",
+      "design": {
+        "material": "frame",
+        "purpose": "连接颈轴、双肩、腰部与背包",
+        "mount": null
+      },
       "displace": [
         -2.9,
         30.61,
@@ -538,6 +646,11 @@
         18.5324725410919
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "保护颈轴两侧的胸架上缘",
+        "mount": "B02"
+      },
       "displace": [
         -43.51,
         42.56,
@@ -558,6 +671,11 @@
         29.745300029754638
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "封护胸腔前侧中段",
+        "mount": "B02"
+      },
       "displace": [
         -37.32,
         30.86,
@@ -578,6 +696,11 @@
         20.03000033736229
       ],
       "key": "dark",
+      "design": {
+        "material": "armor",
+        "purpose": "衔接胸架与腰部转台",
+        "mount": "B02"
+      },
       "displace": [
         7.88,
         12.69,
@@ -598,6 +721,11 @@
         29.041801525130964
       ],
       "key": "orange",
+      "design": {
+        "material": "enamel",
+        "purpose": "容纳动力模块并标出检修位置",
+        "mount": "B05"
+      },
       "displace": [
         -35.26,
         1,
@@ -618,6 +746,11 @@
         21.87499961256981
       ],
       "key": "dark",
+      "design": {
+        "material": "armor",
+        "purpose": "包覆胸架侧面并承托格栅",
+        "mount": "B02"
+      },
       "displace": [
         -39.95,
         1.18,
@@ -638,6 +771,11 @@
         25.87891205001934
       ],
       "key": "orange",
+      "design": {
+        "material": "steel",
+        "purpose": "引导气流通过胸侧散热口",
+        "mount": "B07"
+      },
       "displace": [
         -58.09,
         9.76,
@@ -658,6 +796,11 @@
         21.87499961256981
       ],
       "key": "dark",
+      "design": {
+        "material": "armor",
+        "purpose": "包覆胸架侧面并承托格栅",
+        "mount": "B02"
+      },
       "displace": [
         50.93,
         17.69,
@@ -678,6 +821,11 @@
         25.87891205001934
       ],
       "key": "orange",
+      "design": {
+        "material": "steel",
+        "purpose": "引导气流通过胸侧散热口",
+        "mount": "B09"
+      },
       "displace": [
         61.92,
         3.13,
@@ -698,6 +846,11 @@
         -8.239999904632569
       ],
       "key": "dark",
+      "design": {
+        "material": "frame",
+        "purpose": "将背包固定在胸架后方",
+        "mount": "B02"
+      },
       "displace": [
         30.98,
         67.21,
@@ -718,6 +871,11 @@
         -15.235394501251726
       ],
       "key": "dark",
+      "design": {
+        "material": "armor",
+        "purpose": "封闭背包后侧的检修口",
+        "mount": "C01"
+      },
       "displace": [
         38.46,
         25.58,
@@ -738,6 +896,11 @@
         -19.86747570802492
       ],
       "key": "joint",
+      "design": {
+        "material": "frame",
+        "purpose": "引导热气从背包下缘排出",
+        "mount": "C02"
+      },
       "displace": [
         26.21,
         -6.44,
@@ -758,6 +921,11 @@
         -19.86747570802492
       ],
       "key": "joint",
+      "design": {
+        "material": "frame",
+        "purpose": "引导热气从背包下缘排出",
+        "mount": "C02"
+      },
       "displace": [
         -9.42,
         10.93,
@@ -778,6 +946,11 @@
         10.364999771118164
       ],
       "key": "joint",
+      "design": {
+        "material": "frame",
+        "purpose": "承托腰部并连接双腿和裙甲",
+        "mount": "B05"
+      },
       "displace": [
         7.38,
         2.55,
@@ -798,6 +971,11 @@
         27.290001027584076
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮护两侧髋轴之间的骨架",
+        "mount": "D01"
+      },
       "displace": [
         3.24,
         -16.47,
@@ -818,6 +996,11 @@
         25.928031882867128
       ],
       "key": "orange",
+      "design": {
+        "material": "enamel",
+        "purpose": "盖住中央裙甲上端的锁座",
+        "mount": "D02"
+      },
       "displace": [
         -10.47,
         -24.89,
@@ -838,6 +1021,11 @@
         -1.8400000250339517
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "封护腰轴后侧",
+        "mount": "D01"
+      },
       "displace": [
         -9.78,
         -40.36,
@@ -858,6 +1046,11 @@
         27.642610318158113
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮护髋轴前侧并为抬腿让位",
+        "mount": "D01"
+      },
       "displace": [
         42.99,
         -26.72,
@@ -878,6 +1071,11 @@
         -4.567489518063361
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮护髋轴后侧并为后摆让位",
+        "mount": "D01"
+      },
       "displace": [
         7.45,
         -16.77,
@@ -898,6 +1096,11 @@
         6.829999923706055
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "覆盖髋轴外端并为侧抬腿让位",
+        "mount": "D01"
+      },
       "displace": [
         46.44,
         -15.64,
@@ -918,6 +1121,11 @@
         27.642610318158113
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮护髋轴前侧并为抬腿让位",
+        "mount": "D01"
+      },
       "displace": [
         -18.71,
         -23.37,
@@ -938,6 +1146,11 @@
         -4.567489518063361
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮护髋轴后侧并为后摆让位",
+        "mount": "D01"
+      },
       "displace": [
         -38.6,
         -9.64,
@@ -958,6 +1171,11 @@
         6.829999923706055
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "覆盖髋轴外端并为侧抬腿让位",
+        "mount": "D01"
+      },
       "displace": [
         -48.99,
         -19.2,
@@ -978,6 +1196,12 @@
         4.119999866485595
       ],
       "key": "joint",
+      "design": {
+        "material": "steel",
+        "purpose": "连接胸架和上臂并支撑肩甲",
+        "mount": "B02",
+        "curve": "横轴和前后轴分别配合两处轴孔"
+      },
       "displace": [
         67.91,
         6.92,
@@ -998,6 +1222,11 @@
         4.259999961853028
       ],
       "key": "dark",
+      "design": {
+        "material": "frame",
+        "purpose": "围绕肩轴支撑顶盖与前后板",
+        "mount": "E01"
+      },
       "displace": [
         71.92,
         32.56,
@@ -1018,6 +1247,11 @@
         2.779999908804893
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "盖住肩架顶面与两侧板上缘",
+        "mount": "E02"
+      },
       "displace": [
         79.03,
         50.27,
@@ -1038,6 +1272,11 @@
         6.948999957226217
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮挡肩架前侧",
+        "mount": "E02"
+      },
       "displace": [
         62.39,
         70.04,
@@ -1058,6 +1297,11 @@
         -11.330000011108817
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮挡肩架后侧",
+        "mount": "E02"
+      },
       "displace": [
         99.92,
         32.95,
@@ -1078,6 +1322,11 @@
         1.4891287581625132
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "保护肩轴至肘铰链之间的连杆",
+        "mount": "E01"
+      },
       "displace": [
         82.92,
         21.89,
@@ -1098,6 +1347,12 @@
         1.36499979019165
       ],
       "key": "joint",
+      "design": {
+        "material": "steel",
+        "purpose": "连接上臂与前臂并允许屈肘",
+        "mount": "E06",
+        "curve": "铰链套筒绕肘轴转动"
+      },
       "displace": [
         76.65,
         7.96,
@@ -1118,6 +1373,11 @@
         4.350413683745952
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "包覆前臂并承托腕部护环",
+        "mount": "E07"
+      },
       "displace": [
         76.03,
         -5.25,
@@ -1138,6 +1398,11 @@
         3.6381510169610145
       ],
       "key": "orange",
+      "design": {
+        "material": "enamel",
+        "purpose": "加强前臂外侧的防护",
+        "mount": "E08"
+      },
       "displace": [
         90.09,
         -4.13,
@@ -1158,6 +1423,11 @@
         6.9240884878769915
       ],
       "key": "orange",
+      "design": {
+        "material": "enamel",
+        "purpose": "护住腕轴与前臂的接缝",
+        "mount": "E08"
+      },
       "displace": [
         74.21,
         -18.61,
@@ -1178,6 +1448,11 @@
         8.851334787382834
       ],
       "key": "joint",
+      "design": {
+        "material": "frame",
+        "purpose": "连接腕轴并支撑各指根部",
+        "mount": "E10"
+      },
       "displace": [
         75.89,
         -28.98,
@@ -1198,6 +1473,11 @@
         9.230010153240483
       ],
       "key": "joint",
+      "design": {
+        "material": "polymer",
+        "purpose": "通过拇指与四指对握夹持物体",
+        "mount": "E11"
+      },
       "displace": [
         61.78,
         -25.15,
@@ -1218,6 +1498,11 @@
         9.603825616674522
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "保护掌骨外侧并留出指节活动空间",
+        "mount": "E11"
+      },
       "displace": [
         90.35,
         -27.99,
@@ -1238,6 +1523,12 @@
         4.119999866485595
       ],
       "key": "joint",
+      "design": {
+        "material": "steel",
+        "purpose": "连接胸架和上臂并支撑肩甲",
+        "mount": "B02",
+        "curve": "横轴和前后轴分别配合两处轴孔"
+      },
       "displace": [
         -64.09,
         13.42,
@@ -1258,6 +1549,11 @@
         4.259999961853028
       ],
       "key": "dark",
+      "design": {
+        "material": "frame",
+        "purpose": "围绕肩轴支撑顶盖与前后板",
+        "mount": "F01"
+      },
       "displace": [
         -80.8,
         28.2,
@@ -1278,6 +1574,11 @@
         2.779999908804893
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "盖住肩架顶面与两侧板上缘",
+        "mount": "F02"
+      },
       "displace": [
         -90.46,
         44.81,
@@ -1298,6 +1599,11 @@
         6.948999957226217
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮挡肩架前侧",
+        "mount": "F02"
+      },
       "displace": [
         -108.75,
         30.06,
@@ -1318,6 +1624,11 @@
         -11.330000011108817
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮挡肩架后侧",
+        "mount": "F02"
+      },
       "displace": [
         -64.13,
         46.59,
@@ -1338,6 +1649,11 @@
         1.4891287581625132
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "保护肩轴至肘铰链之间的连杆",
+        "mount": "F01"
+      },
       "displace": [
         -86.24,
         14.11,
@@ -1358,6 +1674,12 @@
         1.36499979019165
       ],
       "key": "joint",
+      "design": {
+        "material": "steel",
+        "purpose": "连接上臂与前臂并允许屈肘",
+        "mount": "F06",
+        "curve": "铰链套筒绕肘轴转动"
+      },
       "displace": [
         -81.97,
         0.4,
@@ -1378,6 +1700,11 @@
         4.350413683745952
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "包覆前臂并承托腕部护环",
+        "mount": "F07"
+      },
       "displace": [
         -77.65,
         -13.77,
@@ -1398,6 +1725,11 @@
         3.6381510169610145
       ],
       "key": "orange",
+      "design": {
+        "material": "enamel",
+        "purpose": "加强前臂外侧的防护",
+        "mount": "F08"
+      },
       "displace": [
         -94.87,
         -15.67,
@@ -1418,6 +1750,11 @@
         6.9240884878769915
       ],
       "key": "orange",
+      "design": {
+        "material": "enamel",
+        "purpose": "护住腕轴与前臂的接缝",
+        "mount": "F08"
+      },
       "displace": [
         -75.65,
         -27.16,
@@ -1438,6 +1775,11 @@
         8.851334787382834
       ],
       "key": "joint",
+      "design": {
+        "material": "frame",
+        "purpose": "连接腕轴并支撑各指根部",
+        "mount": "F10"
+      },
       "displace": [
         -73.65,
         -37.28,
@@ -1458,6 +1800,11 @@
         9.230010153240483
       ],
       "key": "joint",
+      "design": {
+        "material": "polymer",
+        "purpose": "通过拇指与四指对握夹持物体",
+        "mount": "F11"
+      },
       "displace": [
         -53.85,
         -30.62,
@@ -1478,6 +1825,11 @@
         9.603825616674522
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "保护掌骨外侧并留出指节活动空间",
+        "mount": "F11"
+      },
       "displace": [
         -88.38,
         -39.71,
@@ -1498,6 +1850,11 @@
         10.187929358825311
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "包覆髋轴与膝轴之间的支架",
+        "mount": "D01"
+      },
       "displace": [
         14,
         -45,
@@ -1518,6 +1875,12 @@
         7.99226224731999
       ],
       "key": "joint",
+      "design": {
+        "material": "steel",
+        "purpose": "连接大小腿并允许屈膝",
+        "mount": "G01",
+        "curve": "横轴与膝部轴套同心"
+      },
       "displace": [
         41,
         -44,
@@ -1538,6 +1901,11 @@
         17.10347385491032
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "从正面遮护膝关节",
+        "mount": "G02"
+      },
       "displace": [
         64,
         -35,
@@ -1558,6 +1926,11 @@
         15.135622115744287
       ],
       "key": "dark",
+      "design": {
+        "material": "polymer",
+        "purpose": "封住膝甲下缘的安装槽",
+        "mount": "G03"
+      },
       "displace": [
         54,
         -40,
@@ -1578,6 +1951,11 @@
         6.076993597570652
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "保护小腿上段并为膝轴留出转动空间",
+        "mount": "G02"
+      },
       "displace": [
         6,
         -54,
@@ -1598,6 +1976,11 @@
         6.447747522998791
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "包覆小腿下段并衔接踝座",
+        "mount": "G05"
+      },
       "displace": [
         24,
         -60,
@@ -1618,6 +2001,12 @@
         4.899834359744201
       ],
       "key": "joint",
+      "design": {
+        "material": "steel",
+        "purpose": "连接足部底座并允许脚掌俯仰",
+        "mount": "G06",
+        "curve": "踝轴从两侧轴承孔穿过"
+      },
       "displace": [
         38,
         -75,
@@ -1638,6 +2027,11 @@
         -2.4372441670696947
       ],
       "key": "dark",
+      "design": {
+        "material": "polymer",
+        "purpose": "支撑脚跟并承托后侧防滑垫",
+        "mount": "G07"
+      },
       "displace": [
         5,
         -80,
@@ -1658,6 +2052,11 @@
         28.74269996377704
       ],
       "key": "dark",
+      "design": {
+        "material": "polymer",
+        "purpose": "分散前掌着地压力并承托防滑条",
+        "mount": "G07"
+      },
       "displace": [
         34,
         -84,
@@ -1678,6 +2077,11 @@
         22.216289597330146
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "覆盖前掌上方的接缝",
+        "mount": "G09"
+      },
       "displace": [
         66,
         -72,
@@ -1698,6 +2102,11 @@
         -4.159847890890067
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "包住后跟上缘并保护踝座后侧",
+        "mount": "G08"
+      },
       "displace": [
         5,
         -71,
@@ -1718,6 +2127,11 @@
         21.538906004670334
       ],
       "key": "orange",
+      "design": {
+        "material": "enamel",
+        "purpose": "标示足尖朝向",
+        "mount": "G10"
+      },
       "displace": [
         59,
         -78,
@@ -1738,6 +2152,11 @@
         18.081035298294314
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮护踝轴前侧与脚背间隙",
+        "mount": "G07"
+      },
       "displace": [
         66,
         -41,
@@ -1758,6 +2177,12 @@
         3.504228248596191
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮盖两侧踝轴端面",
+        "mount": "G07",
+        "curve": "圆盖与踝轴端部同心贴合"
+      },
       "displace": [
         59,
         -62,
@@ -1778,6 +2203,11 @@
         10.187929358825311
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "包覆髋轴与膝轴之间的支架",
+        "mount": "D01"
+      },
       "displace": [
         -14,
         -45,
@@ -1798,6 +2228,12 @@
         7.99226224731999
       ],
       "key": "joint",
+      "design": {
+        "material": "steel",
+        "purpose": "连接大小腿并允许屈膝",
+        "mount": "H01",
+        "curve": "横轴与膝部轴套同心"
+      },
       "displace": [
         -41,
         -44,
@@ -1818,6 +2254,11 @@
         17.10347385491032
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "从正面遮护膝关节",
+        "mount": "H02"
+      },
       "displace": [
         -64,
         -35,
@@ -1838,6 +2279,11 @@
         15.135622115744287
       ],
       "key": "dark",
+      "design": {
+        "material": "polymer",
+        "purpose": "封住膝甲下缘的安装槽",
+        "mount": "H03"
+      },
       "displace": [
         -54,
         -40,
@@ -1858,6 +2304,11 @@
         6.076993597570652
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "保护小腿上段并为膝轴留出转动空间",
+        "mount": "H02"
+      },
       "displace": [
         -6,
         -54,
@@ -1878,6 +2329,11 @@
         6.447747522998791
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "包覆小腿下段并衔接踝座",
+        "mount": "H05"
+      },
       "displace": [
         -24,
         -60,
@@ -1898,6 +2354,12 @@
         4.899834359744201
       ],
       "key": "joint",
+      "design": {
+        "material": "steel",
+        "purpose": "连接足部底座并允许脚掌俯仰",
+        "mount": "H06",
+        "curve": "踝轴从两侧轴承孔穿过"
+      },
       "displace": [
         -38,
         -75,
@@ -1918,6 +2380,11 @@
         -2.4372441670696947
       ],
       "key": "dark",
+      "design": {
+        "material": "polymer",
+        "purpose": "支撑脚跟并承托后侧防滑垫",
+        "mount": "H07"
+      },
       "displace": [
         -5,
         -80,
@@ -1938,6 +2405,11 @@
         28.74269996377704
       ],
       "key": "dark",
+      "design": {
+        "material": "polymer",
+        "purpose": "分散前掌着地压力并承托防滑条",
+        "mount": "H07"
+      },
       "displace": [
         -34,
         -84,
@@ -1958,6 +2430,11 @@
         22.216289597330146
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "覆盖前掌上方的接缝",
+        "mount": "H09"
+      },
       "displace": [
         -66,
         -72,
@@ -1978,6 +2455,11 @@
         -4.159847890890067
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "包住后跟上缘并保护踝座后侧",
+        "mount": "H08"
+      },
       "displace": [
         -5,
         -71,
@@ -1998,6 +2480,11 @@
         21.538906004670334
       ],
       "key": "orange",
+      "design": {
+        "material": "enamel",
+        "purpose": "标示足尖朝向",
+        "mount": "H10"
+      },
       "displace": [
         -59,
         -78,
@@ -2018,6 +2505,11 @@
         18.081035298294314
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮护踝轴前侧与脚背间隙",
+        "mount": "H07"
+      },
       "displace": [
         -66,
         -41,
@@ -2038,6 +2530,12 @@
         3.504228248596191
       ],
       "key": "white",
+      "design": {
+        "material": "armor",
+        "purpose": "遮盖两侧踝轴端面",
+        "mount": "H07",
+        "curve": "圆盖与踝轴端部同心贴合"
+      },
       "displace": [
         -59,
         -62,
@@ -2047,40 +2545,91 @@
   ],
   "colors": [
     {
+      "key": "white",
       "name": "瓷白",
       "hex": "#f1f0e8"
     },
     {
+      "key": "shade",
       "name": "银灰",
       "hex": "#b4bac0"
     },
     {
+      "key": "dark",
       "name": "石墨蓝",
       "hex": "#424c60"
     },
     {
+      "key": "joint",
       "name": "枪灰",
       "hex": "#282e3b"
     },
     {
+      "key": "ink",
       "name": "碳黑",
       "hex": "#141a23"
     },
     {
+      "key": "orange",
       "name": "信号橙",
       "hex": "#ff7029"
     },
     {
+      "key": "light",
       "name": "薄荷青",
       "hex": "#4bffed"
     },
     {
+      "key": "steel",
       "name": "钛灰",
       "hex": "#838e9e"
     },
     {
+      "key": "glass",
       "name": "墨青",
       "hex": "#0b2128"
     }
+  ],
+  "front": [
+    [
+      469.7019219916655,
+      46.153846153846416
+    ],
+    [
+      1171.5866928609908,
+      2353.8461538461534
+    ],
+    [
+      980.2067320548723,
+      145.67298888789446
+    ],
+    [
+      844.2692300826669,
+      962.7404285969768
+    ],
+    [
+      462.92308787147596,
+      568.7149574928751
+    ],
+    [
+      1289.076912128524,
+      568.7149574928751
+    ],
+    [
+      206.69372066231847,
+      926.3113534195284
+    ],
+    [
+      1545.3062793376816,
+      926.3113534195284
+    ],
+    [
+      257.77420861681117,
+      2329.182691758414
+    ],
+    [
+      1494.2257913831888,
+      2329.182691758414
+    ]
   ]
 }

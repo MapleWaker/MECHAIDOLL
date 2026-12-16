@@ -6,15 +6,28 @@
   "height": 160,
   "selection": "B09",
   "palette": {
-    "white":  { "name": "珍珠白", "hex": "#faf8f2" },
-    "shade":  { "name": "钛灰", "hex": "#aab2c1" },
-    "dark":   { "name": "夜靛蓝", "hex": "#364568" },
-    "joint":  { "name": "枪灰", "hex": "#414557" },
-    "ink":    { "name": "墨黑", "hex": "#181825" },
-    "orange": { "name": "绯红", "hex": "#e53e3d" },
-    "steel":  { "name": "日轮铜", "hex": "#ff9045" },
-    "glass":  { "name": "蔷薇晶", "hex": "#ff7097" },
-    "light":  { "name": "薄荷绿", "hex": "#44ffc2" }
+    "white":  { "name": "珍珠白", "hex": "#faf8f2", "material": "armor" },
+    "shade":  { "name": "钛灰", "hex": "#aab2c1", "material": "frame" },
+    "dark":   { "name": "夜靛蓝", "hex": "#364568", "material": "armor" },
+    "joint":  { "name": "枪灰", "hex": "#414557", "material": "frame" },
+    "ink":    { "name": "墨黑", "hex": "#181825", "material": "polymer" },
+    "orange": { "name": "绯红", "hex": "#e53e3d", "material": "armor" },
+    "steel":  { "name": "日轮铜", "hex": "#ff9045", "material": "steel" },
+    "glass":  { "name": "蔷薇晶", "hex": "#ff7097", "material": "crystal" },
+    "light":  { "name": "薄荷绿", "hex": "#44ffc2", "material": "emitter" }
+  },
+  "partMaterials": {
+    "B02": "steel", "B04": "ceramic", "B07": "frame", "B09": "glass",
+    "C05": "steel", "C22": "steel",
+    "C07": "frame", "C24": "frame",
+    "C15": "frame", "C32": "frame",
+    "C18": "frame", "C35": "frame",
+    "C19": "steel", "C36": "steel",
+    "C20": "steel", "C37": "steel",
+    "E09": "steel", "F09": "steel",
+    "G03": "steel", "H03": "steel",
+    "G12": "steel", "H12": "steel",
+    "G15": "rubber", "H15": "rubber"
   },
   "calibration": {
     "top": 143, "baseline": 1786,

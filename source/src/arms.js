@@ -1,4 +1,4 @@
-import {part,box,poly,cyl,loft,group,ring,bolt,mark} from './kit.js'
+import {part,box,poly,cyl,loft,group,ring,bolt,mark,modules} from './kit.js'
 
 const rad=Math.PI/180
 const origin=[0,0,0], faceOut=[0,Math.PI/2,0]
@@ -7,23 +7,24 @@ const scaled=(xy,scale)=>xy.map(([x,y])=>[x*scale,y*scale])
 // Position each part in its own frame so mirrored parts keep independent finishes.
 export function arms(){
   for(const sign of [1,-1]){
-    function component(label,key,dx,dy,dz,position,rotation){
-      const p=part(sign>0?'armL':'armR',label,key,[sign*dx,dy,dz])
+    const arm=sign>0?'armL':'armR',code=modules[arm][0]
+    function component(label,key,dx,dy,dz,design,position,rotation){
+      const p=part(arm,label,key,[sign*dx,dy,dz],design)
       if(sign<0)p.scale.x=-1
       return group(p,position,rotation)
     }
-    function pauldron(label,key,dx,dy,dz){
-      return component(label,key,dx,dy,dz,[33.33,93.73,-4.28],[0,0,11.5*rad])
+    function pauldron(...args){
+      return component(...args,[33.33,93.73,-4.28],[0,0,11.5*rad])
     }
-    function forearm(label,key,dx,dy,dz){
-      return component(label,key,dx,dy,dz,[39.6,65.35,-3.96],[-20*rad,0,15*rad])
+    function forearm(...args){
+      return component(...args,[39.6,65.35,-3.96],[-20*rad,0,15*rad])
     }
-    function hand(label,key,dx,dy,dz){
-      return component(label,key,dx,dy,dz,[41.07,49.05,1.25],[-18*rad,-9*rad,8*rad])
+    function hand(...args){
+      return component(...args,[41.07,49.05,1.25],[-18*rad,-9*rad,8*rad])
     }
 
     // Shoulder clevis and pivot. The transverse shaft seats inside the chest.
-    let p=component('肩部转轴','joint',31,18,0,[21,86,0])
+    let p=component('肩部转轴','joint',31,18,0,{material:'steel',mount:'B02',purpose:'连接胸架和上臂并支撑肩甲',curve:'横轴和前后轴分别配合两处轴孔'},[21,86,0])
     cyl(p,[3,0,0],3.3,12,'x',undefined,20,.24)
     cyl(p,[1.4,0,0],4.12,2.4,'x','dark',20,.2)
     ring(p,[2.73,0,0],3.76,3.25,.44,'x','steel',24)
@@ -33,7 +34,7 @@ export function arms(){
     cyl(p,[9.46,2.35,-3.04],2.46,13.25,'z','steel',12,.13)
 
     // The outer shoulder is a wedge with one broad recessed intake.
-    p=pauldron('肩甲内框','dark',49,23,0)
+    p=pauldron('肩甲内框','dark',49,23,0,{material:'frame',mount:code+'01',purpose:'围绕肩轴支撑顶盖与前后板'})
     const core=[[-11.48,-7.2],[-8.55,-9.6],[6.85,-8.36],[12.84,4.27],[9.3,9.15],[-6.5,9.42],[-9.91,6.55]]
     poly(p,core,0,14.14,.48)
     for(const s of [-1,1]){
@@ -51,7 +52,7 @@ export function arms(){
     for(const s of [-1,1]){
       box(side,[s*5.91,-2.29,.46],[1.27,7.88,1.11],.21)
     }
-    p=pauldron('肩甲顶盖','white',49,32,0)
+    p=pauldron('肩甲顶盖','white',49,32,0,{material:'armor',mount:code+'02',purpose:'盖住肩架顶面与两侧板上缘'})
     const crown=[[-10.11,6.08],[-6.81,10.09],[9.56,9.83],[13.46,4.68],[12.48,3.29],[8.49,8.04],[-6,8.27],[-9,4.81]]
     poly(p,crown,0,14.12,.29)
     for(const s of [-1,1]){
@@ -59,7 +60,7 @@ export function arms(){
     }
     const plate=[[-11.41,-7.02],[-8.51,-9.12],[7.13,-8.14],[13.37,4.34],[9.69,9.89],[-6.78,10.15],[-10.12,6.76]]
     for(const s of [1,-1]){
-      p=pauldron(s===1?'肩甲前板':'肩甲后板','white',49,23,s*14)
+      p=pauldron(s===1?'肩甲前板':'肩甲后板','white',49,23,s*14,{material:'armor',mount:code+'02',purpose:s===1?'遮挡肩架前侧':'遮挡肩架后侧'})
       poly(p,plate,s*9.08,4.06,1.14)
       const face=group(p,[0,0,s*11.11],[0,s===1?0:Math.PI,0])
       if(sign===1 && s===1)mark(face,'07',[-1.12,1.04,.022],6.97)
@@ -71,7 +72,7 @@ export function arms(){
     }
 
     // A two-stage swivel hides inside the upper arm's flared white shell.
-    p=component('上臂装甲','white',49,12,0,[33.02,81.19,-5.28],[.105,0,16*rad])
+    p=component('上臂装甲','white',49,12,0,{material:'armor',mount:code+'01',purpose:'保护肩轴至肘铰链之间的连杆'},[33.02,81.19,-5.28],[.105,0,16*rad])
     cyl(p,[0,5.87,0],5.24,5.69,'y','joint',16,.42)
     ring(p,[0,4.98,0],5.98,5.15,1.57,'y','dark',16)
     loft(p,[
@@ -84,7 +85,7 @@ export function arms(){
       box(p,[0,-4.29,s*5.83],[7.46,4.77,1.31],.31,origin,'ink')
       box(p,[0,-3.79,s*6.48],[5.88,2.39,.57],.19,origin,'dark')
     }
-    p=component('肘部铰链','joint',49,3,0,[35.7,73.82,-6.23],[0,0,15*rad])
+    p=component('肘部铰链','joint',49,3,0,{material:'steel',mount:code+'06',purpose:'连接上臂与前臂并允许屈肘',curve:'铰链套筒绕肘轴转动'},[35.7,73.82,-6.23],[0,0,15*rad])
     box(p,[0,.29,-.22],[7.03,10.73,12.58],1.38)
     cyl(p,origin,5.15,9.25,'x',undefined,16,.5)
     cyl(p,origin,3.78,9.83,'x','dark',16,.36)
@@ -97,7 +98,7 @@ export function arms(){
       box(hinge,[0,-2.98,.64],[4.86,1.13,.61],.22)
     }
 
-    p=forearm('前臂装甲','white',49,-9,0)
+    p=forearm('前臂装甲','white',49,-9,0,{material:'armor',mount:code+'07',purpose:'包覆前臂并承托腕部护环'})
     loft(p,[
       [-6.02,-.87,-.42,12.58,13.33,2.04],
       [-1.47,-.87,-.29,13.92,14.31,2.32],
@@ -112,7 +113,7 @@ export function arms(){
     for(const s of [-1,1]){
       box(p,[-7.59,.2,s*2.68],[.22,3.88,.27],.045,[0,0,-.02],'shade')
     }
-    p=forearm('前臂外护板','orange',62,-7,0)
+    p=forearm('前臂外护板','orange',62,-7,0,{material:'enamel',mount:code+'08',purpose:'加强前臂外侧的防护'})
     loft(p,[
       [-5.09,6.31,-.71,4.6,15.0,2.14],
       [-3.21,6.56,-.73,5.2,16.52,2.12],
@@ -129,7 +130,7 @@ export function arms(){
       box(side,[s*3.77,6.28,-.35],[.46,2.37,.2],.08,origin,'joint')
     }
 
-    p=forearm('腕部护环','orange',49,-19,0)
+    p=forearm('腕部护环','orange',49,-19,0,{material:'enamel',mount:code+'08',purpose:'护住腕轴与前臂的接缝'})
     loft(p,[
       [-10.21,.46,-.75,14.79,15.37,2.48],
       [-9.13,.46,-.75,16.89,17.28,2.86],
@@ -141,14 +142,14 @@ export function arms(){
     cyl(p,[.02,-11.83,-.45],4.71,2.24,'y','dark',12,.21)
     box(p,[9.13,-5.89,-.51],[.13,5.7,.115],.03,[0,0,-.069],'joint')
 
-    p=hand('掌部骨架','joint',49,-30,0)
+    p=hand('掌部骨架','joint',49,-30,0,{material:'frame',mount:code+'10',purpose:'连接腕轴并支撑各指根部'})
     cyl(p,[.32,5.52,0],4.28,4.5,'y','joint',12,.27)
     box(p,[.84,.26,.06],[8.86,10.57,11.92],1.91)
     box(p,[.36,-3.55,0],[8.39,5.02,12.04],1.18,origin,'ink')
     box(p,[1.42,1.4,4.76],[5.01,6.44,4.56],1.28,origin,'dark')
 
     // Each finger has a separate proximal block, chamfered knuckle and curled tip.
-    p=hand('指节组件','joint',40,-31,8)
+    p=hand('指节组件','joint',40,-31,8,{material:'polymer',mount:code+'11',purpose:'通过拇指与四指对握夹持物体'})
     for(let i=0;i<4;i++){
       const z=4.68-3.12*i
       const dy=[-.12,-.29,.05,.57][i]
@@ -166,7 +167,7 @@ export function arms(){
     box(thumb,[-2.27,-3.99,.05],[3.39,3.43,3.82],.69,[0,0,-.29])
     cyl(thumb,[-2.57,-1.22,2.04],.74,.21,'z','dark',10,.05)
 
-    p=hand('手背护甲','white',60,-30,0)
+    p=hand('手背护甲','white',60,-30,0,{material:'armor',mount:code+'11',purpose:'保护掌骨外侧并留出指节活动空间'})
     side=group(p,[4.55,-.18,.04],faceOut)
     const guard=[[-6.3,3.86],[-5.04,5.54],[4.89,5.54],[6.45,4.02],[6.92,-3.86],[5.13,-5.25],[-5.21,-5.25],[-6.68,-3.81]]
     poly(side,scaled(guard,1.03),-.33,2.32,.47,'ink')

@@ -2,14 +2,20 @@ Create a NEW original mecha, {{id}} / {{latin}}, {{height}} mm overall. Give it 
 
 {{styleBrief}}
 
+FORM AND ASSEMBLY
+- Start with the silhouette, proportions and visual focus. Make the design recognizable at thumbnail size. Let the chosen style guide the balance of broad planes, crisp folds and flowing contours.
+- Use curves selectively for silhouette, light or function. Preserve an arc that gives the design character or carries a continuous highlight. Avoid repetitive bulges, uniform rounding and needless facets.
+- Give every part a purpose and a mounting point. Show how neighboring pieces seat, overlap or move past each other. Place seams at assembly joints, moving edges and service openings. Keep painted markings flush. Omit floating plates, arbitrary grooves and fasteners that secure nothing.
+
 UNIQUE TO THIS MACHINE
 - Task and original visual motif [role and one mechanical shape derived from the task]
 - Proportions [choose the body proportions for this machine's role and movement, respecting any specified measurements]
-- Head and sensors [upper contour and one sensor architecture]
+- Head and sensors [how the contour frames the sensors and directs the gaze, integrated into the body if headless]
 - Identity in three views [front landmark, profile break, rear equipment with exact count and mounting]
 - Moving equipment, if present [what stays fixed, which plates pivot or slide, hinge or rail locations, clearance when stowed]. Show one consistent assembled state with readable joints and seams in all views.
-- Paint distribution [main shell, secondary color masses, joint finish consistent with the style, small signal accent]
+- Materials by part [for each part including inserts, specify material, finish and response to light. Group identical parts together]. Under the same neutral light, distinguish even same-color surfaces by their reflections. For example, satin paint has broad soft highlights, polished steel reflects sharp bands and matte rubber scatters light. Limit emission to active light sources.
+- Paint distribution [main shell, secondary color masses, small signal accent]
 - Asymmetry [robot's own left and right, or none]
 
 SHEET
-One high-resolution landscape 16:9 sheet. Exactly three equally large full-body orthographic projections in one row, FRONT, SIDE from the robot's own left with nose pointing to page left, BACK. Same design, stance, scale, crown level, sole baseline, part boundaries, paint and left/right identity in all three. Neutral white paper with clean gaps between views. Keep the outer contours unobstructed. Omit perspective, cast shadows on paper, scenic props, extra poses, callouts and exploded insets. Title "{{id}} / {{latin}}" and small view labels in margins only. No guessed dimensions or printed color codes.
+One high-resolution landscape 16:9 sheet. Exactly three equally large full-body orthographic projections in one row, FRONT, SIDE from the robot's own left with nose pointing to page left, BACK. Same design, stance, scale, crown level, sole baseline, part boundaries, materials, paint and left/right identity in all three. Neutral white paper with clean gaps between views. Keep the outer contours unobstructed. Omit perspective, cast shadows on paper, scenic props, extra poses, callouts and exploded insets. Title "{{id}} / {{latin}}" and small view labels in margins only. No guessed dimensions or printed color codes.

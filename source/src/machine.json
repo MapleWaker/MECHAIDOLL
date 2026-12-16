@@ -3,6 +3,7 @@
   "name": "红隼",
   "latin": "KESTREL",
   "height": 160,
+  "requireDesign": true,
   "concept": "jpg",
   "selection": "E04",
   "motion": {
