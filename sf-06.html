@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f4f5f7">
-<meta name="description" content="在枫唤 MapleWaker 的开源机偶工坊里，拆解 SF-06 绯曜的 171 组零件，自由涂装，查看装配尺寸与三视图，导出你的 3D 模型。"><title>MECHAIDOLL 机偶工坊 · SF-06 绯曜 | MapleWaker</title><link rel="icon" type="image/svg+xml" href="./mechaidoll-66f38ef7304a.svg"><link rel="stylesheet" href="./mechaidoll-4ef276b455f1.css"><link rel="license" href="./licenses.txt">
-    <script defer blocking="render" src="./mechaidoll-729183063c80.js"></script></head>
+<meta name="description" content="MECHAIDOLL 机偶工坊是枫唤 MapleWaker 的开源原创机甲创作平台。探索机库、造型风格与世界观，在三维工作台拆解 SF-06 绯曜 的 171 组零件，设计涂装并导出模型。"><title>MECHAIDOLL 机偶工坊 · SF-06 绯曜 | MapleWaker</title><link rel="icon" type="image/svg+xml" href="./mechaidoll-66f38ef7304a.svg"><link rel="stylesheet" href="./mechaidoll-5e959dcbbf35.css"><link rel="license" href="./licenses.txt">
+    <script defer blocking="render" src="./mechaidoll-0f4fdd5091fd.js"></script></head>
 <body>
 <header>
  <div class="brandBlock">
@@ -8,7 +8,22 @@
    <span class="brand"><svg viewBox="0 0 40 38" aria-hidden="true"><path fill="#fa5422" d="m20 0 18 9.8v9.4l-7 3.9v-9.2L20 8 9 13.9v9.2l-7-3.9V9.8z"/><path fill="currentColor" d="m2 23 11 5.9V17.1l7-4 7 4v11.8L38 23v5.1L22 37V20.6l-2-1.1-2 1.1V37L2 28.1z"/></svg>MECH<span>AI</span>DOLL</span>
    <span class="byline" lang="en"><img alt="" class="maple" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjEwMDAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0i5p6r5ZSkIE1hcGxlV2FrZXIiPgogIDx0aXRsZT7mnqvllKQgLyBNYXBsZVdha2VyPC90aXRsZT4KICA8cGF0aCBmaWxsPSIjRDkzQjMwIiBkPSJNIDUwMC4wMCA3MC4wMCBMIDYyOS45MiAzOTcuNzAgTCA5MjMuOTggMzE0LjkyIEwgNjU5LjgwIDYxNi45NyBMIDc2NC4xOCA3MzYuMzIgTCA1MjkuNjQgNjcwLjMwIEwgNTI5LjY0IDkzMC4wMCBMIDQ3MC4zNiA5MzAuMDAgTCA0NzAuMzYgNjcwLjMwIEwgMjM1LjgyIDczNi4zMiBMIDM0MC4yMCA2MTYuOTcgTCA3Ni4wMiAzMTQuOTIgTCAzNzAuMDggMzk3LjcwIFoiLz4KPC9zdmc+Cg=="> by MapleWaker</span>
   </button>
-  <button id="hangarOpen" aria-haspopup="dialog" aria-controls="hangar"><svg
+  <nav class="platformNav" aria-label="创作平台">
+   <a id="homeOpen" href="./"><svg
+  class="lucide lucide-house"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+  <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+</svg> 首页</a><button id="hangarOpen" aria-haspopup="dialog" aria-controls="hangar"><svg
   class="lucide lucide-layout-grid"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -24,8 +39,9 @@
   <rect width="7" height="7" x="14" y="3" rx="1" />
   <rect width="7" height="7" x="14" y="14" rx="1" />
   <rect width="7" height="7" x="3" y="14" rx="1" />
-</svg> 机库 <svg
-  class="lucide lucide-chevron-down"
+</svg> 机库</button>
+   <button id="styleOpen" aria-haspopup="dialog" aria-controls="stylePanel"><svg
+  class="lucide lucide-swatch-book"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -36,10 +52,33 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="m6 9 6 6 6-6" />
-</svg></button>
+  <path d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2Z" />
+  <path d="M16.7 13H19a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7" />
+  <path d="M7 17h.01" />
+  <path d="m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8" />
+</svg> 风格</button>
+   <button id="worldOpen" aria-haspopup="dialog" aria-controls="stylePanel"><svg
+  class="lucide lucide-orbit"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" />
+  <path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" />
+  <circle cx="12" cy="12" r="3" />
+  <circle cx="19" cy="5" r="2" />
+  <circle cx="5" cy="19" r="2" />
+</svg> 世界观</button>
+  </nav>
  </div>
- <nav class="switch"><button id="assemble" class="active"><svg
+ <nav class="switch" aria-label="绯曜视图与试玩">
+  <button id="assemble" aria-label="组装视图" aria-pressed="true"><svg
   class="lucide lucide-box"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -54,7 +93,8 @@
   <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
   <path d="m3.3 7 8.7 5 8.7-5" />
   <path d="M12 22V12" />
-</svg> 组装视图</button><button id="explode"><svg
+</svg> <span>组装<span>视图</span></span></button>
+  <button id="explode" aria-label="拆解视图" aria-pressed="false"><svg
   class="lucide lucide-boxes"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -78,7 +118,8 @@
   <path d="M12 8 7.26 5.15" />
   <path d="m12 8 4.74-2.85" />
   <path d="M12 13.5V8" />
-</svg> 拆解视图</button><button id="motionOpen" hidden aria-pressed="false"><svg
+</svg> <span>拆解<span>视图</span></span></button>
+  <button id="motionOpen" hidden aria-label="动作试玩" aria-pressed="false"><svg
   class="lucide lucide-activity"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -91,9 +132,9 @@
   stroke-linejoin="round"
 >
   <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
-</svg> 动作试玩</button></nav>
- <div class="actions"><button class="ic" id="undo" title="撤销涂装  ⌘ Z" disabled><svg
-  class="lucide lucide-undo-2"
+</svg> <span>动作<span>试玩</span></span></button>
+  <button id="battleOpen" hidden aria-label="战斗试玩" aria-haspopup="dialog" title="选择机体，试飞、射击练习或 AI 对战"><svg
+  class="lucide lucide-gamepad-2"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -104,41 +145,15 @@
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M9 14 4 9l5-5" />
-  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />
-</svg></button><button class="ic" id="redo" title="重做涂装  ⇧ ⌘ Z" disabled><svg
-  class="lucide lucide-redo-2"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="m15 14 5-5-5-5" />
-  <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" />
-</svg></button><i class="sep"></i>
- <button class="outline" id="styleOpen" title="造型风格" aria-label="造型风格" aria-haspopup="dialog" aria-controls="stylePanel"><svg
-  class="lucide lucide-swatch-book"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2Z" />
-  <path d="M16.7 13H19a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7" />
-  <path d="M7 17h.01" />
-  <path d="m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8" />
-</svg><span>风格</span></button>
- <button class="outline" id="blueprints" title="查看设计图"><svg
+  <line x1="6" x2="10" y1="11" y2="11" />
+  <line x1="8" x2="8" y1="9" y2="13" />
+  <line x1="15" x2="15.01" y1="12" y2="12" />
+  <line x1="18" x2="18.01" y1="10" y2="10" />
+  <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" />
+</svg> <span>战斗<span>试玩</span></span></button>
+ </nav>
+ <div class="actions" role="group" aria-label="绯曜资料与导出">
+  <button class="outline" id="blueprints" title="查看设计图" aria-label="设计图" aria-haspopup="dialog" aria-controls="blue"><svg
   class="lucide lucide-book-open"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -152,7 +167,9 @@
 >
   <path d="M12 5v16" />
   <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />
-</svg><span>设计图</span></button><button class="primary" id="export" aria-expanded="false" title="导出"><svg
+</svg><span>设计图</span></button>
+  
+  <button class="primary" id="export" aria-expanded="false" title="导出" aria-label="导出"><svg
   class="lucide lucide-download"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -180,7 +197,8 @@
   stroke-linejoin="round"
 >
   <path d="m6 9 6 6 6-6" />
-</svg></button></div>
+</svg></button>
+ </div>
 </header>
 <main>
  <div id="stage">
@@ -650,7 +668,38 @@
   <path d="M18.992 12H2.041" />
   <path d="M21.145 18.38A3.34 3.34 0 0 1 20 16.5a3.3 3.3 0 0 1-1.145 1.88c-.575.46-.855 1.02-.855 1.595A2 2 0 0 0 20 22a2 2 0 0 0 2-2.025c0-.58-.285-1.13-.855-1.595" />
   <path d="m8.5 4.5 2.148-2.148a1.205 1.205 0 0 1 1.704 0l7.296 7.296a1.205 1.205 0 0 1 0 1.704l-7.592 7.592a3.615 3.615 0 0 1-5.112 0l-3.888-3.888a3.615 3.615 0 0 1 0-5.112L5.67 7.33" />
-</svg> 零件涂装<button class="ic" id="reset" title="恢复所选零件的原始涂装"><svg
+</svg> 零件涂装
+   <div class="paintActions" role="group" aria-label="涂装历史">
+    <button class="ic" id="undo" title="撤销涂装  ⌘ Z" disabled><svg
+  class="lucide lucide-undo-2"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M9 14 4 9l5-5" />
+  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />
+</svg></button><button class="ic" id="redo" title="重做涂装  ⇧ ⌘ Z" disabled><svg
+  class="lucide lucide-redo-2"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m15 14 5-5-5-5" />
+  <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" />
+</svg></button>
+    <button class="ic" id="reset" title="恢复所选零件的原始涂装"><svg
   class="lucide lucide-rotate-ccw"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -664,7 +713,9 @@
 >
   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
   <path d="M3 3v5h5" />
-</svg></button><button class="ic close"><svg
+</svg></button>
+   </div>
+   <button class="ic close" aria-label="关闭涂装"><svg
   class="lucide lucide-x"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -678,7 +729,8 @@
 >
   <path d="M18 6 6 18" />
   <path d="m6 6 12 12" />
-</svg></button></div>
+</svg></button>
+  </div>
   <div class="paintBody">
    <div id="selected"><canvas id="mini" width="176" height="152"></canvas><div><div class="partname" id="partName"></div><span id="partCode"></span></div><button class="ic" id="solo" title="单独查看当前零件"><svg
   class="lucide lucide-scan-eye"
@@ -699,6 +751,20 @@
   <circle cx="12" cy="12" r="1" />
   <path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0" />
 </svg></button></div>
+   <div id="assembly" hidden><span id="purpose"></span><button id="mount" title="查看安装件"><span></span><svg
+  class="lucide lucide-chevron-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m9 18 6-6-6-6" />
+</svg></button></div>
    <div class="sectiontitle">涂装颜色<span class="spacer"></span><button id="sync" aria-pressed="false" title="同时更改原始主色相同的零件">同色联动<i></i></button></div>
    <div id="swatches"></div>
    <div id="custom"><input type="color" id="color" title="自定义颜色" aria-label="自定义颜色"><i class="sep"></i><input id="hex" spellcheck="false" aria-label="十六进制色值" maxlength="7"><button id="picker" class="ic" title="选择颜色"><svg
@@ -717,8 +783,14 @@
   <path d="m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z" />
   <path d="m2 22 .414-.414" />
 </svg></button></div>
-   <div class="sectiontitle">表面材质</div>
-   <div id="materials"><button data-finish="matte"><b></b>哑光</button><button data-finish="gloss"><b></b>亮光</button><button data-finish="metal"><b></b>金属</button></div>
+   <div class="sectiontitle">表面处理<span class="spacer"></span><span id="materialName"></span></div>
+   <div id="materials">
+    <button data-finish="factory" title="保留当前颜色，恢复零件的出厂材质"><canvas width="64" height="64"></canvas>原厂</button>
+    <button data-finish="matte"><canvas width="64" height="64"></canvas>哑光</button>
+    <button data-finish="gloss"><canvas width="64" height="64"></canvas>亮光</button>
+    <button data-finish="metal"><canvas width="64" height="64"></canvas>金属</button>
+   </div>
+   <div id="surfaceInfo"></div>
    <div id="presets"><div class="sectiontitle">整机配色<button id="revert" title="恢复整机出厂涂装">恢复原色</button></div><div id="kits"></div></div>
   </div>
  </aside>
@@ -1493,9 +1565,10 @@
   <path d="M18 6 6 18" />
   <path d="m6 6 12 12" />
 </svg></button>
-  <h2 id="aboutTitle"><span itemprop="name">MECH<i>AI</i>DOLL</span>机偶工坊 <small>v<span itemprop="softwareVersion">0.1.2</span></small></h2>
+  <h2 id="aboutTitle"><span itemprop="name">MECH<i>AI</i>DOLL</span>机偶工坊 <small>v<span itemprop="softwareVersion">0.2.0</span></small></h2>
   <p>我们希望机甲之于 3D 游戏，<br>就像像素画之于 2D 游戏。</p>
  </div>
+ <p class="about-platform" itemprop="description"><strong>开源的原创机甲创作平台</strong>在机库探索作品，用风格定义造型，用世界观讲述机甲的来历。你可以请 AI 协助设计，再到三维工作台拆看结构、设计涂装、编排动作。</p>
  <div class="about-org" itemprop="publisher" itemscope itemtype="https://schema.org/Organization">
   <img alt="" class="maple" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjEwMDAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0i5p6r5ZSkIE1hcGxlV2FrZXIiPgogIDx0aXRsZT7mnqvllKQgLyBNYXBsZVdha2VyPC90aXRsZT4KICA8cGF0aCBmaWxsPSIjRDkzQjMwIiBkPSJNIDUwMC4wMCA3MC4wMCBMIDYyOS45MiAzOTcuNzAgTCA5MjMuOTggMzE0LjkyIEwgNjU5LjgwIDYxNi45NyBMIDc2NC4xOCA3MzYuMzIgTCA1MjkuNjQgNjcwLjMwIEwgNTI5LjY0IDkzMC4wMCBMIDQ3MC4zNiA5MzAuMDAgTCA0NzAuMzYgNjcwLjMwIEwgMjM1LjgyIDczNi4zMiBMIDM0MC4yMCA2MTYuOTcgTCA3Ni4wMiAzMTQuOTIgTCAzNzAuMDggMzk3LjcwIFoiLz4KPC9zdmc+Cg==">
   <div><small>项目组织</small><strong itemprop="alternateName">枫唤</strong> <span lang="en" itemprop="name">MapleWaker</span></div>
@@ -1517,24 +1590,13 @@
  </div>
 </dialog>
 <dialog id="hangar" aria-labelledby="hangarTitle">
-    <script type="application/json" id="hangarData">[{"id":"KX-07","name":"红隼","latin":"KESTREL","height":160,"parts":96,"concept":"jpg","url":"./","image":"./bay-e3a701a0ba1a.png","style":"facet","front":{"src":"./front-e57e8651ce27.png","p":[[234.85096099583274,23.076923076923208],[585.7933464304954,1176.9230769230767],[490.10336602743615,72.83649444394723],[422.13461504133346,481.3702142984884],[231.46154393573798,284.35747874643755],[644.538456064262,284.35747874643755],[103.34686033115923,463.1556767097642],[772.6531396688408,463.1556767097642],[128.88710430840558,1164.591345879207],[747.1128956915944,1164.591345879207]]}},{"id":"DS-02","name":"澜鲸","latin":"CETUS","height":160,"parts":126,"concept":"jpg","url":"./ds-02.html","image":"./bay-81546ff165a9.png","style":"facet","front":{"src":"./front-49dd2efca681.png","p":[[470.37833431636204,23.076923076923094],[677.9114663163491,1176.9230769230767],[470.37833431636204,23.076923076923094],[426.2260592326074,366.48352577195715],[277.40345016361096,245.38500649662592],[598.596549836389,245.38500649662592],[73.4984399783379,364.5211938279407],[802.501560021662,364.5211938279407],[108.92371234771741,1163.186813188623],[767.0762876522826,1163.186813188623]]}},{"id":"GL-03","name":"镇岳","latin":"ZHENYUE","height":160,"parts":110,"concept":"jpg","url":"./gl-03.html","image":"./bay-d529a31b4c4c.png","style":"glaze","front":{"src":"./front-26174519ede9.png","p":[[438,23.076923076923094],[624.5365639141754,1176.9230769230771],[438,23.076923076923094],[438,452.94116290065114],[209.8702830012193,239.89437554908005],[666.1297169987807,239.89437554908005],[118.88444382612369,547.3916748854184],[757.1155561738763,547.3916748854184],[191.8414389137402,1172.3981894556896],[684.1585610862599,1172.3981894556896]]}},{"id":"QF-04","name":"青钛剑仙","latin":"JIANXIAN","height":160,"parts":127,"concept":"png","url":"./qf-04.html","image":"./bay-767afc7cbd1e.png","style":"qingfeng","front":{"src":"./front-f365f1cb3345.png","p":[[444.37804413838444,23.076923076923094],[578.6226471263797,1176.9230769230767],[444.37804413838444,23.076923076923094],[438,465.67453427022224],[251.92539374811642,212.1956053724565],[624.0746062518836,212.1956053724565],[123.92964002382939,466.6409004415757],[752.0703599761706,466.6409004415757],[194.41597110493134,1158.1074197993119],[681.5840288950686,1158.1074197993119]]}},{"id":"AY-05","name":"岚翎","latin":"GALEPLUME","height":160,"parts":169,"concept":"png","url":"./ay-05.html","image":"./bay-ef71d186e510.png","style":"facet","front":{"src":"./front-d7538289ee9c.png","p":[[853.9329130055019,355.48712792751064],[489.0006091138594,844.5128720724894],[443.99535126867147,368.5394109767226],[438,569.5446472986964],[338.26310665346756,441.2232393107717],[537.7368933465325,441.2232393107717],[290.90025664521477,556.0327287620136],[585.0997433547852,556.0327287620136],[310.9633753022367,839.8140479380372],[565.0366246977633,839.8140479380372]]}},{"id":"SF-06","name":"绯曜","latin":"SOLFLARE","height":160,"parts":171,"concept":"png","url":"./sf-06.html","image":"./bay-c1983b3113a2.png","style":"facet","front":{"src":"./front-7ef2a4d26ab9.png","p":[[817.4395604395604,343.2967032967033],[480.75800059406066,856.7032967032967],[441.32503757896006,362.5494505494505],[435.4730768465734,563.9010989010989],[336.5701079316192,415.49450549450546],[539.4298920683808,415.49450549450546],[282.3736263736264,522.1868131868132],[593.6263736263736,522.1868131868132],[303.9770886802843,837.4505494505495],[572.0229113197157,837.4505494505495]]}}]</script>
-    <div class="hangar-bar"><svg
-  class="lucide lucide-warehouse"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11" />
-  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z" />
-  <path d="M6 13h12" />
-  <path d="M6 17h12" />
-</svg><h2 id="hangarTitle">机库</h2><span>6</span>
+    <script type="application/json" id="hangarData">[{"id":"KX-07","name":"红隼","latin":"KESTREL","height":160,"parts":96,"concept":"jpg","motion":true,"url":"./kx-07.html","image":"./bay-07d6650dfed1.png","style":"facet","styleName":"棱甲","front":{"src":"./front-a02aaf2308f9.png","p":[[234.85096099583274,23.076923076923208],[585.7933464304954,1176.9230769230767],[490.10336602743615,72.83649444394723],[422.13461504133346,481.3702142984884],[231.46154393573798,284.35747874643755],[644.538456064262,284.35747874643755],[103.34686033115923,463.1556767097642],[772.6531396688408,463.1556767097642],[128.88710430840558,1164.591345879207],[747.1128956915944,1164.591345879207]]},"assembly":"R03"},{"id":"DS-02","name":"澜鲸","latin":"CETUS","height":160,"parts":126,"concept":"jpg","motion":true,"url":"./ds-02.html","image":"./bay-86ace81d7391.png","style":"facet","styleName":"棱甲","front":{"src":"./front-cfca756ad6a4.png","p":[[470.37833431636204,23.076923076923094],[677.9114663163491,1176.9230769230767],[470.37833431636204,23.076923076923094],[426.2260592326074,366.48352577195715],[277.40345016361096,245.38500649662592],[598.596549836389,245.38500649662592],[73.4984399783379,364.5211938279407],[802.501560021662,364.5211938279407],[108.92371234771741,1163.186813188623],[767.0762876522826,1163.186813188623]]}},{"id":"AY-05","name":"岚翎","latin":"GALEPLUME","height":160,"parts":169,"concept":"png","motion":true,"url":"./ay-05.html","image":"./bay-4341c2ad47d9.png","style":"facet","styleName":"棱甲","front":{"src":"./front-944a0d6fd231.png","p":[[853.9329130055019,355.48712792751064],[489.0006091138594,844.5128720724894],[443.99535126867147,368.5394109767226],[438,569.5446472986964],[338.26310665346756,441.2232393107717],[537.7368933465325,441.2232393107717],[290.90025664521477,556.0327287620136],[585.0997433547852,556.0327287620136],[310.9633753022367,839.8140479380372],[565.0366246977633,839.8140479380372]]}},{"id":"SF-06","name":"绯曜","latin":"SOLFLARE","height":160,"parts":171,"concept":"png","motion":true,"url":"./sf-06.html","image":"./bay-c377b81c793b.png","style":"facet","styleName":"棱甲","front":{"src":"./front-27d0d5388641.png","p":[[817.4395604395604,343.2967032967033],[480.75800059406066,856.7032967032967],[441.32503757896006,362.5494505494505],[435.4730768465734,563.9010989010989],[336.5701079316192,415.49450549450546],[539.4298920683808,415.49450549450546],[282.3736263736264,522.1868131868132],[593.6263736263736,522.1868131868132],[303.9770886802843,837.4505494505495],[572.0229113197157,837.4505494505495]]}}]</script>
+    <div class="hangar-bar">
+      <nav aria-label="创作平台">
+        <h2 id="hangarTitle" aria-current="page">机库 <span>4</span></h2>
+        <button id="hangarStyle" aria-controls="stylePanel">风格</button>
+        <button id="hangarWorld" aria-controls="stylePanel">世界观</button>
+      </nav>
       <b class="hangar-org" lang="en"><img alt="" class="maple" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDEwMDAiIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjEwMDAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0i5p6r5ZSkIE1hcGxlV2FrZXIiPgogIDx0aXRsZT7mnqvllKQgLyBNYXBsZVdha2VyPC90aXRsZT4KICA8cGF0aCBmaWxsPSIjRDkzQjMwIiBkPSJNIDUwMC4wMCA3MC4wMCBMIDYyOS45MiAzOTcuNzAgTCA5MjMuOTggMzE0LjkyIEwgNjU5LjgwIDYxNi45NyBMIDc2NC4xOCA3MzYuMzIgTCA1MjkuNjQgNjcwLjMwIEwgNTI5LjY0IDkzMC4wMCBMIDQ3MC4zNiA5MzAuMDAgTCA0NzAuMzYgNjcwLjMwIEwgMjM1LjgyIDczNi4zMiBMIDM0MC4yMCA2MTYuOTcgTCA3Ni4wMiAzMTQuOTIgTCAzNzAuMDggMzk3LjcwIFoiLz4KPC9zdmc+Cg=="> MapleWaker</b>
       <button class="ic" id="hangarClose" aria-label="关闭机库" autofocus><svg
   class="lucide lucide-x"
@@ -1552,13 +1614,19 @@
   <path d="m6 6 12 12" />
 </svg></button>
     </div>
-    <div class="bays"><a class="bay" data-machine="KX-07" href="./">
-      <span class="bay-view"><img src="./bay-e3a701a0ba1a.png" loading="lazy" alt=""></span>
-      <span class="bay-info">
-        <span class="bay-id">KX-07</span>
-        <strong>红隼 <i lang="en">KESTREL</i></strong>
-        <span class="bay-meta">160 mm <b>·</b> 96 组零件</span>
-        <span class="bay-status">切换 <svg
+    <div class="hangar-groups"><section class="hangar-group" data-style="facet" aria-labelledby="style-KX-07">
+      <h3 id="style-KX-07">棱甲 <span lang="en">FACET</span></h3>
+      <div class="bays"><article class="bay" data-machine="KX-07" aria-labelledby="bay-KX-07">
+    <div class="bay-view"><img src="./bay-07d6650dfed1.png" loading="lazy" alt=""></div>
+    <div class="bay-info">
+      <span class="bay-id">KX-07</span>
+      <strong id="bay-KX-07">红隼 <i lang="en">KESTREL</i></strong>
+      <span class="bay-meta">160 mm <b>·</b> 96 组零件</span>
+      
+    </div>
+    <div class="bay-actions">
+      <a class="bay-select" href="./kx-07.html"
+        aria-label="切换到红隼">切换 <svg
   class="lucide lucide-arrow-up-right"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -1572,15 +1640,35 @@
 >
   <path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
-</svg></span>
-      </span>
-    </a><a class="bay" data-machine="DS-02" href="./ds-02.html">
-      <span class="bay-view"><img src="./bay-81546ff165a9.png" loading="lazy" alt=""></span>
-      <span class="bay-info">
-        <span class="bay-id">DS-02</span>
-        <strong>澜鲸 <i lang="en">CETUS</i></strong>
-        <span class="bay-meta">160 mm <b>·</b> 126 组零件</span>
-        <span class="bay-status">切换 <svg
+</svg></a>
+      <a id="assemblyOpen" class="bay-assembly" href="./kx-07.html?assembly=R03"
+        aria-label="红隼 实体装配 · R03"><svg
+  class="lucide lucide-blocks"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2" />
+  <rect x="14" y="2" width="8" height="8" rx="1" />
+</svg> 实体装配 · R03</a>
+    </div>
+  </article><article class="bay" data-machine="DS-02" aria-labelledby="bay-DS-02">
+    <div class="bay-view"><img src="./bay-86ace81d7391.png" loading="lazy" alt=""></div>
+    <div class="bay-info">
+      <span class="bay-id">DS-02</span>
+      <strong id="bay-DS-02">澜鲸 <i lang="en">CETUS</i></strong>
+      <span class="bay-meta">160 mm <b>·</b> 126 组零件</span>
+      
+    </div>
+    <div class="bay-actions">
+      <a class="bay-select" href="./ds-02.html"
+        aria-label="切换到澜鲸">切换 <svg
   class="lucide lucide-arrow-up-right"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -1594,15 +1682,20 @@
 >
   <path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
-</svg></span>
-      </span>
-    </a><a class="bay" data-machine="GL-03" href="./gl-03.html">
-      <span class="bay-view"><img src="./bay-d529a31b4c4c.png" loading="lazy" alt=""></span>
-      <span class="bay-info">
-        <span class="bay-id">GL-03</span>
-        <strong>镇岳 <i lang="en">ZHENYUE</i></strong>
-        <span class="bay-meta">160 mm <b>·</b> 110 组零件</span>
-        <span class="bay-status">切换 <svg
+</svg></a>
+      
+    </div>
+  </article><article class="bay" data-machine="AY-05" aria-labelledby="bay-AY-05">
+    <div class="bay-view"><img src="./bay-4341c2ad47d9.png" loading="lazy" alt=""></div>
+    <div class="bay-info">
+      <span class="bay-id">AY-05</span>
+      <strong id="bay-AY-05">岚翎 <i lang="en">GALEPLUME</i></strong>
+      <span class="bay-meta">160 mm <b>·</b> 169 组零件</span>
+      
+    </div>
+    <div class="bay-actions">
+      <a class="bay-select" href="./ay-05.html"
+        aria-label="切换到岚翎">切换 <svg
   class="lucide lucide-arrow-up-right"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -1616,59 +1709,20 @@
 >
   <path d="M7 7h10v10" />
   <path d="M7 17 17 7" />
-</svg></span>
-      </span>
-    </a><a class="bay" data-machine="QF-04" href="./qf-04.html">
-      <span class="bay-view"><img src="./bay-767afc7cbd1e.png" loading="lazy" alt=""></span>
-      <span class="bay-info">
-        <span class="bay-id">QF-04</span>
-        <strong>青钛剑仙 <i lang="en">JIANXIAN</i></strong>
-        <span class="bay-meta">160 mm <b>·</b> 127 组零件</span>
-        <span class="bay-status">切换 <svg
-  class="lucide lucide-arrow-up-right"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M7 7h10v10" />
-  <path d="M7 17 17 7" />
-</svg></span>
-      </span>
-    </a><a class="bay" data-machine="AY-05" href="./ay-05.html">
-      <span class="bay-view"><img src="./bay-ef71d186e510.png" loading="lazy" alt=""></span>
-      <span class="bay-info">
-        <span class="bay-id">AY-05</span>
-        <strong>岚翎 <i lang="en">GALEPLUME</i></strong>
-        <span class="bay-meta">160 mm <b>·</b> 169 组零件</span>
-        <span class="bay-status">切换 <svg
-  class="lucide lucide-arrow-up-right"
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M7 7h10v10" />
-  <path d="M7 17 17 7" />
-</svg></span>
-      </span>
-    </a><button class="bay" data-machine="SF-06" aria-current="page">
-      <span class="bay-view"><img src="./bay-c1983b3113a2.png" loading="lazy" alt=""></span>
-      <span class="bay-info">
-        <span class="bay-id">SF-06</span>
-        <strong>绯曜 <i lang="en">SOLFLARE</i></strong>
-        <span class="bay-meta">160 mm <b>·</b> 171 组零件</span>
-        <span class="bay-status"><svg
+</svg></a>
+      
+    </div>
+  </article><article class="bay" data-machine="SF-06" aria-labelledby="bay-SF-06">
+    <div class="bay-view"><img src="./bay-c377b81c793b.png" loading="lazy" alt=""></div>
+    <div class="bay-info">
+      <span class="bay-id">SF-06</span>
+      <strong id="bay-SF-06">绯曜 <i lang="en">SOLFLARE</i></strong>
+      <span class="bay-meta">160 mm <b>·</b> 171 组零件</span>
+      
+    </div>
+    <div class="bay-actions">
+      <button class="bay-select" aria-current="page"
+        aria-label="当前机体绯曜"><svg
   class="lucide lucide-check"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -1681,11 +1735,13 @@
   stroke-linejoin="round"
 >
   <path d="M20 6 9 17l-5-5" />
-</svg> 当前机体</span>
-      </span>
-    </button></div>
+</svg> 当前机体</button>
+      
+    </div>
+  </article></div>
+    </section></div>
   </dialog>
-<dialog id="stylePanel" aria-label="机甲风格工坊"></dialog>
+<dialog id="stylePanel" aria-label="造型风格与世界观"></dialog>
 <dialog id="blue"><div class="sheetbar"><strong>SF-06</strong><button id="sheetBtn" class="active">建模基准图</button><button id="conceptBtn">概念设定图</button><button id="detailBtn">零件详图</button><select id="detailList" aria-label="切换零件详图" hidden></select><div class="spacer"></div><button class="ic" id="shrink" title="缩小"><svg
   class="lucide lucide-minus"
   xmlns="http://www.w3.org/2000/svg"
