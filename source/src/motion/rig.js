@@ -119,6 +119,7 @@ export function createRig(parts){
     const bind=(joint,parent,key,axis=joint)=>link(joint+side,parent,points[axis+suffix],binding[key+suffix])
     const shaft=bind('shoulder',trunk,'shaft','shaft')
     const shield=bind('shoulder',shaft,'shield')
+    const guide=shield.groups.find(p=>p.shoulderGuide)?.shoulderGuide
     const upper=bind('shoulder',shaft,'upper')
     const fore=bind('elbow',upper,'fore')
     const hand=bind('wrist',fore,'hand')
@@ -154,8 +155,11 @@ export function createRig(parts){
       // A wide chin passes above the near shoulder when the neck swivels.
       const tuck=clamp((s*pose.head[0]+Math.max(0,pose.head[1])*1.7-4)/18,0,1)
       const lift=pose['fine'+side][1]/24
-      shield.rotate(-swing*.48,0,s*spread*.45)
-      shift(shield,trunk,s*(raise*2.5+tuck*2),raise*2-tuck*2.5-lift*3,-raise*3)
+      // Optional pauldron travel in scaled mm per degree. Keep the upper arm's full range.
+      const out=guide?Math.max(0,spread)*guide.out:0
+      const up=guide?Math.max(0,spread,twist)*guide.up:0
+      shield.rotate(-swing*.48,0,s*Math.min(spread*.45,guide?.angle??Infinity))
+      shift(shield,trunk,s*(raise*2.5+tuck*2+out),raise*2-tuck*2.5-lift*3+up,-raise*3)
       upper.rotate(-swing*.7,-s*twist,s*spread,'XZY')
       fore.rotate(-pose['elbow'+side][0],0,0)
       hand.rotate(-bend,-s*roll,0)
@@ -185,6 +189,8 @@ export function createRig(parts){
   const driven=new Set(mechanical.links.flatMap(link=>link.parts))
   const {apply:detail,hasPackAxes}=secondary(parts,limbs,driven)
   const actuate=mechanismDriver(mechanical,parts,nodes)
+  // Flexible parts own their mesh and independent weights, including on export clones.
+  const surfaces=parts.filter(p=>p.motionSurface).map(p=>p.motionSurface(p,mechanisms))
   const euler=new T.Euler()
   function forward(pose,heading=0){
     const [turn,pitch,bank]=pose.body
@@ -209,9 +215,10 @@ export function createRig(parts){
     detail(pose)
     actuate(pose.mechanisms)
   }
-  function apply(pose,heading=0,ground){
+  function apply(pose,heading=0,ground,phase=0,seconds=0){
     forward(pose,heading)
     transform(pose)
+    for(const deform of surfaces)deform(pose,phase,seconds)
     let floor=Math.min(limbs[0].floor(ground),limbs[1].floor(ground))
     if(Math.abs(pose.body[1])+Math.abs(pose.body[2])>20)floor=Math.min(floor,lowest(parts,ground))
     const dy=pose.air[0]-floor

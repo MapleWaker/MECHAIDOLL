@@ -1,6 +1,7 @@
 import {T} from '../kit.js'
 const V=T.Vector3,rad=Math.PI/180
-const depth=new V(),normal=new V(),inverse=new T.Quaternion(),q=new T.Quaternion(),offset=new V()
+const partDepth=new V(),depth=new V(),normal=new V(),inverse=new T.Quaternion(),q=new T.Quaternion(),offset=new V()
+const vertex=new V()
 
 // Project the actual vertices on world up, including the articulated toe.
 // A hand or the backpack can take the load when the body tips over.
@@ -8,16 +9,25 @@ export function lowest(parts,ground){
   let low=Infinity
   for(const p of parts){
     normal.set(0,1,0).applyQuaternion(inverse.copy(p.quaternion).invert())
+    if(ground)partDepth.set(0,0,1).applyQuaternion(inverse)
     for(const mesh of p.children){
       const height=p.position.y+mesh.position.dot(normal)
-      const {x,y,z}=offset.copy(normal).applyQuaternion(inverse.copy(mesh.quaternion).invert())
+      const {x,y,z}=offset.copy(normal).applyQuaternion(inverse.copy(mesh.quaternion).invert()).multiply(mesh.scale)
+      // Sample the terrain at the same transformed vertex used for height.
+      const originZ=ground?p.position.z+partDepth.dot(mesh.position):0
+      if(ground)depth.copy(partDepth).applyQuaternion(inverse).multiply(mesh.scale)
       const data=mesh.geometry.attributes.position.array
-      if(!ground){
+      if(mesh.morphTargetInfluences?.length){
+        for(let j=0;j<data.length/3;j++){
+          mesh.getVertexPosition(j,vertex)
+          const surface=ground?ground(originZ+depth.dot(vertex)):0
+          low=Math.min(low,offset.dot(vertex)+height-surface)
+        }
+      }else if(!ground){
         for(let j=0;j<data.length;j+=3)low=Math.min(low,x*data[j]+y*data[j+1]+z*data[j+2]+height)
       }else{
-        depth.set(0,0,1).applyQuaternion(inverse.copy(p.quaternion).invert())
         for(let j=0;j<data.length;j+=3){
-          const surface=ground(p.position.z+depth.x*data[j]+depth.y*data[j+1]+depth.z*data[j+2])
+          const surface=ground(originZ+depth.x*data[j]+depth.y*data[j+1]+depth.z*data[j+2])
           low=Math.min(low,x*data[j]+y*data[j+1]+z*data[j+2]+height-surface)
         }
       }

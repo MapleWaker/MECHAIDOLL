@@ -21,7 +21,10 @@ async function readAnimation(bytes, count, duration, moving) {
   const parts = new Map()
   scene.traverse(o => { if (o.userData.id) parts.set(o.userData.id, o) })
   assert.equal(parts.size, count)
-  assert.ok(scene.getObjectByName('Linkages')?.children.length > 0)
+  assert.ok(!scene.getObjectByName('Linkages'), '额外导出了通用连杆')
+  scene.traverse(o => {
+    if (o.isMesh) assert.ok(parts.has(o.parent.userData.id), '涂装组之外的附加网格 '+o.name)
+  })
   const mixer = new AnimationMixer(scene)
   const action = mixer.clipAction(animations[0]).setLoop(LoopOnce, 1)
   action.clampWhenFinished = true
@@ -80,6 +83,8 @@ async function exercise(browser, mobile) {
   await pressed('[data-clip=wave]')
   assert.equal(await value('#motionTime'),'440')
   const fixture = mechanisms[id]
+  const checkAnimation = async (duration, moving) =>
+    readAnimation(await download('#saveAnimation'), parts, duration, moving)
   const channels = await page.locator('#mechanismPick option').evaluateAll(options => options.map(o => o.value))
   if (fixture) assert.deepEqual(channels, Object.keys(fixture.rest))
   if (id==='KX-07') assert.deepEqual(channels, [])
@@ -105,7 +110,7 @@ async function exercise(browser, mobile) {
     }
     if (!mobile) {
       await click('#export')
-      await readAnimation(await download('#saveAnimation'), parts, 4, fixture.moving)
+      await checkAnimation(4, fixture.moving)
     }
     await click('#restPose')
     const authored = {}
@@ -141,7 +146,7 @@ async function exercise(browser, mobile) {
   }
   if (!mobile) {
     await click('#export')
-    await readAnimation(await download('#saveAnimation'), parts, 3.8)
+    await checkAnimation(3.8)
     assert.equal(await value('#motionTime'),'440')
     await page.goto(url + '#motion?clip=sit&t=0.65&view=side')
     await pressed('[data-clip=sit]')
@@ -248,7 +253,7 @@ async function exercise(browser, mobile) {
   assert.ok(Math.abs((await download('#exportMotion')).frames[1].pose.head[0]-35)<.001)
   if (!mobile) {
     await click('#export')
-    await readAnimation(await download('#saveAnimation'), parts, .6)
+    await checkAnimation(.6)
   }
   await upload(book)
   await page.waitForSelector('#frameRail button:nth-child(3)')

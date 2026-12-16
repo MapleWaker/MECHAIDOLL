@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {parts} from './src/kit.js'
+import {parts,T} from './src/kit.js'
 import {setup} from './src/model.js'
 import {createRig,restPose} from './src/motion/rig.js'
 import {bodyModel,guardPose,clearArms} from './src/motion/body.js'
@@ -9,6 +9,30 @@ import {lowest} from './src/motion/detail.js'
 import {clips} from './src/motion/clips.js'
 setup()
 const rig=createRig(parts),body=bodyModel(rig)
+test('斜面接地按子网格变换后的顶点取样，兼容刚性和柔性零件',()=>{
+  const ground=z=>.25*z
+  const part=new T.Group()
+  part.position.set(0,7,2)
+  part.rotation.x=.2
+  const geo=new T.BufferGeometry().setFromPoints([new T.Vector3(1,2,3)])
+  const mesh=new T.Mesh(geo)
+  mesh.position.set(0,2,4)
+  mesh.rotation.x=.6
+  mesh.scale.set(1,1.2,.9)
+  part.add(mesh)
+  part.updateMatrixWorld(true)
+  const check=()=>{
+    const v=mesh.getVertexPosition(0,new T.Vector3()).applyMatrix4(mesh.matrixWorld)
+    assert.ok(Math.abs(lowest([part])-v.y)<1e-6)
+    assert.ok(Math.abs(lowest([part],ground)-(v.y-ground(v.z)))<1e-6)
+  }
+  check()
+  geo.morphTargetsRelative=true
+  geo.morphAttributes.position=[new T.Float32BufferAttribute([0,1,2],3)]
+  mesh.updateMorphTargets()
+  mesh.morphTargetInfluences[0]=.5
+  check()
+})
 test('质量分布左右对称，姿势改变重心，涂装不影响惯性',()=>{
   rig.apply(restPose())
   const a=body.center()

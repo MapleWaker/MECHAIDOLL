@@ -57,7 +57,7 @@ export function verifyMotion(parts){
         require(Math.abs(v-prev[id][k])<(i?18:.0001),name+' '+i+' '+id+' 衔接跳变')
       })
       prev=pose
-      rig.apply(pose)
+      rig.apply(pose,0,undefined,t,clip.seconds)
       const target=targets(name,t)
       if(target?.grip===1)for(const [s,point] of Object.entries(target.goals)){
         const gap=rig.hands[s].distanceTo(point)

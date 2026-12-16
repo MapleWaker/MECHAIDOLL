@@ -250,7 +250,7 @@ export function motionPlayer(parts,schedule,save,msg,studio){
     if(!driving&&!edited&&clip==='custom')timeline.follow(phase)
     const interaction=driving||edited||$('armLayer').value?'':clip
     if(playing&&!blend)touch(rig,pose,interaction,phase)
-    rig.apply(pose,heading,surface?.floor)
+    rig.apply(pose,heading,surface?.floor,phase,driving?4:clips[clip].seconds)
     objects(interaction,phase)
     shake=fx.frame(dt,pose,edited||driving?'':clip,phase,surface?.kind,playing)
     progress(time,phase*1000)

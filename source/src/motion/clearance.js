@@ -27,7 +27,7 @@ function triangles(part){
     if(!mesh.isMesh)return
     const {index,attributes:{position}}=mesh.geometry
     const vertices=Array.from({length:position.count},(_,i)=>
-      new Vector3().fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld))
+      mesh.getVertexPosition(i,new Vector3()).applyMatrix4(mesh.matrixWorld))
     const vertex=i=>vertices[index?index.getX(i):i]
     for(let i=0;i<(index?.count??position.count);i+=3){
       const points=[vertex(i),vertex(i+1),vertex(i+2)]
@@ -94,7 +94,7 @@ export function mechanismClearance(rig,links){
       rig.apply({...rest,mechanisms:values})
       for(const item of items){
         item.part.updateWorldMatrix(true,true)
-        item.box.setFromObject(item.part)
+        item.box.setFromObject(item.part,!!item.part.motionSurface)
         item.faces=null
       }
       const pending=[]

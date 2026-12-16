@@ -1,4 +1,5 @@
 import {T} from '../kit.js'
+import spec from '../machine.json' with {type:'json'}
 import {clamp,legScale as u} from './rig.js'
 import {sound} from './sound.js'
 const V=T.Vector3,up=new V(0,1,0)
@@ -7,6 +8,7 @@ const colors={dark:0x344054,steel:0xbac6d0,orange:0xfb642c}
 // Both ends of a telescopic actuator follow actual moving links.
 // These helpers live in the motion scene, outside the bill of materials.
 export function actuators(rig,group){
+  if(spec.motionLinkages!==true)return ()=>{}
   const geom=new T.CylinderGeometry(1,1,1,10)
   const materials=Object.fromEntries(Object.entries(colors).map(([k,color])=>[k,
     new T.MeshStandardMaterial({color,metalness:.5,roughness:.31})]))
