@@ -6,7 +6,7 @@ export const markup=(brand,pkg)=>`
     <div class="r-modes">${[['assemble','blocks','组装台'],['inspect','scan','接口检查'],['exercise','orbit','关节试动']].map(([key,i,label])=>`<button data-mode="${key}">${icon(i)}${label}</button>`).join('')}</div>
     <button class="r-link" id="r-check" title="查看数字样机核验报告">${icon('shield-check')}<span>核验</span></button>
     <button class="r-link" id="r-export" aria-expanded="false" title="导出与导入">${icon('download')}<span>导出</span></button>
-    <a href="./kx-07.html" class="r-return">${icon('arrow-left')}<span>返回工作台</span></a>
+    <a href="./kx-07.html" class="r-return" aria-label="返回工作台">${icon('arrow-left')}<span>返回工作台</span></a>
     <div class="r-pop" id="r-menu" hidden>
       <button data-save="glb">${icon('box')} 整机与装配动画 <em>GLB</em></button>
       <button data-save="csv">${icon('table-2')} 尺寸与装配表 <em>CSV</em></button>
@@ -97,7 +97,7 @@ export const markup=(brand,pkg)=>`
       <div id="r-operation"><div id="r-reasons"></div><button id="r-refit" hidden></button><button class="r-primary" id="r-action"></button></div>
     </div>
     <div class="r-phone">
-      <button data-sheet="left">${icon('list')}<span>清单</span></button>
+      <button data-sheet="left" aria-label="清单">${icon('list')}<span>清单</span></button>
       <button data-sheet="right" id="r-picked"></button>
       <button id="r-mobile-act"></button>
     </div>

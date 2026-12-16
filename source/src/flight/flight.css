@@ -90,3 +90,8 @@
  #flight .radar{top:76px;width:70px}
  #flight .pauseMenu>div{padding:15px 20px}
 }
+html:lang(en) #flight .speed strong{padding-inline:5px}
+@media(max-width:1090px){
+ html:lang(en) #flight .guide{gap:4px;font-size:11px}
+ html:lang(en) #flight .guide kbd{font-size:11px;margin-left:3px}
+}

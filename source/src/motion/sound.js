@@ -1,3 +1,4 @@
+import {t} from '../../templates/locale.js'
 // Synthesised locally. No device access, audio requests or automatic playback.
 export function sound(button){
   let ctx,master,drive,gain,noise
@@ -8,7 +9,7 @@ export function sound(button){
     mute()
     if(ctx)ctx.suspend().catch(()=>{})
     button.setAttribute('aria-pressed','false')
-    button.title='开启机械声'
+    button.title=t('开启机械声','Enable mechanical sounds')
     button.setAttribute('aria-label',button.title)
   }
   function init(){
@@ -32,10 +33,10 @@ export function sound(button){
       if(!ctx)init()
       await ctx.resume()
       button.setAttribute('aria-pressed','true')
-      button.title='关闭机械声'
+      button.title=t('关闭机械声','Mute mechanical sounds')
       button.setAttribute('aria-label',button.title)
       hit('switch')
-    }catch{reset();button.title='浏览器未启用声音'}
+    }catch{reset();button.title=t('浏览器未启用声音','Sound is blocked in this browser')}
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()})
   function hit(kind,power=1){

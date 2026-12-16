@@ -8,7 +8,7 @@ import {worldLibrary} from '../templates/worlds.mjs'
 import {worldReady} from '../templates/world-profile.mjs'
 
 const read = file => fs.readFileSync(new URL(file,import.meta.url),'utf8')
-const icons = 'plus arrow-right arrow-left arrow-up-right chevron-left chevron-right book-open x copy check history'.split(' ')
+const icons = 'plus arrow-right arrow-left arrow-up-right chevron-left chevron-right book-open x copy check history download'.split(' ')
 
 // The home page only needs catalog metadata and the verified images from each build.
 export function buildHome(builds, {version,sha256}, write, sha) {

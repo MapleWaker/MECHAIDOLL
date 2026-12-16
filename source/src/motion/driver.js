@@ -1,3 +1,4 @@
+import {labelFor} from './labels.js'
 import {step,mix} from './library.js'
 import {clips} from './clips.js'
 import {plant,legScale} from './rig.js'
@@ -75,7 +76,8 @@ export function driver(tempo=1){
     const moving=hypot(dx,dy)>.16
     const running=hypot(analogX,analogY)>.82||keys.has('Shift')
     const pose=motion.sample(dt*tempo,atan2(dx,dy)+yaw,moving?(running?2:1):0,fixed)
-    if($('locomotion').textContent!==motion.state)$('locomotion').textContent=motion.state
+    const status=labelFor(motion.state)
+    if($('locomotion').textContent!==status)$('locomotion').textContent=status
     return pose
   }
   function floor(scale,pitch,yaw){

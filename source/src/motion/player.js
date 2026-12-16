@@ -1,3 +1,5 @@
+import {t} from '../../templates/locale.js'
+import {clipName,labelFor,localizeMotion} from './labels.js'
 import {createRig,restPose,clamp,constrain} from './rig.js'
 import {actions,layer,mix} from './library.js'
 import {props,touch} from './props.js'
@@ -16,12 +18,12 @@ function libraryPanel(clips,choose,change){
   const groups=[...new Set(Object.values(clips).map(c=>c.group))]
   for(const g of groups){
     const count=Object.values(clips).filter(c=>c.group===g).length
-    category.add(new Option(g+' · '+count+' 组',g))
+    category.add(new Option(labelFor(g)+' · '+count+t(' 组',''),g))
   }
   const buttons=Object.entries(clips).map(([key,c],i)=>{
     const b=document.createElement('button'),name=document.createElement('span'),time=document.createElement('small')
     b.dataset.clip=key
-    name.textContent=c.name
+    name.textContent=clipName(key,c)
     time.textContent=c.seconds.toFixed(2)+' s'
     name.append(time)
     b.append(icons[i<5?i:4+groups.indexOf(c.group)].cloneNode(true),name)
@@ -41,7 +43,7 @@ function libraryPanel(clips,choose,change){
   category.onchange=filter
   for(const [id,keys] of [['armLayer',['wave','inspect','cheer','reach','handshake','tired']],['headLayer',['look','nod','shake','curious','tired']]]){
     const select=$(id)
-    for(const key of keys)select.add(new Option(clips[key].name,key))
+    for(const key of keys)select.add(new Option(clipName(key,clips[key]),key))
     select.onchange=change
   }
   return key=>{
@@ -52,6 +54,7 @@ function libraryPanel(clips,choose,change){
 }
 
 export function motionPlayer(parts,schedule,save,msg,studio){
+  localizeMotion()
   const rig=createRig(parts),body=bodyModel(rig),clips=actions(rig)
   const control=driver(clamp((360000/body.mass)**.1,.9,1.13)),servo=servos(body)
   const terrain=terrainView(studio.scene)
@@ -70,16 +73,16 @@ export function motionPlayer(parts,schedule,save,msg,studio){
     schedule()
   })
   const timeline=editor({save,msg,clips,capture:()=>pose,preview:track=>{clips.custom={...track,name:'自编动作'};choose('custom',true)},
-    cue(track,t,retime){
+    cue(track,progress,retime){
       const keepEdit=retime&&edited&&clip==='custom'
       pause()
       clips.custom=track&&{...track,name:'自编动作'}
       clip=track?'custom':'walk'
       heading=0
-      phase=t
+      phase=progress
       edited=!track||keepEdit
-      if(track&&!keepEdit)pose=track.sample(t)
-      $('showClips').querySelector('span').textContent=track?'自编动作':'动作库'
+      if(track&&!keepEdit)pose=track.sample(progress)
+      $('showClips').querySelector('span').textContent=track?clipName('custom',clips.custom):t('动作库','Motions')
       highlight('')
     }
   })
@@ -91,7 +94,7 @@ export function motionPlayer(parts,schedule,save,msg,studio){
     if(driving===enable)return
     driving=enable
     document.body.classList.toggle('driving',enable)
-    $('showClips').querySelector('span').textContent=enable?'动作库':clips[clip].name
+    $('showClips').querySelector('span').textContent=enable?t('动作库','Motions'):clipName(clip,clips[clip])
     control.reset()
     surface=null
     terrain(null)
@@ -114,8 +117,9 @@ export function motionPlayer(parts,schedule,save,msg,studio){
     playing=false
     fx.mute()
     blend=null
-    play.setAttribute('aria-label','播放')
-    play.title='播放 · 空格'
+    play.removeAttribute('data-playing')
+    play.setAttribute('aria-label',t('播放','Play'))
+    play.title=t('播放 · 空格','Play · Space')
     schedule()
   }
   function start(transition=true){
@@ -125,8 +129,9 @@ export function motionPlayer(parts,schedule,save,msg,studio){
     last=0
     blend=transition?{from:pose,heading,duration:0}:null
     edited=false
-    play.setAttribute('aria-label','暂停')
-    play.title='暂停 · 空格'
+    play.setAttribute('data-playing','')
+    play.setAttribute('aria-label',t('暂停','Pause'))
+    play.title=t('暂停 · 空格','Pause · Space')
     schedule()
   }
   play.onclick=()=>playing?pause():start(edited)
@@ -137,7 +142,7 @@ export function motionPlayer(parts,schedule,save,msg,studio){
     if(!transition)heading=0
     clip=id
     phase=0
-    $('showClips').querySelector('span').textContent=clips[id].name
+    $('showClips').querySelector('span').textContent=clipName(id,clips[id])
     highlight(id)
     if(!transition)pose=sample(phase)
     start(transition)
@@ -165,17 +170,17 @@ export function motionPlayer(parts,schedule,save,msg,studio){
   }
   const exportButton=$('saveAnimation')
   exportButton.onclick=async()=>{
-    if(driving)return msg('请退出驾驶并选择要导出的动作')
+    if(driving)return msg(t('请退出驾驶并选择要导出的动作','Exit free drive and select a motion to export.'))
     const id=clip,source=clips[id],custom=id==='custom'
-    if(custom&&source.times.length<2)return msg('请至少记录两帧')
+    if(custom&&source.times.length<2)return msg(t('请至少记录两帧','Add at least two frames.'))
     const a=clips[$('armLayer').value],h=clips[$('headLayer').value]
     const track=custom?source:{...source,contact:a?'':id,sample:t=>layer(source.sample(t),a?.sample(t),h?.sample(t))}
     exportButton.disabled=true
-    msg('正在生成动画模型')
+    msg(t('正在生成动画模型','Preparing animated model…'))
     try{
       const data=await animatedGlb(track,source.name,custom)
       save(data,'model/gltf-binary',id+'-Animated.glb')
-      msg('已导出「'+source.name+'」动画')
+      msg(t('已导出「'+source.name+'」动画','Exported '+clipName(id,source)+' animation.'))
     }catch(e){msg(e.message)}
     finally{exportButton.disabled=false}
   }
@@ -229,7 +234,7 @@ export function motionPlayer(parts,schedule,save,msg,studio){
         terrain(surface)
         clearArms(rig,body,pose)
         pose=stability.correct(pose,dt,heading)
-        if(stability.state)$('locomotion').textContent=stability.state
+        if(stability.state)$('locomotion').textContent=labelFor(stability.state)
       }else{
         phase=(phase+dt*rate/clips[clip].seconds)%1
         // During playback solve the hand contact once, after the servo lag.
@@ -254,7 +259,7 @@ export function motionPlayer(parts,schedule,save,msg,studio){
     objects(interaction,phase)
     shake=fx.frame(dt,pose,edited||driving?'':clip,phase,surface?.kind,playing)
     progress(time,phase*1000)
-    $('motionStamp').textContent=edited?'手动':(phase*clips[clip].seconds).toFixed(2)+' s'
+    $('motionStamp').textContent=edited?t('手动','Manual'):(phase*clips[clip].seconds).toFixed(2)+' s'
     tools.update()
     if(playing)schedule()
   }

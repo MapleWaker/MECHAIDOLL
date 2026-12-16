@@ -315,3 +315,49 @@
 #r03 [hidden]{display:none!important}
 #r03 #r-trial{width:100%;margin:14px 0 5px;padding:10px 8px;color:#215376;background:#edf3f8;font-size:13px}
 #r03 #r-trial:hover{background:#dbeaf4}
+
+/* Give the English labels room without changing the model viewport. */
+#r03:lang(en){grid-template-columns:minmax(0,1fr)}
+#r03:lang(en) .r-mark em{display:none}
+#r03:lang(en) .r-view button{width:38px;font-size:12px}
+#r03:lang(en) .r-entry span{white-space:normal;line-height:1.3;padding:5px 0}
+#r03:lang(en) .r-pop{width:min(248px,94vw)}
+#r03:lang(en) .r-legend{gap:4px;padding-inline:6px}
+#r03:lang(en) dt{white-space:normal}
+#r03:lang(en) dd{min-width:0;overflow-wrap:anywhere}
+#r03:lang(en) .r-dock-row{gap:3px}
+#r03:lang(en) .r-dock-row button{padding-inline:6px}
+#r03:lang(en) #r-toast,#r03:lang(en) #r-fixture{max-width:94%;white-space:normal;width:max-content;text-align:center}
+#r03:lang(en) #r-anchors button:after{max-width:164px;white-space:normal}
+#r03:lang(en) #r-section-key{font-size:11px;gap:6px;left:5px;padding:8px}
+@media(max-width:1110px){
+  #r03:lang(en) .r-lab,#r03:lang(en) .r-divider{display:none}
+  #r03:lang(en) .r-dock-row button svg{display:none}
+  #r03:lang(en) .r-dock-row #r-undo svg,#r03:lang(en) .r-dock-row #r-redo svg{display:block}
+  #r03:lang(en) #r-section-key{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:1020px){
+  #r03:lang(en) .r-dock-row button{font-size:12px;padding-inline:4px}
+  #r03:lang(en) .r-legend i+i{margin-left:3px}
+  #r03:lang(en) .r-dock-row strong{font-size:13px}
+}
+@media(max-width:620px){
+  #r03:lang(en) .r-modes button{font-size:12px;padding-inline:6px}
+  #r03:lang(en) .r-head{gap:3px;padding-inline:6px}
+  #r03:lang(en) .r-phone{gap:4px;padding-inline:6px}
+  #r03:lang(en) .r-phone button{font-size:12px;gap:4px}
+  #r03:lang(en) #r-load{max-width:calc(100% - 50px)}
+  #r03:lang(en) .r-view button{font-size:11px;width:33px}
+  #r03:lang(en) #r-report{padding:20px}
+}
+@media(max-width:470px){
+  #r03:lang(en) #r-exercise .r-dock-row{flex-wrap:wrap;justify-content:center}
+  #r03:lang(en) #r-axis-title{width:100%;text-align:center}
+  #r03:lang(en) #r-exercise .r-dock-row i{display:none}
+}
+@media(max-width:365px){
+  #r03:lang(en) .r-modes button{font-size:11px;padding-inline:4px}
+  #r03:lang(en) .r-dock{padding-inline:5px}
+  #r03:lang(en) .r-dock-row button{padding-inline:3px;font-size:11px}
+  #r03:lang(en) #r-assembly .r-dock-row button{font-size:11px;padding-inline:2px}
+}

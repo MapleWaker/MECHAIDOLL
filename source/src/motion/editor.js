@@ -1,3 +1,4 @@
+import {t} from '../../templates/locale.js'
 import spec from '../machine.json' with {type:'json'}
 import {capacity,exportSequence,importSequence,sequence} from './sequence.js'
 import {bookFormat,compose,exportBook,importBook,readBvh,shelfLimit} from './compose.js'
@@ -83,9 +84,10 @@ export function editor({capture,cue,preview,save,msg,clips}){
   function persist(){
     try{localStorage.setItem(key,JSON.stringify(exportBook(frames,collection)));stored=true}
     catch{stored=false}
-    const drag=matchMedia('(pointer:coarse)').matches?'滑动看帧，长按拖动排序':'拖动帧号调整顺序'
-    $('frameHint').textContent=!stored?'浏览器未能保存，请备份全部。':!frames.length?'暂停动作记一帧，或上方输入动作名称。':
-      frames.length===1?'已自动保存。再记一帧即可试播。':'已自动保存 · '+drag
+    const drag=matchMedia('(pointer:coarse)').matches?t('滑动看帧，长按拖动排序','Hold and drag to reorder'):t('拖动帧号调整顺序','Drag to reorder')
+    $('frameHint').textContent=!stored?t('浏览器未能保存，请备份全部。','Save failed. Back up all motions.'):
+      !frames.length?t('暂停动作记一帧，或上方输入动作名称。','Pause to add a frame or type a motion above.'):
+      frames.length===1?t('已自动保存。再记一帧即可试播。','Saved. Add another frame to preview.'):t('已自动保存 · ','Saved · ')+drag
   }
   function tab(custom){
     $('timeline').hidden=!custom
@@ -120,7 +122,7 @@ export function editor({capture,cue,preview,save,msg,clips}){
   function frameKey({ms},j){
     const b=document.createElement('button')
     b.textContent=String(j+1).padStart(2,'0')
-    b.title='第 '+(j+1)+' 帧 · '+(ms/1000).toFixed(1)+' 秒'
+    b.title=t('第 ','Frame ')+(j+1)+t(' 帧 · ',' · ')+(ms/1000).toFixed(1)+t(' 秒',' s')
     b.style.flexGrow=ms
     let start=null,destination=j,dragged=false,pan=false
     b.onclick=()=>{if(!dragged){select(j);cue(track,track.times[j])}}
@@ -164,14 +166,14 @@ export function editor({capture,cue,preview,save,msg,clips}){
       const line=document.createElement('div'),load=document.createElement('button'),del=document.createElement('button')
       line.className='shelf-row'
       load.textContent=name
-      load.title='载入 '+name+' · '+saved.length+' 帧'
+      load.title=t('载入 ','Load ')+name+' · '+saved.length+t(' 帧',saved.length===1?' frame':' frames')
       load.onclick=()=>{
         snapshot()
         frames=structuredClone(saved)
         rebuild(0)
       }
-      del.textContent='移除'
-      del.setAttribute('aria-label','移除 '+name)
+      del.textContent=t('移除','Remove')
+      del.setAttribute('aria-label',del.textContent+' '+name)
       del.onclick=()=>{snapshot();collection.splice(j,1);rebuild(selected,true)}
       line.append(load,del)
       return line
@@ -195,12 +197,12 @@ export function editor({capture,cue,preview,save,msg,clips}){
     }
   }
   function append(incoming){
-    if(frames.length+incoming.length>capacity)throw Error('最多记录 '+capacity+' 帧，未追加')
+    if(frames.length+incoming.length>capacity)throw Error(t('最多记录 '+capacity+' 帧，未追加','Nothing added. Limit of '+capacity+' frames.'))
     snapshot()
     const start=frames.length
     frames.push(...incoming)
     rebuild(start)
-    msg('已追加 '+incoming.length+' 帧')
+    msg(t('已追加 '+incoming.length+' 帧','Added '+incoming.length+(incoming.length===1?' frame':' frames')))
   }
   function record(replace){
     snapshot()
@@ -210,7 +212,7 @@ export function editor({capture,cue,preview,save,msg,clips}){
     tab(true)
     rebuild(replace?selected:frames.length-1)
     rail.children[selected]?.scrollIntoView({block:'nearest',inline:'nearest'})
-    msg('已'+(replace?'更新':'记录')+'第 '+(selected+1)+' 帧')
+    msg(t('已'+(replace?'更新':'记录')+'第 '+(selected+1)+' 帧',(replace?'Updated':'Added')+' frame '+(selected+1)))
   }
   $('addFrame').onclick=$('captureFrame').onclick=()=>record(false)
   $('replaceFrame').onclick=()=>record(true)
@@ -221,14 +223,14 @@ export function editor({capture,cue,preview,save,msg,clips}){
   }
   $('clearTake').onclick=()=>{snapshot();frames=[];rebuild(-1)}
   $('keepTake').onclick=()=>{
-    if(collection.length>=shelfLimit)return msg('最多收藏 '+shelfLimit+' 组，请先备份并移除一组')
-    const name=$('takeName').value.trim()||'动作 '+(collection.length+1)
+    if(collection.length>=shelfLimit)return msg(t('最多收藏 '+shelfLimit+' 组，请先备份并移除一组','Limit of '+shelfLimit+' motions. Back up and remove one first.'))
+    const name=$('takeName').value.trim()||t('动作 ','Motion ')+(collection.length+1)
     snapshot()
     collection.push({name,frames:structuredClone(frames)})
     $('takeName').value=''
     shelf()
     persist()
-    msg('已收藏「'+name+'」')
+    msg(t('已收藏「'+name+'」','Saved “'+name+'”'))
   }
   let retiming=false
   duration.oninput=()=>{
@@ -254,7 +256,7 @@ export function editor({capture,cue,preview,save,msg,clips}){
     file.value=''
     if(!input)return
     try{
-      if(input.size>4*1024*1024)throw Error('动作文件不能超过 4 MB')
+      if(input.size>4*1024*1024)throw Error(t('动作文件不能超过 4 MB','Motion files must be 4 MB or smaller.'))
       const text=await input.text()
       if(/\.bvh$/i.test(input.name))return append(readBvh(text))
       const data=JSON.parse(text)
@@ -263,15 +265,15 @@ export function editor({capture,cue,preview,save,msg,clips}){
         snapshot()
         ;({frames,collection}=incoming)
         rebuild(frames.length?0:-1)
-        msg('已载入收藏与草稿，可撤销')
+        msg(t('已载入收藏与草稿，可撤销','Loaded saved motions and draft. You can undo this.'))
       }else append(importSequence(data))
-    }catch(e){msg(e instanceof SyntaxError?'请选择有效的动作 JSON':e.message)}
+    }catch(e){msg(e instanceof SyntaxError?t('请选择有效的动作 JSON','Choose a valid motion JSON file.'):e.message)}
   }
   try{
     const saved=localStorage.getItem(key)
     if(saved)({frames,collection}=importBook(JSON.parse(saved)))
-    if(frames.length)$('frameHint').textContent='已恢复本机草稿'
-  }catch{$('frameHint').textContent='未能恢复草稿，可手动载入备份。'}
+    if(frames.length)$('frameHint').textContent=t('已恢复本机草稿','Draft restored')
+  }catch{$('frameHint').textContent=t('未能恢复草稿，可手动载入备份。','Could not restore draft. Import a backup instead.')}
   rebuild(frames.length?0:-1,false,true)
   return {tab,travel,follow(t){
     const i=track?.at(t)

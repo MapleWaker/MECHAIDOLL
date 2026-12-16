@@ -201,3 +201,17 @@
  #flight .variants button small{font-size:9px}
  #flight .dispatch button{font-size:12px}
 }
+/* Keep the loadout usable when the English labels share a narrow landscape panel. */
+html:lang(en) #flight .unitTitle{flex-wrap:wrap;row-gap:4px}
+html:lang(en) #flight .unitTitle strong{font-size:clamp(15px,1.9vw,21px)}
+html:lang(en) #flight .dispatch button{white-space:normal;line-height:1.2}
+html:lang(en) #flight .dispatch #playRange{flex:1.45}
+html:lang(en) #flight .track:is(.focused,.incoming) :is(span,i){width:max(112px,var(--size))}
+html:lang(en) #flight .track:is(.focused,.incoming) i{margin-left:min(-56px,calc(var(--size) / -2))}
+@media(max-width:760px) and (orientation:landscape){
+ html:lang(en) #flight .config{padding-inline:9px}
+ html:lang(en) #flight .unitTitle i{display:none}
+ html:lang(en) #flight .dispatch button{font-size:12px}
+ html:lang(en) #flight .dispatch #playMatch{flex:1;flex-direction:column;gap:2px}
+ html:lang(en) #flight .variants{gap:4px}
+}

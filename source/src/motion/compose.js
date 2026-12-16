@@ -1,3 +1,5 @@
+import {t} from '../../templates/locale.js'
+import {clipNames} from './labels.js'
 import {BVHLoader} from 'three/addons/loaders/BVHLoader.js'
 import {T} from '../kit.js'
 import {layer} from './library.js'
@@ -12,9 +14,9 @@ export function exportBook(frames,collection){
 }
 export function importBook(book){
   if(book?.format!==bookFormat||book.version!==1||!Array.isArray(book.clips)||book.clips.length>shelfLimit)
-    throw Error('动作收藏文件无效')
+    throw Error(t('动作收藏文件无效','Invalid motion backup.'))
   const collection=book.clips.map(item=>{
-    if(typeof item?.name!=='string'||!item.name.trim()||item.name.length>32)throw Error('动作名称无效')
+    if(typeof item?.name!=='string'||!item.name.trim()||item.name.length>32)throw Error(t('动作名称无效','Invalid motion name.'))
     return {name:item.name,frames:importSequence(item.motion)}
   })
   return {frames:book.draft===null?[]:importSequence(book.draft),collection}
@@ -31,16 +33,20 @@ function segment(c,limit){
 // A clause may have one main action, one arm layer and one head layer.
 export function compose(text,clips){
   const dictionary=new Map(Object.entries(aliases))
-  for(const [id,c] of Object.entries(clips))if(c?.group)dictionary.set(c.name,id)
+  for(const [id,c] of Object.entries(clips))if(c?.group){
+    dictionary.set(c.name,id)
+    dictionary.set(id.toLowerCase(),id)
+    if(clipNames[id])dictionary.set(clipNames[id].toLowerCase().replaceAll(' ',''),id)
+  }
   const names=[...dictionary.keys()].sort((a,b)=>b.length-a.length)
-  const clauses=text.trim().replace(/，?同时/g,'+').split(/然后|之后|接着|再|[→，,、。\n]/).filter(s=>s.trim())
-  if(!clauses.length||clauses.length>6)throw Error('请输入 1 至 6 段动作')
+  const clauses=text.trim().toLowerCase().replace(/，?同时/g,'+').split(/然后|之后|接着|再|\bthen\b|[→，,、。.\n]/).filter(s=>s.trim())
+  if(!clauses.length||clauses.length>6)throw Error(t('请输入 1 至 6 段动作','Enter one to six motions separated by “then”.'))
   return clauses.flatMap(raw=>{
-    let phrase=raw.replace(/(一边|边|先|并且|和|\s|\+)/g,'')
+    let phrase=raw.replace(/一边|边|先|并且|和|\b(?:and|while)\b|\s|\+/g,'')
     const ids=[]
     while(phrase){
       const name=names.find(n=>phrase.startsWith(n))
-      if(!name)throw Error('未识别「'+phrase.slice(0,10)+'」，请使用动作库里的名称')
+      if(!name)throw Error(t('未识别「'+phrase.slice(0,10)+'」，请使用动作库里的名称','Unknown “'+phrase.slice(0,16)+'”. Use a motion from the library.'))
       ids.push(dictionary.get(name))
       phrase=phrase.slice(name.length)
     }
@@ -49,9 +55,9 @@ export function compose(text,clips){
     for(const id of ids){
       if(!head&&['look','nod','shake','curious','tired'].includes(id))head=clips[id]
       else if(!arms&&['wave','inspect','cheer','reach','handshake','tired'].includes(id))arms=clips[id]
-      else throw Error('每段可叠加一个手臂和一个头部动作，请用“然后”分段')
+      else throw Error(t('每段可叠加一个手臂和一个头部动作，请用“然后”分段','Use one arm and one head layer per motion. Separate motions with “then”.'))
     }
-    if(!main)throw Error('请写出要播放的主动作')
+    if(!main)throw Error(t('请写出要播放的主动作','Enter a base motion.'))
     return segment({seconds:Math.max(main.seconds,arms?.seconds??0,head?.seconds??0),
       sample:t=>layer(main.sample(t),arms?.sample(t),head?.sample(t))},Math.floor(capacity/clauses.length))
   })
@@ -76,7 +82,7 @@ function boneId(name){
 // A BVH has no standard source units. Retarget local angular changes from
 // the first frame. Root travel, scale and the source rest stance stay out.
 export function readBvh(text){
-  const invalid=()=>{throw Error('BVH 无效，请检查骨架、通道和帧数')}
+  const invalid=()=>{throw Error(t('BVH 无效，请检查骨架、通道和帧数','Invalid BVH. Check the rig, channels and frame count.'))}
   if(text.length>4*1024*1024)invalid()
   const lines=text.trim().split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
   const motion=lines.indexOf('MOTION')
@@ -115,7 +121,7 @@ export function readBvh(text){
     const start=new T.Quaternion().fromArray(track.values).invert()
     data.set(id,i=>new T.Quaternion().fromArray(track.values,i*4).premultiply(start))
   }
-  if(!data.size)throw Error('没有可映射的 BVH 关节，请使用 Head、LeftArm 等骨骼名')
+  if(!data.size)throw Error(t('没有可映射的 BVH 关节，请使用 Head、LeftArm 等骨骼名','No matching BVH joints. Use bone names such as Head or LeftArm.'))
   return Array.from({length:count},(_,i)=>{
     const p=restPose()
     for(const [id,get] of data){

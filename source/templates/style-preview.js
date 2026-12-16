@@ -1,4 +1,6 @@
 import {canonicalStyleId,defaultStyle} from './profiles.mjs'
+import {presetFinishMatches} from './catalog-en.js'
+import {t} from './locale.js'
 
 // Preview finishes are local to the workbench. They never enter the paint or style JSON.
 const finishes={
@@ -16,7 +18,7 @@ export function previewSettings(profile,original,{spec,styleProfiles},key=profil
   if(!original?.p||(!eclipse&&key===canonicalStyleId(spec.style||defaultStyle)))return null
   const {head,shoulders,stance}=profile.ranges
   // A fork can keep a preset's finish even after its ID and proportions change.
-  const preset=styleProfiles.find(p=>Object.hasOwn(finishes,p.id)&&(p.id===key||p.finish===profile.finish))
+  const preset=styleProfiles.find(p=>Object.hasOwn(finishes,p.id)&&(p.id===key||presetFinishMatches(p,profile.finish)))
   const base=preset&&finishes[preset.id]
   const finish=eclipse&&base?.eclipse || base
   if(!finish&&!head&&!shoulders&&!stance)return null
@@ -88,7 +90,7 @@ export function captureFront({parts,root,st,spec,projectedBox,resize},settings){
     st.size(w,h);st.view(0,0,span,center);st.draw()
     const src=st.renderer.domElement.toDataURL()
     const p=frontPoints(subject.children,center,w,h,k)
-    return {name:spec.id+' '+spec.name,src,p,auto:!!p}
+    return {name:spec.id+' '+t(spec.name,spec.latin),src,p,auto:!!p}
   }finally{
     st.scene.remove(subject)
     root.visible=visible

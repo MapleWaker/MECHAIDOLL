@@ -91,6 +91,7 @@ npm --prefix source run dev
 | Additional changes / 其他改动 | Checks / 验证 |
 | --- | --- |
 | Paint, styles or world settings / 涂装、风格或世界观 | `node source/style-ui.test.cjs` |
+| Language and brief handoff / 语言切换与创作任务交接 | `node --test source/brief.test.mjs` and `MECHAIDOLL_URL=http://127.0.0.1:8788/ node source/language-ui.test.mjs` |
 | Local study tool / 本地练习工具 | `node --test source/study/test.mjs` |
 | Machine geometry / 机体造型 | `node source/mech.mjs check <ID>` and `node source/mech.mjs build <ID> --test` |
 | Hangar or shared machine features / 机库或跨机体功能 | [Hangar build and browser tests / 机库合站与浏览器测试](README.zh-CN.md#构建和发布机库) |

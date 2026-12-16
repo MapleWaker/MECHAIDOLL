@@ -1,7 +1,10 @@
-import {canonicalStyleId,composePrompt,defaultStyle,ready,validateProfile,visualKeys} from './profiles.mjs'
+import {canonicalStyleId,workbenchPrompt,defaultStyle,ready,validateProfile,visualKeys} from './profiles.mjs'
 import {captureFront,previewSettings} from './style-preview.js'
 import {mountWorlds,worldPage} from './world-panel.js'
 import {worldBrief} from './world-profile.mjs'
+import {displayStyle} from './catalog-en.js'
+import {en,t,translate,localURL} from './locale.js'
+import {panelLabels} from './panel-en.js'
 
 export function mountStylePanel(dialog,options){
  const {spec,styleProfiles,designTemplate,machines}=options
@@ -96,15 +99,37 @@ select{cursor:pointer;width:clamp(160px,21vw,280px);padding-block:7px;font-weigh
 
 @media(max-width:650px){
   header>div{height:51px}header b{font-size:15px}.toolbar{margin:0 0 10px}
-  .toolbar .group #brief{grid-column:1/-1}
+  .toolbar .group #briefTools{grid-column:1/-1}
   .content{margin-top:10px}.line p{font-size:12px}
+}
+#briefTools{display:flex;gap:5px;font-size:13px;min-width:0}
+#stylePage .toolbar #briefTarget{width:auto;flex:1;font-size:inherit}
+#stylePage .toolbar .group{min-width:0}
+:host(:lang(en)) #frontModes{flex-wrap:wrap}
+:host(:lang(en)) #styleMachine{min-width:0;flex:1}
+:host(:lang(en)) #openMachine{flex-shrink:0}
+@media(max-width:650px){
+ :host(:lang(en)) #studioTabs{gap:8px}
+ :host(:lang(en)) #studioTabs button{font-size:12px}
+ :host(:lang(en)) #choose{font-size:11px;padding:4px}
+ :host(:lang(en)) #styleClose{width:26px}
+ :host(:lang(en)) #stylePage .picker:first-child{padding-left:0}
+ :host(:lang(en)) #frontModes button{padding:5px;font-size:11px}
+ :host(:lang(en)) #brief{padding-inline:10px}
+ :host(:lang(en)) #briefTools{font-size:12px}
+ :host(:lang(en)) #worldTag{white-space:normal}
+}
+@media(max-width:380px){
+ :host(:lang(en)) header>div{flex-wrap:wrap;height:auto;gap:4px}
+ :host(:lang(en)) #studioTabs{min-height:44px}
+ :host(:lang(en)) #frontModes button{white-space:normal}
 }
 </style>
 <header><div>
  <nav id="studioTabs" aria-label="创作平台">
   ${machines.length?'<button id="hangarTab">机库</button>':''}
-  <button id="stylesTab" aria-controls="stylePage">风格</button>
-  <button id="worldsTab" aria-controls="worldPage">世界观</button>
+  <button id="stylesTab" aria-controls="stylePage">${t('风格','Styles')}</button>
+  <button id="worldsTab" aria-controls="worldPage">${t('世界观','Worlds')}</button>
  </nav>
  <small id="machineName"></small>
  <div class="group"><button id="choose">载入正视图</button><button id="styleClose" aria-label="返回机体" title="返回机体" autofocus>×</button></div>
@@ -114,7 +139,8 @@ select{cursor:pointer;width:clamp(160px,21vw,280px);padding-block:7px;font-weigh
 <section class="toolbar" aria-label="风格库">
 <label class="picker">风格<select id="styleSelect"></select><span class="tag" id="profileTag"></span></label>
 <label class="picker">世界观<select id="worldSelect" title="可选，加入设定提示词"></select></label>
-<div class="group"><button id="newStyle" class="accent">＋ 新建风格</button><button id="forkStyle">复制为新风格</button><button id="editStyle">查看规则</button><button id="importStyle">导入 JSON</button><button id="exportStyle">导出 JSON</button><button id="brief" class="primary">导出设定提示词</button>
+<div class="group"><button id="newStyle" class="accent">＋ 新建风格</button><button id="forkStyle">复制为新风格</button><button id="editStyle">查看规则</button><button id="importStyle">导入 JSON</button><button id="exportStyle">导出 JSON</button>
+<div id="briefTools"><select id="briefTarget" aria-label="提示词用途"><option value="new">新机体</option><option value="revise">本机改稿</option><option value="variant">本机衍生</option></select><button id="brief" class="primary">导出设定提示词</button></div>
 <input id="profileFile" type="file" accept=".json,application/json" hidden></div>
 </section>
 <p id="notice" role="status"></p>
@@ -164,6 +190,7 @@ ${worldPage}
 <dialog id="dialog"><div class="line"><h2>标记正视图</h2><button id="cancel">取消</button></div><p id="next"></p>
 <div id="editor"><img id="full" alt="待测原图"></div><div class="line"><span id="warning" role="alert"></span><div class="group"><button id="back">撤回一点</button><button class="primary" id="finish">应用测量</button></div></div></dialog>
 `
+translate(ui,panelLabels)
 const $=selector=>ui.querySelector(selector)
 let original,current,preview,candidate,uploaded,active=0,show=true,draft
 let view='styleModels',eclipse=false
@@ -172,8 +199,12 @@ const machinePicker=$('#styleMachine')
 const catalog=machines.length?machines:[{...spec,style:ownStyle}]
 const fronts=new Map()
 const previews=new Map()
-$('#machineName').textContent=spec.id+' · '+spec.name
-const rules=[
+$('#machineName').textContent=spec.id+' · '+t(spec.name,spec.latin)
+const rules=en?[
+ ['Shoulder width ÷ head width','shoulders','Include the ear pods but exclude aerials. Measure across the shoulder plates, excluding forearms and backpack.','Widen the shoulder plates or narrow the ear pods.','Shorten the outer shoulder plates or widen the ear pods.'],
+ ['Helmet height ÷ overall height','head','Include the highest attachment in the total height. Measure the helmet from crown to chin, excluding aerials and collar.','Raise the crown or shorten the torso and legs.','Shorten the lower face and check that the collar is excluded.'],
+ ['Foot span ÷ shoulder width','stance','Measure across the outer edges of both soles. Check the alignment of hips, knees and ankles for a stable stance.','Move the hips, knees and ankles outward. Measure again after adjusting shoulder width.','Narrow the stance slightly or adjust shoulder width.']
+]:[
  ['肩甲外宽 ÷ 含耳头宽','shoulders','头宽包含耳舱，排除天线。肩宽取肩甲外缘，排除前臂和背包。','可外扩肩甲或收窄耳舱。','可缩短外侧肩甲或加宽耳舱。'],
  ['头壳高度 ÷ 整机全高','head','全高包含最高附件。头壳从实体盔顶量到下颌，排除天线和颈圈。','可加高盔壳，或缩短躯干与腿部。','可收短下半脸，检查颈圈是否计入。'],
  ['双足外缘跨度 ÷ 肩甲外宽','stance','按两只鞋底最外侧测量。先检查髋、膝、踝是否形成稳定支撑。','可外移髋、膝、踝落点。肩宽调整后再量一次。','可略收站距或调整肩宽。']
@@ -184,7 +215,7 @@ function values({p}){
 }
 const fmt=(v,i)=>i===1?Math.round(v*100)+'%':v.toFixed(2)
 const formatBound=(v,i)=>i===1?Number((v*100).toFixed(3))+'%':v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:5,useGrouping:false})
-const range=i=>profile.ranges[rules[i][1]]?.map(v=>formatBound(v,i)).join('–')||'不限'
+const range=i=>profile.ranges[rules[i][1]]?.map(v=>formatBound(v,i)).join('–')||t('不限','Open')
 function annotate(model){
  const frame=$('#candidate'),img=frame.querySelector('img'),svg=frame.querySelector('svg')
  svg.replaceChildren()
@@ -231,10 +262,10 @@ function setView(next){
  link.hidden=!otherMachine
  link.removeAttribute('href')
  if(otherMachine){
-   if(!fronts.has(model.id))fronts.set(model.id,{...model.front,name:model.id+' '+model.name,id:model.id,auto:true})
+   if(!fronts.has(model.id))fronts.set(model.id,{...model.front,name:model.id+' '+t(model.name,model.latin),id:model.id,auto:true})
    candidate=fronts.get(model.id)
-   link.href=model.url
-   link.title='打开'+candidate.name+'的三维工作台'
+   link.href=localURL(model.url)
+   link.title=t('打开'+candidate.name+'的三维工作台','Open '+candidate.name+' in the workbench')
    link.setAttribute('aria-label',link.title)
  }else if(view==='styleModels')candidate=machinePicker.value===spec.id?current:null
  else if(view==='fileFront')candidate=uploaded
@@ -249,12 +280,14 @@ function setView(next){
    candidate=preview||current
  }else candidate=current
  const hint=$('#previewHint')
- if(view==='fileFront')hint.textContent='使用载入图和手工标点。'
- else if(view==='tryStyle')hint.textContent=preview?'正在用'+spec.name+'试装'+profile.name+(picker.value==='aureon'?(eclipse?' · 日食过载':' · 常态')+'，仅预览材质':'')+'。'
-   :picker.value===ownStyle?'本机已采用该风格，显示当前涂装。':'此风格暂无可预览的参数，显示当前机体。'
- else if(view==='modelFront')hint.textContent='按本机当前涂装对照所选风格。'
- else if(!candidate)hint.textContent=machines.length?'机库中还没有采用该风格的机体。':'单机版仅包含'+spec.name+'。其他机体可在机库版查看。'
- else hint.textContent=(usePicker?'点击机体名称可切换同风格机体。':'')+(otherMachine?'显示出厂涂装。':'显示本机当前涂装。')
+ if(view==='fileFront')hint.textContent=t('使用载入图和手工标点。','Using the loaded image and manual points. ')
+ else if(view==='tryStyle')hint.textContent=preview?
+   t('正在用'+spec.name+'试装'+profile.name+(picker.value==='aureon'?(eclipse?' · 日食过载':' · 常态')+'，仅预览材质':'')+'。',
+     'Previewing '+profile.name+' on '+spec.latin+(picker.value==='aureon'?(eclipse?' in eclipse overload':' in normal mode')+'. Only the finish changes':'')+'. ')
+   :picker.value===ownStyle?t('本机已采用该风格，显示当前涂装。','This model already uses this style. Showing its current paint. '):t('此风格暂无可预览的参数，显示当前机体。','No preview settings for this style. Showing the current model. ')
+ else if(view==='modelFront')hint.textContent=t('按本机当前涂装对照所选风格。','Compare the current paint with the selected style. ')
+ else if(!candidate)hint.textContent=machines.length?t('机库中还没有采用该风格的机体。','No models in this hangar use this style yet. '):t('单机版仅包含'+spec.name+'。其他机体可在机库版查看。','This edition includes only '+spec.latin+'. Open the full hangar to see other models. ')
+ else hint.textContent=(usePicker?t('点击机体名称可切换同风格机体。','Select a name to switch models in this style. '):'')+(otherMachine?t('显示出厂涂装。','Showing factory paint. '):t('显示本机当前涂装。','Showing current paint. '))
  render()
 }
 function render(){
@@ -262,19 +295,19 @@ function render(){
  $('#tryEmpty').hidden=!!candidate||!previewSettings(profile,original,options,picker.value)
  const showingPreview=view==='tryStyle'&&!!preview
  $('#candidate').classList.toggle('mesh',!!candidate&&!candidate.file)
- $('#frontTag').textContent=showingPreview?'试装':candidate?.file?'载入':!candidate?'风格':candidate===current?'本机':'机库'
+ $('#frontTag').textContent=showingPreview?t('试装','Preview'):candidate?.file?t('载入','Image'):!candidate?t('风格','Style'):candidate===current?t('本机','Current'):t('机库','Hangar')
  $('#target').textContent=candidate?.name||profile.name
  $('#target').dataset.style=showingPreview?' · '+profile.name:''
- $('#candidate img').alt=(candidate?.name||'候选机体')+(showingPreview?' · '+profile.name+'预览':'正视图')
+ $('#candidate img').alt=(candidate?.name||t('候选机体','Candidate'))+(showingPreview?' · '+profile.name+t('预览',' preview'):t('正视图',' front view'))
  $('#markPoints').hidden=!candidate
- $('#markPoints').textContent=candidate?.p?'重新标点':'手动标点'
+ $('#markPoints').textContent=candidate?.p?t('重新标点','Reset points'):t('手动标点','Mark points')
  $('#refTitle').textContent=profile.id
  $('#design h2').textContent=profile.name
- $('#summary').textContent=profile.description||'待补充风格概述'
- $('#shape').textContent=profile.silhouette||'待补充轮廓与比例'
- $('#avoid').textContent=profile.avoid||'未指定'
- $('#referencePath').textContent=profile.reference?'参考图路径　'+profile.reference:''
- for(const key of ['face','armor','finish']) $('#'+key+'Note').textContent=profile[key]||'待补充'
+ $('#summary').textContent=profile.description||t('待补充风格概述','Add a style description')
+ $('#shape').textContent=profile.silhouette||t('待补充轮廓与比例','Add the silhouette and proportions')
+ $('#avoid').textContent=profile.avoid||t('未指定','None specified')
+ $('#referencePath').textContent=profile.reference?t('参考图路径　','Reference path  ')+profile.reference:''
+ for(const key of ['face','armor','finish']) $('#'+key+'Note').textContent=profile[key]||t('待补充','To be added')
  $('#copy').disabled=!candidate?.p
  $('#lines').disabled=$('#lineHint').hidden=!candidate?.p
  annotate(candidate)
@@ -282,18 +315,19 @@ function render(){
  ui.querySelectorAll('.metric').forEach((b,i)=>{
   const [title,key,hint,less,more]=rules[i],v=c[i],bounds=profile.ranges[key]
   const precision=v===undefined?undefined:Number(v.toFixed(Math.max(2,...(bounds||[]).map(n=>String(n).split('.')[1]?.length||0))))
-  const direction=!bounds?'不限':precision<bounds[0]?'偏低':precision>bounds[1]?'偏高':v?'范围内':''
-  const context=bounds?'建议 '+range(i):'未设范围'
+  const below=bounds&&precision<bounds[0],above=bounds&&precision>bounds[1]
+  const direction=!bounds?t('不限','Open'):below?t('偏低','Low'):above?t('偏高','High'):v?t('范围内','In range'):''
+  const context=bounds?t('建议 ','Suggested ')+range(i):t('未设范围','No range set')
   b.setAttribute('aria-pressed',active===i)
   b.innerHTML='<div class="line"><h3>'+title+'</h3><strong>'+direction+'</strong></div><div class="line"><span class="datum">'+(v?fmt(v,i):'—')+'</span><p>'+context+'</p></div>'
   b.onclick=()=>{active=i;show=true;render()}
   if(active===i){
     const advice=key==='head'&&!bounds&&profile.id!=='cangxiang'
-      ?' 游戏里的机甲可试试头部较大、身体紧凑的 SD 比例，俯视或远看时往往更协调。':''
-    $('#rule').textContent=(direction==='偏低'?less:direction==='偏高'?more:hint)+advice
+      ?t(' 游戏里的机甲可试试头部较大、身体紧凑的 SD 比例，俯视或远看时往往更协调。',' For games, try SD proportions. A larger head and compact body can read well from above or at a distance.'):''
+    $('#rule').textContent=(below?less:above?more:hint)+advice
   }
  })
- $('#lines').textContent=show?'隐藏测量线':'显示测量线'
+ $('#lines').textContent=show?t('隐藏测量线','Hide guides'):t('显示测量线','Show guides')
 }
 $('#lines').onclick=()=>{show=!show;render()}
 for(const button of ui.querySelectorAll('#frontModes button'))button.onclick=()=>setView(button.id)
@@ -308,21 +342,23 @@ machinePicker.onchange=()=>setView('styleModels')
 $('#styleClose').onclick=()=>dialog.close()
 $('#copy').onclick=async()=>{
  const m=candidate
- const result=[profile.name+' ('+profile.id+')',m.name+(m===preview?'　风格预览':'')+(m.auto?'　网格估算':'　正视手量'),...values(m).map((v,i)=>rules[i][0]+' '+fmt(v,i)+'，建议 '+range(i)), '原图点位 '+JSON.stringify(m.p)].join('\n')
- try{await navigator.clipboard.writeText(result);$('#copy').textContent='已复制';setTimeout(()=>$('#copy').textContent='复制测量记录',1400)}
- catch{window.prompt('复制测量记录',result)}
+ const result=[profile.name+' ('+profile.id+')',m.name+(m===preview?t('　风格预览',' · Style preview'):'')+(m.auto?t('　网格估算',' · Mesh estimate'):t('　正视手量',' · Manual measurements')),...values(m).map((v,i)=>rules[i][0]+' '+fmt(v,i)+t('，建议 ',', suggested ')+range(i)), t('原图点位 ','Image points ')+JSON.stringify(m.p)].join('\n')
+ const label=t('复制测量记录','Copy measurements')
+ try{await navigator.clipboard.writeText(result);$('#copy').textContent=t('已复制','Copied');setTimeout(()=>$('#copy').textContent=label,1400)}
+ catch{window.prompt(label,result)}
 }
-const steps=['最高点，含天线','鞋底最低点','实体盔顶，排除天线','下颌下缘，排除颈圈','画面左侧耳舱外缘','画面右侧耳舱外缘','画面左侧肩甲外缘','画面右侧肩甲外缘','画面左侧鞋底最外缘','画面右侧鞋底最外缘']
+const steps=en?['the highest point, including aerials','the lowest point of the sole','the top of the helmet, excluding aerials','the bottom of the chin, excluding the collar','the leftmost ear pod edge on screen','the rightmost ear pod edge on screen','the leftmost shoulder plate edge on screen','the rightmost shoulder plate edge on screen','the leftmost sole edge on screen','the rightmost sole edge on screen']
+ :['最高点，含天线','鞋底最低点','实体盔顶，排除天线','下颌下缘，排除颈圈','画面左侧耳舱外缘','画面右侧耳舱外缘','画面左侧肩甲外缘','画面右侧肩甲外缘','画面左侧鞋底最外缘','画面右侧鞋底最外缘']
 const dlg=$('#dialog'),full=$('#full')
 async function start(model){
  draft={...model,p:[],auto:false}
  full.src=model.src
- try{await full.decode()}catch{alert('无法读取图片，请选择 PNG、JPEG 或 WebP');return}
+ try{await full.decode()}catch{alert(t('无法读取图片，请选择 PNG、JPEG 或 WebP','Could not read this image. Choose a PNG, JPEG or WebP.'));return}
  dlg.showModal();update()
 }
 function update(){
  const n=draft.p.length
- $('#next').textContent=n===10?'标记完成，请核对位置。':(n+1)+' / 10　请点击'+steps[n]
+ $('#next').textContent=n===10?t('标记完成，请核对位置。','All points marked. Check their positions.'):(n+1)+t(' / 10　请点击',' / 10  Select ')+steps[n]
  $('#warning').textContent=''
  $('#finish').disabled=n!==10
  $('#back').disabled=!n
@@ -339,7 +375,7 @@ full.onclick=e=>{
  if(i>=10)return
  const point=[Math.round((e.clientX-r.left)*full.naturalWidth/r.width),Math.round((e.clientY-r.top)*full.naturalHeight/r.height)]
  const k=i<4?1:0
- if(i%2&&point[k]<=p[i-1][k]){$('#warning').textContent=k?'第二点应在前一点下方':'第二点应在前一点右侧';return}
+ if(i%2&&point[k]<=p[i-1][k]){$('#warning').textContent=k?t('第二点应在前一点下方','Place the second point below the first.'):t('第二点应在前一点右侧','Place the second point to the right of the first.');return}
  p.push(point);update()
 }
 $('#back').onclick=()=>{draft.p.pop();update()}
@@ -370,28 +406,28 @@ let profile,mode
 const validate=validateProfile
 const keyFor=id=>'mechaidoll_style_v1_'+id
 function remember(item){
- try{localStorage.setItem(keyFor(item.id),JSON.stringify(item));return '已保存到本浏览器，可导出 JSON 备份。'}
- catch{return '浏览器无法保存，请在关闭前导出 JSON。'}
+ try{localStorage.setItem(keyFor(item.id),JSON.stringify(item));return t('已保存到本浏览器，可导出 JSON 备份。','Saved in this browser. Export JSON for a backup.')}
+ catch{return t('浏览器无法保存，请在关闭前导出 JSON。','This browser could not save your style. Export JSON before closing.')}
 }
 function selectProfile(id,message=''){
  profile=profiles.get(id)
  const preset=presets.has(id)
- picker.replaceChildren(...Array.from(profiles,([key,p])=>new Option(p.name+' · '+p.id+(key!==p.id?'（自定义）':''),key)))
+ picker.replaceChildren(...Array.from(profiles,([key,p])=>new Option(p.name+' · '+p.id+(key!==p.id?t('（自定义）',' (custom)'):''),key)))
  picker.value=id
- $('#profileTag').textContent=(preset?'预设':'自定义')+(ready(profile)?'':' · 草稿')
- $('#editStyle').textContent=preset?'查看规则':'编辑风格'
- $('#notice').textContent=message||(id!==profile.id?'此存档与预设 ID 重名。跨设备使用时，请先复制为新风格并更换 ID。':'')
+ $('#profileTag').textContent=(preset?t('预设','Preset'):t('自定义','Custom'))+(ready(profile)?'':t(' · 草稿',' · Draft'))
+ $('#editStyle').textContent=preset?t('查看规则','View rules'):t('编辑风格','Edit style')
+ $('#notice').textContent=message||(id!==profile.id?t('此存档与预设 ID 重名。跨设备使用时，请先复制为新风格并更换 ID。','This ID matches a preset. Copy the style and choose a new ID before switching devices.'):'')
  $('#brief').disabled=!ready(profile)
- $('#brief').title=ready(profile)?'按所选风格生成设定草稿':'先补全概述与四项造型说明'
+ $('#brief').title=ready(profile)?t('按所选风格生成设定草稿','Draft a prompt in the selected style'):t('先补全概述与四项造型说明','Complete the description and four design fields first')
  eclipse=false
  preview=previews.get(previewKey())
  const group=catalog.filter(m=>canonicalStyleId(m.style)===id)
- machinePicker.replaceChildren(...group.map(m=>new Option(m.id+' '+m.name,m.id)))
+ machinePicker.replaceChildren(...group.map(m=>new Option(m.id+' '+t(m.name,m.latin),m.id)))
  if(group.some(m=>m.id===spec.id))machinePicker.value=spec.id
  setView(view==='modelFront'?'styleModels':view)
 }
-for(const p of styleProfiles)profiles.set(p.id,validate(p))
-const presets=new Set(profiles.keys())
+const presets=new Map(styleProfiles.map(p=>[p.id,validate(p)]))
+for(const [id,p] of presets)profiles.set(id,displayStyle(p))
 // A saved custom style may predate a preset with the same ID. Only the picker
 // needs a distinct key. Keep the original ID in local storage and exported JSON.
 const customKey=id=>presets.has(canonicalStyleId(id))?'custom:'+id:id
@@ -407,24 +443,25 @@ function readSaved(){
 }
 for(const [title,key] of rules){
  const row=document.createElement('div')
- const label=title+(key==='head'?'（%）':'')
- row.innerHTML='<span>'+label+'</span><input aria-label="'+label+'下限" name="'+key+'0" type="number" step="any" placeholder="下限">至<input aria-label="'+label+'上限" name="'+key+'1" type="number" step="any" placeholder="上限">'
+ const label=title+(key==='head'?t('（%）',' (%)'):'')
+ const low=t('下限','Min'),high=t('上限','Max')
+ row.innerHTML='<span>'+label+'</span><input aria-label="'+label+' '+low+'" name="'+key+'0" type="number" step="any" placeholder="'+low+'">'+t('至','to')+'<input aria-label="'+label+' '+high+'" name="'+key+'1" type="number" step="any" placeholder="'+high+'">'
  $('#dimensions').append(row)
 }
 function openProfile(action,p=profile){
  mode=action
  const view=action==='view',edit=action==='edit'
  const base=action==='new'?{}:p
- $('#profileTitle').textContent={new:'新建空白风格',copy:'复制为新风格',view:'预设风格规则',edit:'编辑自定义风格'}[action]
+ $('#profileTitle').textContent={new:t('新建空白风格','New style'),copy:t('复制为新风格','Copy as new style'),view:t('预设风格规则','Preset style rules'),edit:t('编辑自定义风格','Edit custom style')}[action]
  $('#profileError').textContent=''
- $('#profileHint').textContent=view?'预设只读。复制后可自由编辑。':'只填写名称和 ID 即可保存草稿。正式使用前请补全概述及四项设计。'
+ $('#profileHint').textContent=view?t('预设只读。复制后可自由编辑。','Presets are read-only. Copy this style to edit it.'):t('只填写名称和 ID 即可保存草稿。正式使用前请补全概述及四项设计。','A name and ID are enough to save a draft. Complete the description and four design fields before using the style.')
  $('#saveStyle').hidden=view
  $('#copyPreset').hidden=!view
- $('#cancelProfile').textContent=view?'关闭':'取消'
+ $('#cancelProfile').textContent=view?t('关闭','Close'):t('取消','Cancel')
  for(const key of textKeys)field(key).value=base[key]??''
  if(action==='copy'){
    field('id').value=''
-   field('name').value=[...base.name].slice(0,37).join('')+' 副本'
+   field('name').value=[...base.name].slice(0,en?35:37).join('')+t(' 副本',' copy')
    field('reference').value=''
  }
  for(const [,key] of rules){
@@ -445,12 +482,12 @@ form.onsubmit=e=>{
   const data=Object.fromEntries(textKeys.map(k=>[k,field(k).value.trim()]))
   if(!data.reference)data.reference=null
   if(mode==='edit')data.id=profile.id
-  else if(profiles.has(canonicalStyleId(data.id)))throw Error('这个 ID 已在使用，请换一个 ID。')
+  else if(profiles.has(canonicalStyleId(data.id)))throw Error(t('这个 ID 已在使用，请换一个 ID。','This ID is in use. Choose a different ID.'))
   data.ranges={}
   for(const [title,key] of rules){
     const raw=[field(key+'0').value,field(key+'1').value]
     if(raw.every(s=>s==='')){data.ranges[key]=null;continue}
-    if(raw.some(s=>s===''))throw Error(title+'需要同时填写上下限，或同时留空。')
+    if(raw.some(s=>s===''))throw Error(title+t('需要同时填写上下限，或同时留空。',' needs both limits. Enter both or leave both blank.'))
     data.ranges[key]=raw.map(n=>Number(n)/(key==='head'?100:1))
   }
   const saved=validate(data)
@@ -470,12 +507,12 @@ $('#profileFile').onchange=async e=>{
  const file=e.target.files[0];if(!file)return
  e.target.value=''
  try{
-  if(file.size>256*1024)throw Error('风格 JSON 不能超过 256 KB。')
+  if(file.size>256*1024)throw Error(t('风格 JSON 不能超过 256 KB。','Style JSON must be 256 KB or smaller.'))
   const p=validate(JSON.parse(await file.text()))
-  if(profiles.has(canonicalStyleId(p.id)))throw Error('这个 ID 已在风格库中。请更改文件中的 ID，原风格会保留。')
+  if(profiles.has(canonicalStyleId(p.id)))throw Error(t('这个 ID 已在风格库中。请更改文件中的 ID，原风格会保留。','This ID already exists. Change the ID in the file before importing. The original style is unchanged.'))
   profiles.set(p.id,p)
-  selectProfile(p.id,'已导入。'+remember(p))
- }catch(e){$('#notice').textContent=e instanceof SyntaxError?'文件无法解析，请选择有效的 JSON。':e.message}
+  selectProfile(p.id,t('已导入。','Imported. ')+remember(p))
+ }catch(e){$('#notice').textContent=e instanceof SyntaxError?t('文件无法解析，请选择有效的 JSON。','Could not read the file. Choose valid JSON.'):e.message}
 }
 function download(text,mime,filename){
  const link=document.createElement('a')
@@ -484,10 +521,10 @@ function download(text,mime,filename){
  link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),5000)
 }
-$('#exportStyle').onclick=()=>download(JSON.stringify(profile,null,2)+'\n','application/json',profile.id+'.json')
+$('#exportStyle').onclick=()=>download(JSON.stringify(presets.get(picker.value)??profile,null,2)+'\n','application/json',profile.id+'.json')
 function switchPage(section,id){
  const world=section==='world'
- dialog.setAttribute('aria-label',world?'世界观':'造型风格')
+ dialog.setAttribute('aria-label',world?t('世界观','Worlds'):t('造型风格','Styles'))
  $('#worldPage').hidden=!world
  $('#stylePage').hidden=$('#choose').hidden=$('#machineName').hidden=world
  $('#stylesTab').setAttribute('aria-pressed',!world)
@@ -511,9 +548,10 @@ if(machines.length)$('#hangarTab').onclick=options.openHangar
 $('#stylesTab').onclick=()=>switchPage('style')
 $('#worldsTab').onclick=()=>switchPage('world')
 $('#brief').onclick=()=>{
- const world=worlds.selected()
- const prompt=composePrompt(designTemplate,spec,profile,false,world&&worldBrief(world))
- download(prompt,'text/plain;charset=utf-8',spec.id+'-'+profile.id+(world?'-world-'+world.id:'')+'-Prompt.txt')
+ const world=worlds.selected(),mode=$('#briefTarget').value
+ const prompt=workbenchPrompt(designTemplate,spec,profile,world&&worldBrief(world),mode)
+ const prefix=mode==='new'?'New':mode==='variant'?spec.id+'-Variant':spec.id+'-Revision'
+ download(prompt,'text/plain;charset=utf-8',prefix+'-'+profile.id+(world?'-world-'+world.id:'')+'-Prompt.txt')
 }
 new ResizeObserver(()=>{if(dialog.open&&!$('#stylePage').hidden&&original)render()}).observe($('#candidate'))
 return {

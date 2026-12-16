@@ -1,3 +1,5 @@
+import {t} from '../../templates/locale.js'
+import {labelFor} from './labels.js'
 import {T} from '../kit.js'
 import {joints,limits,clamp,constrain,legScale as u,profile,sides} from './rig.js'
 import {reach,stand} from './ik.js'
@@ -18,7 +20,7 @@ function mechanismTools(mechanisms,read,apply){
   if(!mechanisms.length)return
   const pick=$('mechanismPick'),input=$('mechanismValue'),percent=$('mechanismPercent')
   const buttons=[...$('mechanismPresets').children]
-  for(const {id,name} of mechanisms)pick.add(new Option(name,id))
+  for(const {id,name} of mechanisms)pick.add(new Option(labelFor(name),id))
   pick.disabled=mechanisms.length===1
   $('mechanismTools').hidden=false
   function update(pose){
@@ -36,8 +38,8 @@ function mechanismTools(mechanisms,read,apply){
   }
   function select(){
     const {name,labels}=mechanisms[pick.selectedIndex]
-    input.setAttribute('aria-label',name+'进度')
-    buttons.forEach((b,i)=>{b.textContent=labels[i]})
+    input.setAttribute('aria-label',t(name+'进度',labelFor(name)+' progress'))
+    buttons.forEach((b,i)=>{b.textContent=labelFor(labels[i])})
     update(read())
   }
   for(const b of buttons)b.onclick=()=>set(Number(b.dataset.value))
@@ -80,11 +82,11 @@ export function poseTools(rig,body,{read,commit,pause,heading,clank}){
     const errors=[]
     for(const [s] of sides){
       const goal=grabbed?.[s]??hands[s]
-      if(goal&&reach(rig,p,s,goal)>u)errors.push('手掌已到极限')
+      if(goal&&reach(rig,p,s,goal)>u)errors.push(t('手掌已到极限','Hand at maximum reach'))
     }
     const hit=guardPose(rig,body,from,constrain(p))
     if(hit&&!$('clearance').textContent)clank()
-    $('clearance').textContent=hit?hit.a.idCode+' 与 '+hit.b.idCode+' 接近限位':errors[0]??''
+    $('clearance').textContent=hit?hit.a.idCode+t(' 与 ',' and ')+hit.b.idCode+t(' 接近限位',' near contact'):errors[0]??''
     commit(p)
     update()
   }
@@ -108,7 +110,8 @@ export function poseTools(rig,body,{read,commit,pause,heading,clank}){
     if(mirror&&/[LR]$/.test(key))set(opposite(key))
   }
   function row(key,i,container='jointAxes'){
-    const [label,min,max]=key==='base'?baseLimits[i]:limits(key)[i]
+    const [name,min,max]=key==='base'?baseLimits[i]:limits(key)[i]
+    const label=labelFor(name)
     const line=document.createElement('label'),input=document.createElement('input')
     input.type='range'
     input.min=min
@@ -126,7 +129,7 @@ export function poseTools(rig,body,{read,commit,pause,heading,clank}){
   }
   function select(id){
     joint=pick.value=id
-    $('showJoints').querySelector('span').textContent='关节 · '+joints[id]
+    $('showJoints').querySelector('span').textContent=t('关节 · ','')+labelFor(joints[id])
     $('mirror').disabled=!/[LR]$/.test(id)
     for(const b of $('jointMap').querySelectorAll('button'))pressed(b,b.dataset.joint===id)
     $('jointAxes').replaceChildren()
@@ -148,16 +151,17 @@ export function poseTools(rig,body,{read,commit,pause,heading,clank}){
     }
     $('fineTools').hidden=!$('fineAxes').children.length
     $('fineTools').open=false
-    $('fineTitle').textContent=id==='waist'?'移动身体':id.startsWith('wrist')?'调节手指':'精细调节'
+    $('fineTitle').textContent=id==='waist'?t('移动身体','Move body'):id.startsWith('wrist')?t('调节手指','Fingers'):t('精细调节','Fine controls')
     $('clearance').textContent=''
     update()
   }
   Object.entries(joints).forEach(([id,name])=>{
-    pick.add(new Option(name,id))
+    const label=labelFor(name)
+    pick.add(new Option(label.replace(/^Left /,'L ').replace(/^Right /,'R '),id))
     const button=document.createElement('button'),[x,y]=pins[id.replace(/[LR]$/,'')]
     button.dataset.joint=id
-    button.title=name
-    button.setAttribute('aria-label',name)
+    button.title=label
+    button.setAttribute('aria-label',button.title)
     button.style.left=(id.endsWith('L')?200-x:x)/2+'%'
     button.style.top=y/2+'%'
     button.onclick=()=>{pause();select(id)}

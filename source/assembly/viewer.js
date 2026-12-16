@@ -4,6 +4,8 @@ import {rig} from './render.js'
 import {crossSections} from './caps.js'
 import {camSection,camState,skirtFor} from './cam.js'
 import {trajectory,fitting} from './kinematics.js'
+import {t} from '../templates/locale.js'
+import {label} from './labels.js'
 
 const vec=p=>new T.Vector3(...p)
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
@@ -93,8 +95,8 @@ export function viewer(container,parts,callbacks){
         if(!siteButtons.has(p.id)){
           const b=document.createElement('button')
           b.dataset.pick=p.id
-          b.dataset.label=p.id+'  '+p.name
-          b.setAttribute('aria-label','选取 '+b.dataset.label+' 的安装位')
+          b.dataset.label=p.id+'  '+label(p.name)
+          b.setAttribute('aria-label',t('选取 '+b.dataset.label+' 的安装位','Select mount for '+b.dataset.label))
           anchors.append(b)
           siteButtons.set(p.id,b)
         }

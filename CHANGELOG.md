@@ -1,5 +1,12 @@
 # MECHAIDOLL · 开发日志
 
+## 0.3.0 · 2026-12-16 · 双语工作台与 AI 创作交接
+
+- 首页「开始创作」支持新建、改稿与衍生机体。改稿和衍生可选择来源、列出保留项。生成的任务可复制或下载为 TXT，交给 `$mechaidoll` 核对编号、展示候选并等待选稿。风格与世界观可独立交付。详见[第一阶段规划](docs/phase-one.md)。
+- 工作台导出设定提示词时可选择新机体、本机改稿或本机衍生。新机体使用待填字段，避免误用当前机号。
+- 首页与工作台新增中英文切换，英文地址使用 `?lang=en`。机库、风格、世界观、拆解涂装、动作、战斗和可选装配实验共用语言选择。英文动作编排支持 `Walk + wave, then nod`。既有编号、档案与存档格式保持兼容。
+- 英文 README 使用实际英文控件名和英文界面录制的岚翎演示。中文手册保留原演示。
+
 ## 0.2.0 · 2026-12-16 · 独立首页、风格与世界观
 
 - 合站默认打开[机偶工坊首页](https://maplewaker.github.io/MECHAIDOLL/)。[机库](https://maplewaker.github.io/MECHAIDOLL/#hangar)、[风格](https://maplewaker.github.io/MECHAIDOLL/#style)和[世界观](https://maplewaker.github.io/MECHAIDOLL/#world)在顶栏并列。「开始创作」在本地整理可复制的机体、风格或世界观任务。世界观库只有草稿时，首页仍可选机和发起创作。

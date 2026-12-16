@@ -4,10 +4,21 @@ import {parts} from './src/kit.js'
 import {setup} from './src/model.js'
 import {createRig,restPose} from './src/motion/rig.js'
 import {actions} from './src/motion/library.js'
+import {clipNames} from './src/motion/labels.js'
 import {compose,readBvh,exportBook,importBook} from './src/motion/compose.js'
 import {exportSequence,importSequence,sequence} from './src/motion/sequence.js'
 setup()
 const library=actions(createRig(parts))
+
+test('英文动作库名称和组合指令生成与中文相同的关键帧',()=>{
+  assert.deepEqual(compose('Walk + wave, then nod',library),compose('边走边挥手，然后点头',library))
+  assert.deepEqual(compose('WALK and Wave + Look Around then Kneel',library),compose('边走边挥手，同时转头观察，然后单膝跪地',library))
+  for(const [id,clip] of Object.entries(library)){
+    assert.ok(clipNames[id],id)
+    assert.deepEqual(compose(clipNames[id],library),compose(clip.name,library))
+  }
+  assert.throws(()=>compose('Run then unknown',library))
+})
 
 test('用中文叠加三层动作并串联下一段，无法识别的指令保留原稿',()=>{
   const f=compose('边走边挥手，同时转头观察，然后单膝跪地',library)

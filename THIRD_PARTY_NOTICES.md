@@ -29,6 +29,8 @@ MECHAIDOLL 的自有代码（含机体建模脚本）、配置、技能、提示
 
 [完整视频](models/AY-05/AY-05-demo.mp4)和[动态预览](models/AY-05/AY-05-preview.webp)署名 vv4k3r，按 [CC BY 4.0](ASSETS.md) 分发。视频在 Chrome 中通过脚本操作本仓库构建的 AY-05 岚翎，剪辑了拆装、涂装、羽翼联动和穿环训练。声音来自工坊内置音效。动态预览节选自同一次录制，部分片段加速并移除声音。
 
+英文首页的[完整演示](models/AY-05/AY-05-demo-en.mp4)与[动态预览](models/AY-05/AY-05-preview-en.webp)由 Codex 用相同的脚本流程在英文机库重新录制，保留原作者 vv4k3r 署名及 [CC BY 4.0](ASSETS.md) 许可。画面使用英文工作台与试玩界面，声音来自工坊。
+
 ## 随网页分发的依赖
 
 [构建脚本](source/build.cjs)从安装包读取许可原文，并附上 [Three.js 上游组件的署名与许可](source/templates/licenses/three-notices.txt)。静态站保留 `dist/licenses.txt`，离线版将其嵌入 `MECHAIDOLL.html` 的 `#licenses` 元素。图纸渲染使用本机系统字体，构建脚本只打包表中的 Web 字体。

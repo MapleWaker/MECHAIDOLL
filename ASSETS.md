@@ -10,7 +10,7 @@ You may share and adapt these assets, including commercially. Credit vv4k3r, lin
 
 - **KX-07** — The concept, reference sheet, parts table and GLB in `models/KX-07/`, plus `source/assets/*.png`, `source/fallback.png` and the measurements in `source/drawing/measure.json`.
 - **DS-02, AY-05, SF-06** — The `concept.jpg` or `concept.png` in each `models/<ID>/` directory.
-- **AY-05 demo** — `models/AY-05/AY-05-demo.mp4` and `models/AY-05/AY-05-preview.webp`.
+- **AY-05 demo** — `models/AY-05/AY-05-demo.mp4` and `models/AY-05/AY-05-preview.webp`, plus the English recordings `models/AY-05/AY-05-demo-en.mp4` and `models/AY-05/AY-05-preview-en.webp`.
 - **Exports** — The four designs as represented in meshes, drawings, parts tables, renders and animated or static model exports. You choose the license for your own original designs.
 
 四台示例机体的美术造型、四份设定图、模型、图纸、尺寸表、预览图及岚翎演示视频采用 CC BY 4.0。允许分享、修改和商用。请署名 vv4k3r，附许可链接，保留相关声明并说明所作修改。导出示例机体时可将署名和许可放在随附说明中。你可以自行决定独立原创机体的许可。

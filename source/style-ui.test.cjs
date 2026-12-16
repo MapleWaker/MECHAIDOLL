@@ -6,7 +6,7 @@ const { pathToFileURL } = require('node:url')
 const url = process.env.MECHAIDOLL_URL || pathToFileURL(__dirname + '/../MECHAIDOLL.html').href
 const presets = ['facet','glaze','qingfeng','streamline','cangxiang','aureon'].map(id=>require('./templates/styles/'+id+'.json'))
 
-async function openWorkbench(browser, width, route='') {
+async function openWorkbench(browser, width, route='', english=false) {
   const mobile = width === 390, errors = []
   const page = await browser.newPage({
     viewport: {width, height: mobile ? 844 : 900}, hasTouch: mobile, isMobile: mobile,
@@ -24,12 +24,61 @@ async function openWorkbench(browser, width, route='') {
     assert.equal(await el('#ref img').count(),0)
     assert.doesNotMatch(await panel.locator('aside').textContent(),/参照/)
   }
-  await page.goto(url.split('#')[0]+route)
+  const target=new URL(url)
+  if(english)target.searchParams.set('lang','en')
+  else target.searchParams.delete('lang')
+  target.hash=route
+  await page.goto(target.href)
   const close=async()=>{
     assert.deepEqual(errors,[])
     await page.close()
   }
   return {mobile,page,el,hit,panel,select,checkRules,close}
+}
+
+async function checkEnglish(browser,width){
+  const {page,hit,el,select,close}=await openWorkbench(browser,width,'#world/aureon',true)
+  const preset=require('./templates/styles/aureon.json')
+  const setting=require('./templates/worlds/aureon.json')
+  const download=async button=>{
+    const [file]=await Promise.all([page.waitForEvent('download'),hit(button)])
+    return fs.readFileSync(await file.path(),'utf8')
+  }
+  await el('#worldPage').waitFor()
+  assert.equal(await el('#worldName').textContent(),'Age of Aureon')
+  assert.equal(await el('#worldPair').textContent(),'Pair with Aureon')
+  assert.equal(await el('#worldUse').textContent(),'Use world only')
+  assert.deepEqual(JSON.parse(await download('#worldExport')),setting)
+  await hit('#worldPair')
+  assert.equal(await el('#design h2').textContent(),'Aureon')
+  assert.equal(await el('#tryStyle').textContent(),'Preview on this model')
+  assert.deepEqual(JSON.parse(await download('#exportStyle')),preset)
+  const prompt=await download('#brief')
+  assert.match(prompt,/WORLD \/ Age of Aureon/)
+  assert.doesNotMatch(prompt,/\p{Script=Han}|AUREON-01|SOLSTICE/u)
+  assert.ok(await el('#stylePanel>div').evaluate(node=>node.scrollWidth<=node.clientWidth))
+  // Older user profiles can share a preset ID. Keep both their text and their export intact.
+  const style={...preset,name:'试制方案',description:'Custom <b>sample</b>'}
+  const world={...setting,name:'试制世界',theme:'Custom <b>theme</b>'}
+  await page.evaluate(([s,w])=>{
+    localStorage.setItem('mechaidoll_style_v1_aureon',JSON.stringify(s))
+    localStorage.setItem('mechaidoll_world_v1_aureon',JSON.stringify(w))
+  },[style,world])
+  await hit('#styleClose')
+  await hit('#worldOpen')
+  await el('#worldBrowse').selectOption('custom:aureon')
+  assert.equal(await el('#worldName').textContent(),world.name)
+  assert.equal(await el('#worldTheme').textContent(),world.theme)
+  assert.deepEqual(JSON.parse(await download('#worldExport')),world)
+  await hit('#worldUse')
+  await select.selectOption('custom:aureon')
+  assert.equal(await el('#design h2').textContent(),style.name)
+  assert.equal(await el('#design #summary').textContent(),style.description)
+  assert.deepEqual(JSON.parse(await download('#exportStyle')),style)
+  const custom=await download('#brief')
+  assert.ok(custom.includes(style.description)&&custom.includes(world.theme))
+  await close()
+  console.log(width+'px 英文风格、世界观、提示词及同编号自定义档案通过')
 }
 
 // Keep the ten preset downloads separate from custom-style exports. Chrome
@@ -229,10 +278,22 @@ async function check(browser, width) {
   assert.equal(await select.inputValue(), profile.id)
   assert.equal(await front(),original,'纯文字风格不应沿用上一张预览')
   assert.match(await el('#previewHint').textContent(),/暂无可预览/)
-  const [brief]=await Promise.all([page.waitForEvent('download'),hit('#brief')])
-  const prompt=fs.readFileSync(await brief.path(),'utf8')
-  assert.ok(prompt.includes(machine)&&prompt.includes(profile.finish)&&prompt.includes(profile.face))
+  const readPrompt=async mode=>{
+    if(mode)await el('#briefTarget').selectOption(mode)
+    const [brief]=await Promise.all([page.waitForEvent('download'),hit('#brief')])
+    return fs.readFileSync(await brief.path(),'utf8')
+  }
+  assert.equal(await el('#briefTarget').inputValue(),'new')
+  const prompt=await readPrompt()
+  assert.ok(!prompt.includes(machine)&&prompt.includes(profile.finish)&&prompt.includes(profile.face))
+  assert.match(prompt,/Title "\[NEW-ID\] \/ \[NEW-NAME\]"/)
   assert.doesNotMatch(prompt,/棱甲|1\.35–1\.65/)
+  const revision=await readPrompt('revise')
+  assert.ok(revision.includes('Revise the existing mecha '+machine))
+  assert.doesNotMatch(revision,/Create a NEW|\[NEW-ID\]/)
+  const variant=await readPrompt('variant')
+  assert.ok(variant.includes(machine)&&variant.includes('衍生机体'))
+  assert.match(variant,/Title "\[NEW-ID\] \/ \[NEW-NAME\]"/)
   const [download] = await Promise.all([page.waitForEvent('download'), hit('#exportStyle')])
   assert.equal(download.suggestedFilename(), profile.id+'.json')
   const saved = JSON.parse(fs.readFileSync(await download.path(),'utf8'))
@@ -315,6 +376,8 @@ async function check(browser, width) {
   const browser = await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
   try {
     for (const width of [1440,390]) {
+      await checkEnglish(browser,width)
+      if (process.argv.includes('--english')) continue
       await checkPresets(browser,width)
       await checkWorlds(browser,width)
       await check(browser,width)

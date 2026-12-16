@@ -1,3 +1,4 @@
+import {t} from '../../templates/locale.js'
 import {restPose,legScale,limits,extras,mechanisms} from './rig.js'
 import {validMechanismId} from './mechanism.js'
 import spec from '../machine.json' with {type:'json'}
@@ -19,9 +20,9 @@ export function exportSequence(frames){
 }
 export function importSequence(data){
   if(data?.format!==motionFormat||data.version!==1||!Array.isArray(data.frames)||
-     !data.frames.length||data.frames.length>capacity)throw Error('请选择有效的动作 JSON')
+     !data.frames.length||data.frames.length>capacity)throw Error(t('请选择有效的动作 JSON','Choose a valid motion JSON file.'))
   return data.frames.map((frame,index)=>{
-    const invalid=()=>{throw Error('第 '+(index+1)+' 帧的时间或角度无效')}
+    const invalid=()=>{throw Error(t('第 '+(index+1)+' 帧的时间或角度无效','Invalid duration or angle in frame '+(index+1)))}
     if(!Number.isInteger(frame?.ms)||frame.ms<200||frame.ms>3000||frame.ms%100)invalid()
     const pose=restPose()
     for(const key of axisKeys){

@@ -9,6 +9,10 @@ import {motionPlayer} from './motion/player.js'
 import {imgs,icons,sheet,concept,styleProfiles,designTemplate,worldProfiles,machineWorld} from './embedded.js'
 import {recentMachineKey} from '../templates/navigation.js'
 import {mountStylePanel} from '../templates/style-panel.js'
+import {en,t,localURL} from '../templates/locale.js'
+import {workbenchLanguage} from '../templates/workbench-en.js'
+import {term,partText} from '../templates/parts-en.js'
+workbenchLanguage(spec)
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const on=(q,f)=>$(q).onclick=f
 const canvas=$('#model'),stage=$('#stage'),range=$('#range')
@@ -28,7 +32,7 @@ let st
 try{st=studio(canvas)}catch(e){
  const fail=document.createElement('div')
  fail.style='position:absolute;inset:12% 3% 20%;text-align:center'
- fail.innerHTML='<img style="object-fit:contain;width:100%;height:91%" src="'+imgs.iso+'"><p>当前浏览器无法启动 WebGL 2。请开启硬件加速或换用新版浏览器。</p>'
+ fail.innerHTML='<img style="object-fit:contain;width:100%;height:91%" src="'+imgs.iso+'"><p>'+t('当前浏览器无法启动 WebGL 2。请开启硬件加速或换用新版浏览器。','WebGL 2 is unavailable. Enable hardware acceleration or try a newer browser.')+'</p>'
  stage.append(fail)
  throw e
 }
@@ -169,7 +173,7 @@ function updateLeader(){
    }
    if(!ok)return
  }
- const labelWidth=58+12*p.label.length
+ const labelWidth=58+(en?7.2:12)*partText(p.label).length
  let dir=x>W/2?1:-1
  const space=dir>0?W-x:x
  if(space<labelWidth+35)return
@@ -187,7 +191,7 @@ function updateLeader(){
  $('#wire').setAttribute('d','M'+x+' '+y+' L'+(q-12*dir)+' '+r+' H'+q)
  $('#label').setAttribute('transform','translate('+(dir>0?q:q-labelWidth)+' '+(r-14.5)+')')
  $('#label rect').setAttribute('width',labelWidth)
- $('#annoId').textContent=p.idCode;$('#annoText').textContent=p.label
+ $('#annoId').textContent=p.idCode;$('#annoText').textContent=partText(p.label)
  call.style.display=''
 }
 let gesture=false,restTimer
@@ -389,19 +393,19 @@ function updatePaint(){
 }
 function showPaint(){
  let [col,fx]=state[parts.indexOf(current)]
- $('#partName').textContent=current.label
- $('#partCode').textContent=modules[current.mod][1]+' / '+current.idCode
- $('#selected').title='外形尺寸（宽 × 高 × 深） '+dims(current)
+ $('#partName').textContent=partText(current.label)
+ $('#partCode').textContent=term(modules[current.mod][1])+' / '+current.idCode
+ $('#selected').title=t('外形尺寸（宽 × 高 × 深） ','Size (W × H × D) ')+dims(current)
  const {purpose,mount,material}=current.design
  $('#assembly').hidden=!purpose
- $('#purpose').textContent=purpose||''
+ $('#purpose').textContent=partText(purpose)||''
  $('#mount').hidden=!mount
- $('#mount span').textContent=mount?'安装于 '+refs[mount].name:''
- $('#materialName').textContent='出厂 · '+materials[material].name
+ $('#mount span').textContent=mount?t('安装于 ','Mounted on ')+mount+' '+partText(refs[mount].label):''
+ $('#materialName').textContent=t('出厂 · ','Factory · ')+term(materials[material].name)
  const {roughness,metalness}=current.paint
  const response=fx==='factory'?materials[material].response:{matte:'柔和的漫反射',gloss:'明亮的漆面高光',metal:'清晰的金属反射'}[fx]
- $('#surfaceInfo').textContent=response
- $('#surfaceInfo').title='粗糙度 '+roughness+' · 金属度 '+metalness
+ $('#surfaceInfo').textContent=term(response)
+ $('#surfaceInfo').title=t('粗糙度 ','Roughness ')+roughness+t(' · 金属度 ',' · Metalness ')+metalness
  $('#color').value=col;$('#hex').value=col.toUpperCase()
  $$('#swatches button').forEach(b=>{
    const active=b.dataset.color===col
@@ -429,18 +433,18 @@ function mapActive(col,fx,src=state){
 }
 on('#undo',()=>travel(true));on('#redo',()=>travel(false))
 on('#mount',()=>selectPart(refs[current.design.mount]))
-on('#sync',()=>{sync=!sync;$('#sync').setAttribute('aria-pressed',sync);msg(sync?'同步修改原始主色相同的 '+parts.filter(p=>p.key===current.key).length+' 组零件':'仅修改当前零件')})
-on('#reset',()=>{change(state.map((v,i)=>parts[i]===current?[...initial[i]]:v));msg('已恢复 '+current.idCode+' 原始涂装')})
-on('#revert',()=>{change(initial.map(a=>[...a]));msg('已恢复整机原色')})
+on('#sync',()=>{sync=!sync;$('#sync').setAttribute('aria-pressed',sync);msg(sync?t('同步修改原始主色相同的 ','Linked ')+parts.filter(p=>p.key===current.key).length+t(' 组零件',' parts with the same factory color'):t('仅修改当前零件','Editing this part only'))})
+on('#reset',()=>{change(state.map((v,i)=>parts[i]===current?[...initial[i]]:v));msg(t('已恢复 '+current.idCode+' 原始涂装','Restored factory paint on '+current.idCode))})
+on('#revert',()=>{change(initial.map(a=>[...a]));msg(t('已恢复整机原色','Restored all factory colors'))})
 on('#picker',()=>$('#color').click())
 $('#swatches').innerHTML=swatches.map(c=>{
- const v=new T.Color(c),k=Object.keys(colors).find(k=>colors[k]===c),title=(names[k]||'')+' '+c.toUpperCase()
+ const v=new T.Color(c),k=Object.keys(colors).find(k=>colors[k]===c),title=term(names[k]||'')+' '+c.toUpperCase()
  return '<button data-color="'+c+'" style="--c:'+c+';color:'+(v.r*.26+v.g*.65+v.b*.09>.49?'#232731':'white')+'" title="'+title+'" aria-label="'+title+'"></button>'
 }).join('')
-$('#kits').innerHTML=sets.map(([name,c])=>'<button title="整机配色 · '+name+'"><b style="background:linear-gradient(115deg,'+c.white+' 0 43%,'+c.dark+' 44% 74%,'+c.orange+' 75%)"></b>'+name+'</button>').join('')
+$('#kits').innerHTML=sets.map(([name,c])=>'<button title="'+t('整机配色 · ','Palette · ')+term(name)+'"><b style="background:linear-gradient(115deg,'+c.white+' 0 43%,'+c.dark+' 44% 74%,'+c.orange+' 75%)"></b>'+term(name)+'</button>').join('')
 $$('#swatches button').forEach(b=>b.onclick=()=>change(mapActive(b.dataset.color)))
 $$('#materials button').forEach(b=>b.onclick=()=>change(mapActive(null,b.dataset.finish)))
-$$('#kits button').forEach((b,i)=>b.onclick=()=>{change(initial.map((a,j)=>[sets[i][1][parts[j].key],a[1]]));msg('已应用「'+sets[i][0]+'」整机配色')})
+$$('#kits button').forEach((b,i)=>b.onclick=()=>{change(initial.map((a,j)=>[sets[i][1][parts[j].key],a[1]]));msg(t('已应用「'+sets[i][0]+'」整机配色','Applied the '+term(sets[i][0])+' palette'))})
 $('#color').oninput=e=>{
  if(!editing)editing=state
  state=mapActive(e.target.value,null,editing)
@@ -450,7 +454,7 @@ $('#color').onchange=e=>change(mapActive(e.target.value),editing||state)
 $('#hex').onchange=e=>{
  const raw=e.target.value.trim().replace(/^#/,'').toLowerCase()
  if(/^[0-9a-f]{6}$/.test(raw))change(mapActive('#'+raw))
- else {showPaint();msg('请输入 6 位十六进制色值')}
+ else {showPaint();msg(t('请输入 6 位十六进制色值','Enter a six-digit hex color'))}
 }
 $('#hex').onkeydown=e=>{if(e.key==='Enter')e.target.blur();else if(e.key==='Escape'){showPaint();e.target.blur()}}
 const order=['head','chest','armL','armR','waist','legL','legR','pack']
@@ -459,8 +463,8 @@ function buildTree(keep=true){
  $('#partsCount').textContent=parts.length
  tree.innerHTML=order.map(k=>{
   let arr=byMod[k].children,open=opened===k,dim=arr.every(p=>hidden.has(p)),m=modules[k]
-  return '<div class="mrow '+(open?'open ':'')+(current.mod===k?'selected ':'')+(dim?'dim':'')+'" data-mod="'+k+'"><button class="main" data-expand="'+k+'" aria-expanded="'+open+'">'+icons['chevron-right']+'<img draggable="false" src="'+imgs[k]+'" alt="">'+m[1]+'<span class="count">'+arr.length+'</span></button><button class="ic '+(dim?'hidden':'')+'" data-vis="'+k+'" title="'+(dim?'显示':'隐藏')+m[1]+'">'+(dim?offEye:eye)+'</button></div>'+
-   (open?'<div class="items">'+arr.map(p=>'<div class="item '+(current===p?'selected':'')+'"><button data-part="'+p.idCode+'" title="'+dims(p)+'" class="partselect"><b style="background:'+state[parts.indexOf(p)][0]+'"></b><small>'+p.idCode+'</small>'+p.label+'</button><button class="ic '+(hidden.has(p)?'hidden':'')+'" data-hide="'+p.idCode+'" title="'+(hidden.has(p)?'显示':'隐藏')+p.label+'">'+(hidden.has(p)?offEye:eye)+'</button></div>').join('')+'</div>':'')
+  return '<div class="mrow '+(open?'open ':'')+(current.mod===k?'selected ':'')+(dim?'dim':'')+'" data-mod="'+k+'"><button class="main" data-expand="'+k+'" aria-expanded="'+open+'">'+icons['chevron-right']+'<img draggable="false" src="'+imgs[k]+'" alt="">'+term(m[1])+'<span class="count">'+arr.length+'</span></button><button class="ic '+(dim?'hidden':'')+'" data-vis="'+k+'" title="'+(dim?t('显示','Show '):t('隐藏','Hide '))+term(m[1])+'">'+(dim?offEye:eye)+'</button></div>'+
+   (open?'<div class="items">'+arr.map(p=>'<div class="item '+(current===p?'selected':'')+'"><button data-part="'+p.idCode+'" title="'+dims(p)+'" class="partselect"><b style="background:'+state[parts.indexOf(p)][0]+'"></b><small>'+p.idCode+'</small>'+partText(p.label)+'</button><button class="ic '+(hidden.has(p)?'hidden':'')+'" data-hide="'+p.idCode+'" title="'+(hidden.has(p)?t('显示','Show '):t('隐藏','Hide '))+partText(p.label)+'">'+(hidden.has(p)?offEye:eye)+'</button></div>').join('')+'</div>':'')
  }).join('')
  tree.scrollTop=keep?pos:0
  $('#allVisible').style.color=hidden.size?'var(--hot)':''
@@ -478,7 +482,7 @@ function toggleSolo(){
  isolated=!isolated
  if(isolated)hidden.delete(current)
  $('#exitSolo').hidden=!isolated
- $('#solo').title=isolated?'返回整机':'单独查看当前零件'
+ $('#solo').title=isolated?t('返回整机','Show model'):t('单独查看当前零件','Isolate part')
  $('#solo').style.color=isolated?'var(--hot)':''
  applyVisible();buildTree();setView(current.mod==='pack'&&isolated?'back':'iso')
  if(narrow())$('.right').classList.remove('visible')
@@ -496,13 +500,13 @@ $('#tree').onclick=e=>{
  else if(vis||hide){
    if(isolated)toggleSolo()
    const arr=vis?byMod[vis].children:[refs[hide]],restore=arr.every(p=>hidden.has(p))
-   if(!restore&&parts.every(p=>hidden.has(p)||arr.includes(p)))return msg('请保留至少一组可见零件')
+   if(!restore&&parts.every(p=>hidden.has(p)||arr.includes(p)))return msg(t('请保留至少一组可见零件','Keep at least one part visible'))
    for(let p of arr)restore?hidden.delete(p):hidden.add(p)
    if(hidden.has(current))selectPart(parts.find(p=>!hidden.has(p)))
    else {applyVisible();buildTree();schedule()}
  }
 }
-on('#allVisible',()=>{if(isolated)toggleSolo();hidden.clear();applyVisible();buildTree();schedule();msg('已显示全部 '+parts.length+' 组零件')})
+on('#allVisible',()=>{if(isolated)toggleSolo();hidden.clear();applyVisible();buildTree();schedule();msg(t('已显示全部 '+parts.length+' 组零件','Showing all '+parts.length+' parts'))})
 for(let [id,side] of [['#showTree','.left'],['#showPaint','.right']])on(id,()=>{$$('.panel').forEach(p=>p.classList.toggle('visible',p.matches(side)&&!p.classList.contains('visible')))})
 $$('.close').forEach(b=>b.onclick=()=>b.closest('aside').classList.remove('visible'))
 document.addEventListener('keydown',e=>{
@@ -558,8 +562,8 @@ on('#saveImg',()=>{
  canvas.toBlob(b=>save(b,'image/png','View.png'))
 })
 on('#saveGlb',async()=>{
- try{let result=await glb();save(result,'model/gltf-binary',spec.latin+'.glb');msg('已导出全部零件与当前涂装')}
- catch(e){console.error(e);msg('导出失败，请重试')}
+ try{let result=await glb();save(result,'model/gltf-binary',spec.latin+'.glb');msg(t('已导出全部零件与当前涂装','Exported all parts with the current paint'))}
+ catch(e){console.error(e);msg(t('导出失败，请重试','Export failed. Try again.'))}
 })
 on('#saveParts',()=>save(csv(),'text/csv;charset=utf-8','Parts.csv'))
 on('#saveKit',()=>save(JSON.stringify(paintFile(),null,2),'application/json','Paint.json'))
@@ -571,8 +575,8 @@ $('#import').onchange=async e=>{
    const info=JSON.parse(await file.text())
    let next=readPaint(info)
    if(!next)throw Error()
-   change(next);msg('涂装已载入')
- }catch{msg('请选择 '+spec.id+' 的涂装 JSON 文件')}
+   change(next);msg(t('涂装已载入','Paint loaded'))
+ }catch{msg(t('请选择 '+spec.id+' 的涂装 JSON 文件','Choose a paint JSON file for '+spec.id))}
  e.target.value=''
 }
 let sheetMode=true,paperZoom=1,paperX=0,paperY=0,grip
@@ -588,7 +592,7 @@ function redrawPaper(){
  $('#actual').textContent=Math.round(paperZoom*100)+'%'
 }
 const detailList=$('#detailList')
-detailList.innerHTML=parts.map(p=>'<option value="'+p.idCode+'">'+p.idCode+'  '+modules[p.mod][1]+' · '+p.label+'</option>').join('')
+detailList.innerHTML=parts.map(p=>'<option value="'+p.idCode+'">'+p.idCode+'  '+term(modules[p.mod][1])+' · '+partText(p.label)+'</option>').join('')
 detailList.onchange=()=>{selectPart(refs[detailList.value]);setSheet('detail')}
 on('#detailBtn',()=>setSheet('detail'))
 function setSheet(isSheet){
@@ -603,14 +607,14 @@ function setSheet(isSheet){
  img.onload=redrawPaper
  if(detail){
    try{img.src=draft(st,current)}finally{applyVisible();resize()}
-   img.alt=current.name+' 零件详图'
-   $('#caption').textContent='图中显示当前涂装 · 四个视角均来自同一零件 · 尺寸与装配位置以毫米为单位'
+   img.alt=t(current.name+' 零件详图',current.idCode+' '+partText(current.label)+' · Part details')
+   $('#caption').textContent=t('图中显示当前涂装 · 四个视角均来自同一零件 · 尺寸与装配位置以毫米为单位','Four views of the selected part with its current paint · Dimensions and position in mm')
    redrawPaper()
    return
  }
  img.src=isSheet?sheet:concept
- img.alt=spec.id+(isSheet?' 建模基准图':' 原始设定图')
- $('#caption').textContent=isSheet?'依据三维模型正交投影生成 · 单位 mm · 尺寸取模型外形包围盒，未包含制造公差':'概念设定 · 细节与视角以建模基准图为准'
+ img.alt=spec.id+(isSheet?t(' 建模基准图',' reference drawing'):t(' 原始设定图',' concept art'))
+ $('#caption').textContent=isSheet?t('依据三维模型正交投影生成 · 单位 mm · 尺寸取模型外形包围盒，未包含制造公差','Orthographic views of the 3D model · Bounding dimensions in mm, excluding manufacturing tolerances'):t('概念设定 · 细节与视角以建模基准图为准','Concept art · See the reference drawing for model details and views')
  redrawPaper()
 }
 on('#blueprints',()=>{leaveMotion();finishTween();stopSpin();$('#blue').showModal();setSheet(true)})
@@ -663,7 +667,7 @@ function openHangar(){
  reflectLibraryLink('hangar')
 }
 if(hangar){
- if(location.protocol==='file:')$('#homeOpen').href='./index.html'
+ if(location.protocol==='file:')$('#homeOpen').href=localURL('./index.html')
  try{localStorage.setItem(recentMachineKey(location.href),spec.id)}catch{}
  on('#hangarOpen',openHangar)
  on('#hangarClose',()=>hangar.close())

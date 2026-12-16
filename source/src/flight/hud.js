@@ -1,3 +1,5 @@
+import {t} from '../../templates/locale.js'
+import {labelFor} from './labels.js'
 import * as T from 'three'
 import spec from '../machine.json' with {type:'json'}
 import {buildings} from './field-layout.js'
@@ -20,12 +22,13 @@ export function interfaceFor(){
   combat.hidden=false
   const panel=document.createElement('dialog')
   panel.id='flight'
-  panel.setAttribute('aria-label',spec.name+'训练场')
+  const name=t(spec.name,spec.latin)
+  panel.setAttribute('aria-label',name+t('训练场',' training arena'))
   panel.innerHTML=`
     <div class="pan" tabindex="-1" autofocus></div>
     <div class="course">
       <div class="insignia">${wing}</div>
-      <div><div class="ident">${spec.id} &nbsp; ${spec.name}</div><strong>穿环训练</strong> <b id="gateCount">00</b><span> / 08</span></div>
+      <div><div class="ident">${spec.id} &nbsp; ${name}</div><strong>穿环训练</strong> <b id="gateCount">00</b><span> / 08</span></div>
       <time id="flightTime">00:00.00</time>
     </div>
     <div class="tools">
@@ -47,7 +50,7 @@ export function interfaceFor(){
     </div>
     <div class="notice" role="status"></div>
     <div class="pauseMenu"><div>
-      <small>${spec.id} &nbsp; / &nbsp; ${spec.name}</small><h2>训练暂停</h2>
+      <small>${spec.id} &nbsp; / &nbsp; ${name}</small><h2>训练暂停</h2>
       <p>依次穿过 8 道橙色航环，或在场内自由试飞。穿环补充推进能量，落地后自动回充。</p>
       <dl>
         <dt>WASD</dt><dd>移动，连按两次短冲</dd>
@@ -65,7 +68,7 @@ export function interfaceFor(){
   function audio(on){
     const b=panel.querySelector('#flightSound')
     b.innerHTML=on?sound:mute
-    b.title=on?'关闭声音':'开启声音'
+    b.title=labelFor(on?'关闭声音':'开启声音')
     b.setAttribute('aria-label',b.title)
     b.setAttribute('aria-pressed',on)
   }
@@ -134,7 +137,7 @@ export function instruments(panel){
     text(speed,String(Math.round(v*3.6)))
     text(alt,s.y.toFixed(1))
     text(fuel,String(Math.ceil(s.energy)))
-    text(state,s.empty?(s.grounded?'回充中':'能量耗尽'):s.dive?'俯冲':s.lift?'爬升':s.boost?'高速推进':s.hover?(v>1?'巡航':'悬停'):!s.grounded?'腾空':v>.5?'移动':'待机')
+    text(state,labelFor(s.empty?(s.grounded?'回充中':'能量耗尽'):s.dive?'俯冲':s.lift?'爬升':s.boost?'高速推进':s.hover?(v>1?'巡航':'悬停'):!s.grounded?'腾空':v>.5?'移动':'待机'))
     bar.style.transform='scaleX('+s.energy/100+')'
     bar.style.background=s.energy<22?'#ff8146':'#59f4ff'
     text(elapsed,clock(s.elapsed))
@@ -160,7 +163,8 @@ export function instruments(panel){
     if(last!==s.passed){
       for(const animation of notice.getAnimations())animation.cancel()
       last=s.passed
-      text(notice,!last?'':g?'通过 '+two(last)+'　推进补给':'全环通过　'+clock(s.elapsed)+'　峰值 '+Math.round(s.peak*3.6)+' km/h')
+      text(notice,!last?'':g?t('通过 ','Ring ')+two(last)+t('　推进补给',' · Recharged'):
+        t('全环通过　','All clear · ')+clock(s.elapsed)+t('　峰值 ',' · Peak ')+Math.round(s.peak*3.6)+' km/h')
       notice.classList.toggle('finish',!g)
       if(last)notice.animate([{opacity:1,transform:'translate(-50%,8px)'},{opacity:1,offset:.6},{opacity:0,transform:'translate(-50%,-10px)'}],{duration:g?850:4200})
     }

@@ -1,5 +1,7 @@
 import {validateWorld, worldFields, worldReady} from './world-profile.mjs'
 import {ready} from './profiles.mjs'
+import {en,t,localURL} from './locale.js'
+import {displayWorld} from './catalog-en.js'
 
 // Original orbital diagram. Kept inline so even a local study needs no remote artwork.
 export const orbit = `<svg class="orbit" viewBox="-310 -160 620 320" aria-hidden="true">
@@ -146,7 +148,7 @@ header>div>.group{margin-left:auto}
    <label>年代（可选）<input name="era" maxlength="80"></label>
    <label>推荐风格（可选）<select name="style"></select></label>
    <label class="fullRow">主题<input name="theme" maxlength="100" placeholder="这个世界最重要的问题是什么？"></label>
-   ${['premise','rules','factions','design','example'].map(key=>`<label class="${key==='premise'?'fullRow':''}">${worldFields[key]}${key==='premise'?'':key==='example'?'（仅供阅读）':'（可选）'}<textarea rows="3" maxlength="4000" name="${key}"></textarea></label>`).join('')}
+   ${['premise','rules','factions','design','example'].map(key=>`<label class="${key==='premise'?'fullRow':''}">${worldFields[key]}${key==='premise'?'':key==='example'?t('（仅供阅读）',' (excluded from prompts)'):t('（可选）',' (optional)')}<textarea rows="3" maxlength="4000" name="${key}"></textarea></label>`).join('')}
   </div>
   <div class="bottom"><p role="alert" id="worldError"></p>
    <div class="line"><p>ID 用 2 至 32 位小写字母、数字或短横线，以字母开头。填好主题和故事背景后可用于提示词。</p><button type="submit" id="worldSave" class="primary">保存世界观</button></div>
@@ -166,19 +168,21 @@ export function mountWorlds($, {spec,worldProfiles,machineWorld,machines}, style
   const storage = 'mechaidoll_world_v1_'
   const browse = $('#worldBrowse'), select = $('#worldSelect')
   const notice = $('#worldNotice'), editor = $('#worldEditor'), form = $('#worldForm')
-  const selected = () => worlds.get(select.value)
-  const current = () => worlds.get(browse.value)
+  const view = key => builtins.has(key) ? displayWorld(worlds.get(key)) : worlds.get(key)
+  const selected = () => view(select.value)
+  const current = () => view(browse.value)
   let mode
 
   function refresh() {
     const active = select.value, visible = browse.value
-    const entries = Array.from(worlds, ([key,w]) => {
-      const label = w.name+' · '+w.id+(key!==w.id?'（自定义）':'')+(worldReady(w)?'':'（草稿）')
+    const entries = Array.from(worlds.keys(), key => {
+      const w = view(key)
+      const label = w.name+' · '+w.id+(key!==w.id?t('（自定义）',' (custom)'):'')+(worldReady(w)?'':t('（草稿）',' (draft)'))
       return new Option(label,key)
     })
     browse.replaceChildren(...entries)
     if (worlds.has(visible)) browse.value = visible
-    select.replaceChildren(new Option('不限定',''),...entries.filter(o=>worldReady(worlds.get(o.value))).map(o=>o.cloneNode(true)))
+    select.replaceChildren(new Option(t('不限定','Any world'),''),...entries.filter(o=>worldReady(worlds.get(o.value))).map(o=>o.cloneNode(true)))
     if (active && worldReady(worlds.get(active))) select.value = active
   }
   function readSaved() {
@@ -198,19 +202,19 @@ export function mountWorlds($, {spec,worldProfiles,machineWorld,machines}, style
     notice.textContent = message
     $('#worldNotes').hidden = $('#worldCover').hidden = !w
     for (const id of ['#worldCopy','#worldExport','#worldEdit']) $(id).disabled = !w
-    if (!w) { notice.textContent = message || '创建或导入一份世界观。'; return }
+    if (!w) { notice.textContent = message || t('创建或导入一份世界观。','Create or import a world.'); return }
     const preset = builtins.has(browse.value), complete = worldReady(w)
     $('#worldEdit').hidden = preset
-    $('#worldTag').textContent = (preset ? w.id===spec.world?'本机快照':'预设' : '自定义')+(complete?'':' · 草稿')
+    $('#worldTag').textContent = (preset ? w.id===spec.world?t('本机快照','Saved with model'):t('预设','Preset') : t('自定义','Custom'))+(complete?'':t(' · 草稿',' · Draft'))
     $('#worldID').textContent = w.id
     $('#worldEra').textContent = w.era
     $('#worldName').textContent = w.name
-    $('#worldTheme').textContent = w.theme || '待补充主题'
+    $('#worldTheme').textContent = w.theme || t('待补充主题','Add a theme')
     const pair = $('#worldPair'), style = styles.get(w.style)
     pair.hidden = !style || !ready(style)
     pair.disabled = $('#worldUse').disabled = !complete
-    pair.textContent = style ? '搭配「'+style.name+'」风格' : ''
-    $('#worldUse').textContent = complete ? style?'仅选用世界观':'选用世界观' : '补全草稿后可选用'
+    pair.textContent = style ? t('搭配「'+style.name+'」风格','Pair with '+style.name) : ''
+    $('#worldUse').textContent = complete ? style?t('仅选用世界观','Use world only'):t('选用世界观','Use world') : t('补全草稿后可选用','Complete draft to use')
     for (const key of ['premise','rules','factions','example','design']) {
       const section = $('[data-note="'+key+'"]')
       section.hidden = !w[key]
@@ -222,17 +226,17 @@ export function mountWorlds($, {spec,worldProfiles,machineWorld,machines}, style
       if (!preset || m.world!==w.id) continue
       const here = m.id===spec.id
       const link = document.createElement(here?'span':'a')
-      link.textContent = m.id+' '+m.name+(here?'（本机）':'')
-      if (!here) link.href = m.url
+      link.textContent = m.id+' '+t(m.name,m.latin)+(here?t('（本机）',' (current)'):'')
+      if (!here) link.href = localURL(m.url)
       list.append(link)
     }
-    if (!list.childElementCount) list.textContent = '当前机库暂无该世界观的机体'
+    if (!list.childElementCount) list.textContent = t('当前机库暂无该世界观的机体','No models in this hangar belong to this world yet.')
   }
 
   function remember(w) {
-    let message = '已保存到本浏览器，换设备前请导出世界观 JSON。'
+    let message = t('已保存到本浏览器，换设备前请导出世界观 JSON。','Saved in this browser. Export the world JSON before switching devices.')
     try { localStorage.setItem(storage+w.id,JSON.stringify(w)) }
-    catch { message = '浏览器无法保存，请在关闭前导出世界观 JSON。' }
+    catch { message = t('浏览器无法保存，请在关闭前导出世界观 JSON。','This browser could not save your world. Export the JSON before closing.') }
     const key = keyFor(w.id)
     worlds.set(key,w)
     refresh()
@@ -242,18 +246,18 @@ export function mountWorlds($, {spec,worldProfiles,machineWorld,machines}, style
     mode = action
     const field = name => form.elements.namedItem(name)
     const base = mode==='new' ? {} : current()
-    $('#worldEditorTitle').textContent = {new:'新建世界观',copy:'复制为新世界观',edit:'编辑世界观'}[mode]
+    $('#worldEditorTitle').textContent = {new:t('新建世界观','New world'),copy:t('复制为新世界观','Copy as new world'),edit:t('编辑世界观','Edit world')}[mode]
     $('#worldError').textContent = ''
     for (const key of ['id','name','era',...Object.keys(worldFields)]) field(key).value = base[key] || ''
     field('id').readOnly = mode==='edit'
     if (mode==='copy') {
       field('id').value = ''
-      field('name').value = [...base.name].slice(0,37).join('')+' 副本'
+      field('name').value = [...base.name].slice(0,en?35:37).join('')+t(' 副本',' copy')
     }
     const style = field('style')
-    style.replaceChildren(new Option('不指定',''))
+    style.replaceChildren(new Option(t('不指定','None'),''))
     for (const [key,p] of styles) if (key===p.id && ready(p)) style.add(new Option(p.name+' · '+p.id,p.id))
-    if (base.style && ![...style.options].some(o=>o.value===base.style)) style.add(new Option(base.style+'（未安装）',base.style))
+    if (base.style && ![...style.options].some(o=>o.value===base.style)) style.add(new Option(base.style+t('（未安装）',' (missing)'),base.style))
     style.value = base.style || ''
     editor.showModal()
     editor.scrollTop = 0
@@ -265,7 +269,7 @@ export function mountWorlds($, {spec,worldProfiles,machineWorld,machines}, style
       const data = Object.fromEntries(new FormData(form))
       if (!data.style) data.style = null
       if (mode==='edit') data.id = current().id
-      else if (worlds.has(data.id)) throw Error('这个世界观 ID 已在使用，请更换 ID。')
+      else if (worlds.has(data.id)) throw Error(t('这个世界观 ID 已在使用，请更换 ID。','This world ID is in use. Choose a different ID.'))
       const w = validateWorld(data)
       editor.close()
       remember(w)
@@ -281,13 +285,13 @@ export function mountWorlds($, {spec,worldProfiles,machineWorld,machines}, style
     if (!file) return
     e.target.value = ''
     try {
-      if (file.size>256*1024) throw Error('世界观 JSON 不能超过 256 KB。')
+      if (file.size>256*1024) throw Error(t('世界观 JSON 不能超过 256 KB。','World JSON must be 256 KB or smaller.'))
       const w = validateWorld(JSON.parse(await file.text()))
-      if (worlds.has(w.id)) throw Error('这个 ID 已在世界观库中，请更换 ID 后再导入。')
+      if (worlds.has(w.id)) throw Error(t('这个 ID 已在世界观库中，请更换 ID 后再导入。','A world with this ID already exists. Change its ID before importing.'))
       remember(w)
-    } catch (err) { notice.textContent = err instanceof SyntaxError ? '请选择有效的世界观 JSON。' : err.message }
+    } catch (err) { notice.textContent = err instanceof SyntaxError ? t('请选择有效的世界观 JSON。','Choose a valid world JSON file.') : err.message }
   }
-  $('#worldExport').onclick = () => download(JSON.stringify(current(),null,2)+'\n','application/json',current().id+'.world.json')
+  $('#worldExport').onclick = () => download(JSON.stringify(worlds.get(browse.value),null,2)+'\n','application/json',current().id+'.world.json')
   $('#worldPair').onclick = () => { select.value = browse.value; apply(current().style) }
   $('#worldUse').onclick = () => { select.value = browse.value; apply() }
   browse.onchange = () => render()
@@ -300,7 +304,7 @@ export function mountWorlds($, {spec,worldProfiles,machineWorld,machines}, style
     },
     show(id) {
       const key = id || select.value || browse.value
-      render(key, key && !worlds.has(key) ? '找不到指定的世界观，当前显示库中已有的设定。' : '')
+      render(key, key && !worlds.has(key) ? t('找不到指定的世界观，当前显示库中已有的设定。','World not found. Showing another world from this library.') : '')
     }
   }
 }

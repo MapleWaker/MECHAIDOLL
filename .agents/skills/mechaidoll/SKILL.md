@@ -11,6 +11,25 @@ description: Design original mecha in MECHAIDOLL, refine styles and fictional se
 
 用户明确指定已有定稿或沿用已确认的图时，核对版本后直接使用。只做风格、分析偏差、调动作或维护工作台且不改外形时，按任务范围处理。仅测试草模流程时无需生图，按[制作手册](references/workflow.md)标明测试用途。
 
+## 接收网页创作任务
+
+用户可能粘贴首页「开始创作 / Create」生成的正文，或附上 `MECHAIDOLL-…-brief.txt`。按正文和用户最新说明执行，保留原始语言、任务意图、来源机号、保留项和明确选择的风格、世界观 ID。网页只生成文字，不能替用户选稿。先核对项目中的真实机体与档案，勿把界面译名当作 ID。已有信息直接沿用。
+
+| 操作 | 接手方式 |
+| --- | --- |
+| 新建 / New mecha | 核对可用编号，提案时说明建议编号与尺寸。确认前只出候选图。 |
+| 改稿 / Revise design | 读来源机体的原稿、建模笔记与快照。保留机号、未修改部位和已有零件编号，选稿后再改原机并回读旧涂装。不要执行 `new`。 |
+| 衍生 / Make a variant | 说明继承与更改范围。保留来源机体，核对新编号。选稿后为衍生机独立运行 `new` 并记录来源、定稿版号与保留项。 |
+| 风格或世界观 / Style or World | 按[档案字段](references/styles.md)交付可单独导入的 JSON 和示例提示词。先检查 ID 冲突，用 [validateProfile](../../../source/templates/profiles.mjs) 或 [validateWorld](../../../source/templates/world-profile.mjs) 校验成品，第二个参数传 `true`。 |
+
+独立档案附上可用工作台的[风格](http://127.0.0.1:8788/kx-07.html#style)或[世界观](http://127.0.0.1:8788/kx-07.html#world)直达链接，指明「导入 JSON / Import JSON」。在首页浏览预设时没有这个按钮。文字风格可供提示词使用，导入后不会自动重建三维零件。
+
+用户从动作工作台单独附上 `MECHAIDOLL.Motion` 文件时，按[动作格式](../../../source/src/motion/sequence.js)核对来源、目标和机构 ID。保留原文件，在目标机体的空草稿中回读改编，说明实际生效和无法迁移的部分。交付单段动作 JSON 与目标机体的 `#motion` 链接。完整收藏备份导入会覆盖草稿和收藏，单段动作导入只会追加。
+
+工作台「导出设定提示词 / Export prompt」输出绘图草稿，`[NEW-ID]`、`[NEW-NAME]`、`[HEIGHT]` 是待定字段。先按任务补全，保留选稿步骤。浏览器里的自定义档案不会随文字自动传输，缺少档案时先查项目及随附 JSON。只在缺失信息影响本次任务时询问。
+
+交付时给出本次机体在完整机库中的直达链接，按保留项列出已验证结果和仍需目视复核的地方。英文任务使用 `?lang=en`，例如 [Kestrel](http://127.0.0.1:8788/kx-07.html?lang=en)，动作锚点跟在查询参数之后。流程见[网页交接与验收](../../../docs/phase-one.md)。
+
 ## 选择入口
 
 在包含 `source/mech.mjs` 和 `.agents/skills/mechaidoll/` 的项目根目录执行命令。技能通过符号链接加载时，沿实际技能目录向上三级找到同一仓库。先看仓库约定、版本与当前改动。使用 Node.js 24，预览提示词和检查风格无需安装依赖。建模前按需运行 `npm --prefix source ci`，构建和网页验收需 Chrome，图纸需要中文字体。

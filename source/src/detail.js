@@ -3,6 +3,9 @@ import {T,parts,modules} from './kit.js'
 import {projectedBox} from './model.js'
 import {materials} from './materials.js'
 
+import {en,t} from '../templates/locale.js'
+import {term,partText} from '../templates/parts-en.js'
+
 export function draft(st,p){
  const cv=document.createElement('canvas')
  cv.width=3400;cv.height=2320
@@ -27,12 +30,12 @@ export function draft(st,p){
  rect(0,0,1700,1160,paper)
  type(38,73,spec.id,Math.min(49,215/spec.id.length),ink,800)
  type(202,73,'/',49,orange,800);type(237,73,p.idCode,49,ink,800)
- type(393,70,modules[p.mod][1]+' · '+p.label,29)
+ type(393,70,term(modules[p.mod][1])+' · '+partText(p.label),en?24:29)
  type(1645,47,spec.latin+'   /   COMPONENT DETAIL',17,mid,600,'right')
- type(1645,77,'零件详图     ·     单位 mm',18,ink,600,'right')
+ type(1645,77,t('零件详图     ·     单位 mm','Dimensions in mm'),18,ink,600,'right')
  const center=p.rest.toArray(),size=p.dims.toArray()
- type(39,112,'外形尺寸  W × H × D     '+size.map(fmt).join('  ×  '),18,mid)
- type(764,112,'装配中心  X, Y, Z     '+center.map(fmt).join(' ,  '),18,mid)
+ type(39,112,t('外形尺寸  W × H × D     ','Size  W × H × D     ')+size.map(fmt).join('  ×  '),18,mid)
+ type(764,112,t('装配中心  X, Y, Z     ','Center  X, Y, Z     ')+center.map(fmt).join(' ,  '),18,mid)
  rect(1490,93,37,21,'#'+p.paint.color.getHexString())
  type(1645,111,'#'+p.paint.color.getHexString().toUpperCase(),18,ink,600,'right','IBM,monospace')
  rect(36,135,1628,933,'#f5f7f5')
@@ -45,12 +48,12 @@ export function draft(st,p){
  for(let pt of parts)pt.visible=pt===p
  const w=696,h=344
  st.size(w*2,h*2)
- for(let [i,[yaw,pitch,cn,en,xi,yi]] of cam.entries()){
+ for(let [i,[yaw,pitch,cn,english,xi,yi]] of cam.entries()){
    const ox=36+(i%2)*814,oy=135+Math.floor(i/2)*466
    const midX=ox+422,midY=oy+265
    type(ox+22,oy+34,'0'+(i+1),17,orange,600,'left','IBM,monospace')
-   type(ox+61,oy+34,cn,19)
-   type(ox+138,oy+34,en,16,mid)
+   type(ox+61,oy+34,t(cn,english),19)
+   if(!en)type(ox+138,oy+34,english,16,mid)
    const box=projectedBox(p,yaw,pitch)
    let factor=i===3?Math.min(640/box.size.x,319/box.size.y):scale
    st.view(yaw,pitch,h/factor,box.center)
@@ -68,12 +71,12 @@ export function draft(st,p){
  }
  const {material,purpose,mount,curve}=p.design
  const finish={factory:'原厂',matte:'哑光',gloss:'亮光',metal:'金属'}[p.paint.userData.finish]
- const assembly=purpose?'     /     '+(mount?'安装于 '+mount:'主承架')+' · '+purpose:''
+ const assembly=purpose?'     /     '+(mount?t('安装于 ','Mounted on ')+mount:t('主承架','Main frame'))+' · '+partText(purpose):''
  g.save()
  g.beginPath();g.rect(36,1070,1270,90);g.clip()
- type(38,1104,materials[material].name+' · '+finish+'     /     粗糙度 '+p.paint.roughness+'     金属度 '+p.paint.metalness+assembly,17,ink)
- type(38,1136,'三视图同尺度，尺寸和中心取装配态外形包围盒。'+(curve?'     曲面依据　'+curve:''),16,mid,500)
+ type(38,1104,term(materials[material].name)+' · '+term(finish)+t('     /     粗糙度 ','     /     Roughness ')+p.paint.roughness+t('     金属度 ','     Metalness ')+p.paint.metalness+assembly,en?15:17,ink)
+ type(38,1136,t('三视图同尺度，尺寸和中心取装配态外形包围盒。','Orthographic views to scale. Size and center use assembled bounds.')+(curve?t('     曲面依据　','     Curve · ')+partText(curve):''),16,mid,500)
  g.restore()
- type(1647,1119,'+X 向右      +Y 向上      +Z 向前',17,mid,600,'right')
+ type(1647,1119,t('+X 向右      +Y 向上      +Z 向前','+X right     +Y up     +Z forward'),17,mid,600,'right')
  return cv.toDataURL('image/png')
 }
