@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const { createHash } = require('node:crypto')
 const { pathToFileURL } = require('node:url')
 const url = process.env.MECHAIDOLL_URL || pathToFileURL(__dirname + '/../MECHAIDOLL.html').href
-const presets = ['facet','glaze','qingfeng','streamline','cangxiang'].map(id=>require('./templates/styles/'+id+'.json'))
+const presets = ['facet','glaze','qingfeng','streamline','cangxiang','aureon'].map(id=>require('./templates/styles/'+id+'.json'))
 
 async function openWorkbench(browser, width) {
   const mobile = width === 390, errors = []
@@ -37,7 +37,7 @@ async function openWorkbench(browser, width) {
 async function checkPresets(browser, width) {
   const {page,hit,el,select,checkRules,panel,close}=await openWorkbench(browser,width)
   await hit('#styleOpen')
-  for(const style of presets){
+  for(const style of presets.filter(p=>p.id!=='aureon')){
     await select.selectOption(style.id)
     await checkRules()
     await hit('.metric:has-text("头壳高度")')

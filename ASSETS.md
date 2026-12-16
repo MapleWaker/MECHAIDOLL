@@ -17,9 +17,9 @@ You may share and adapt these assets, including commercially. Credit vv4k3r, lin
 
 ## MIT · Source code / 源代码
 
-The [MIT license](LICENSE) covers the project's own code, including the JavaScript that generates each model, machine and layout configuration, style profiles, skill, prompts and documentation. Using that code to reproduce a sample design preserves the design's CC BY 4.0 terms. The [comparison tool](source/compare/LICENSE) retains its ISC license. See [third-party notices](THIRD_PARTY_NOTICES.md) for other licenses and asset sources.
+The [MIT license](LICENSE) covers the project's own code, including the JavaScript that generates each model, machine and layout configuration, style and world profiles, skill, prompts and documentation. Using that code to reproduce a sample design preserves the design's CC BY 4.0 terms. The [comparison tool](source/compare/LICENSE) retains its ISC license. See [third-party notices](THIRD_PARTY_NOTICES.md) for other licenses and asset sources.
 
-项目自有代码（含各机体的 JavaScript 建模脚本）、机体和布局配置、风格档案、技能、提示词及文档采用 MIT。用这些代码生成上述示例机体时，机体美术与模型仍适用 CC BY 4.0。轮廓对照工具保留 ISC 许可，第三方组件遵循各自许可。
+项目自有代码（含各机体的 JavaScript 建模脚本）、机体和布局配置、风格与世界观档案、技能、提示词及文档采用 MIT。用这些代码生成上述示例机体时，机体美术与模型仍适用 CC BY 4.0。轮廓对照工具保留 ISC 许可，第三方组件遵循各自许可。
 
 ## MapleWaker / 枫唤
 

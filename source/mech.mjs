@@ -6,6 +6,8 @@ import { createHash } from 'node:crypto'
 import { modelAssets } from './model-assets.mjs'
 import {defaultStyle,getStyle,promptFor,styleCommand,styleHelp,validateProfile} from './templates/styles.mjs'
 import {canonicalStyleId,normalizeBuiltinStyle} from './templates/profiles.mjs'
+import {getWorld,readWorld,worldCommand,worldHelp} from './templates/worlds.mjs'
+import {requireWorldId} from './templates/world-profile.mjs'
 
 const source = path.dirname(fileURLToPath(import.meta.url))
 const root = path.dirname(source)
@@ -16,9 +18,10 @@ const json = file => JSON.parse(read(file))
 const put = (file, obj) => fs.writeFileSync(file, JSON.stringify(obj,null,2)+'\n')
 const sha = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 const help = `在项目根目录运行
-  node source/mech.mjs prompt ML-02 苍鹭 HERON 180 [--style facet]
-  node source/mech.mjs new ML-02 苍鹭 HERON 180 [--style facet]
+  node source/mech.mjs prompt ML-02 苍鹭 HERON 180 [--style facet] [--world aureon]
+  node source/mech.mjs new ML-02 苍鹭 HERON 180 [--style facet] [--world aureon]
 ${styleHelp}
+${worldHelp}
   node source/mech.mjs check ML-02
   node source/mech.mjs build ML-02 [--test] [--compare]
   node source/mech.mjs build KX-07 --test
@@ -33,6 +36,7 @@ check 核对草模与布局。build 在本地生成整套交付文件。
 
 function validate(spec,id) {
   if (id!==spec.id) throw Error('目录名与 machine.json 中的 id 不一致')
+  if (Object.hasOwn(spec,'world')) requireWorldId(spec.world)
   if (typeof spec.name!=='string'||!/^[\p{Script=Han}A-Za-z0-9·]{1,6}$/u.test(spec.name)) throw Error('名称应为 1 至 6 个汉字、字母、数字或间隔号')
   if (typeof spec.latin!=='string'||!/^[A-Z][A-Z0-9-]{0,13}$/.test(spec.latin)) throw Error('英文名用 1 至 14 位大写字母、数字和短横线，以字母开头')
   if (!Number.isFinite(spec.height)||spec.height<=0) throw Error('机高必须为正数，单位 mm')
@@ -48,9 +52,13 @@ function directory(dir) {
   if (!fs.lstatSync(dir).isDirectory()) throw Error('需要本地目录 '+dir)
 }
 function startMachine(cmd, dir, id, args, local) {
-  const opt=args.indexOf('--style')
-  if(opt!==-1&&(opt!==args.length-2||opt<2)) throw Error(help)
-  const style=opt===-1?defaultStyle:canonicalStyleId(args.splice(opt,2)[1])
+  const options=new Map()
+  while(args.length>2 && args.at(-2).startsWith('--')){
+    const [key,value]=args.splice(-2)
+    if(!['--style','--world'].includes(key)||options.has(key)||!value||value.startsWith('--')) throw Error(help)
+    options.set(key,value)
+  }
+  const style=canonicalStyleId(options.get('--style')??defaultStyle)
   const [name, latin, mm='160'] = args
   if (args.length<2||args.length>3) throw Error(help)
   const spec={id,name,latin,style,height:Number(mm),selection:'A01',requireDesign:true,palette:{orange:{name:'信号橙',hex:'#ff7029'}}}
@@ -58,7 +66,9 @@ function startMachine(cmd, dir, id, args, local) {
   validate(spec,id)
   if (id===stock||fs.existsSync(dir)) throw Error('编号已存在，保留原机体 '+id)
   const profile=getStyle(style)
-  const brief=local?'仅本地学习。记录参考图版本、分件依据和需要推定的部位。\n':promptFor(spec,profile)
+  const world=options.has('--world')?getWorld(options.get('--world')):null
+  if(world) spec.world=world.id
+  const brief=local?'仅本地学习。记录参考图版本、分件依据和需要推定的部位。\n':promptFor(spec,profile,world)
   if (cmd==='prompt') return process.stdout.write(brief)
   directory(path.dirname(dir))
   fs.mkdirSync(dir)
@@ -66,6 +76,7 @@ function startMachine(cmd, dir, id, args, local) {
   put(path.join(dir,'machine.json'),spec)
   fs.copyFileSync(path.join(source,'templates/geometry.js'),path.join(dir,'geometry.js'))
   put(path.join(dir,'style.json'),profile)
+  if(world) put(path.join(dir,'world.json'),world)
   console.log('造型风格',profile.name,'('+profile.id+')')
   fs.writeFileSync(path.join(dir,'prompt.txt'),brief)
   if(local) return console.log('仅本地学习，已创建草模 '+path.relative(root,dir)+'。编辑 geometry.js 后执行 node source/mech.mjs study build '+id+' --test')
@@ -84,7 +95,7 @@ function conceptFor(dir,id,spec) {
   if (!spec.concept||images[0]!=='concept.'+spec.concept) throw Error('概念图需为真实格式的 concept.jpg 或 concept.png')
   return file
 }
-function prepare(dir,stage,spec,compare) {
+function prepare(dir,stage,spec,compare,world) {
   const src=path.join(stage,'source')
   directory(path.join(src,'src'))
   directory(path.join(src,'drawing'))
@@ -116,6 +127,7 @@ function prepare(dir,stage,spec,compare) {
     fs.symlinkSync(path.join(source,'compare/node_modules'),path.join(src,'compare/node_modules'),'dir')
   }
   put(path.join(src,'src/machine.json'),spec)
+  if(world) put(path.join(src,'src/world.json'),world)
   return src
 }
 
@@ -203,7 +215,7 @@ async function inspect(src,dir,spec) {
   return {report,expected:measurements().parts}
 }
 
-function deliver(stage,src,spec,{report,expected},flags,profile) {
+function deliver(stage,src,spec,{report,expected},flags,profile,world) {
   const run = (entry,capture=false) => execFileSync(process.execPath,[entry],{
     cwd:src,stdio:capture?['ignore','pipe','inherit']:'inherit',encoding:'utf8',maxBuffer:4e6
   })
@@ -222,6 +234,10 @@ function deliver(stage,src,spec,{report,expected},flags,profile) {
   if(profile){
     put(path.join(checks,'style.json'),profile)
     report.style={id:profile.id,name:profile.name}
+  }
+  if(world){
+    put(path.join(checks,'world.json'),world)
+    report.world={id:world.id,name:world.name}
   }
   for (const file of ['drawing/measure.json','src/machine.json','src/layout.json']) fs.copyFileSync(path.join(src,file),path.join(checks,path.basename(file)))
   for (const view of ['front','side','back','iso','exploded']) fs.copyFileSync(path.join(src,'drawing',view+'.png'),path.join(checks,view+'.png'))
@@ -273,6 +289,7 @@ function deliver(stage,src,spec,{report,expected},flags,profile) {
 async function main([cmd,id,...args]) {
   if (!cmd||cmd==='--help') return console.log(help)
   if (cmd==='style') return styleCommand(id===undefined?[]:[id,...args])
+  if (cmd==='world') return worldCommand(id===undefined?[]:[id,...args])
   const local=cmd==='study'
   if (local) {
     if (id==='--help') return console.log(help)
@@ -303,15 +320,18 @@ async function main([cmd,id,...args]) {
   if(spec.style)spec.style=canonicalStyleId(spec.style)
   const profile=id===stock?getStyle(defaultStyle):fs.existsSync(snapshot)?normalizeBuiltinStyle(validateProfile(json(snapshot),true)):spec.style?getStyle(spec.style):null
   if(profile&&id!==stock&&profile.id!==spec.style) throw Error('机体 style 和 style.json 的风格 ID 不一致')
+  const worldFile=path.join(dir,'world.json')
+  const world=fs.existsSync(worldFile)?readWorld(worldFile):null
+  if(world?.id!==spec.world) throw Error('机体 world 和 world.json 的世界观 ID 不一致，请检查快照')
   if (!fs.existsSync(path.join(source,'node_modules','three'))) throw Error('请先运行 npm --prefix source ci')
   const workspace=path.join(base,'artifacts')
   directory(workspace)
   const stage=fs.mkdtempSync(path.join(workspace,'.'+id+'-'))
   const flags=new Set(args)
   try {
-    const src=prepare(dir,stage,spec,flags.has('--compare'))
+    const src=prepare(dir,stage,spec,flags.has('--compare'),world)
     const checked=await inspect(src,dir,spec)
-    if (cmd==='build') deliver(stage,src,spec,checked,flags,profile)
+    if (cmd==='build') deliver(stage,src,spec,checked,flags,profile,world)
   } finally {
     fs.rmSync(stage,{recursive:true,force:true})
   }

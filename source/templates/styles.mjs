@@ -3,9 +3,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import {canonicalStyleId,defaultStyle,requireStyleId,validateProfile,ready,composePrompt} from './profiles.mjs'
+import {worldBrief} from './world-profile.mjs'
 export {defaultStyle,validateProfile} from './profiles.mjs'
-export function promptFor(spec,p){
-  return composePrompt(fs.readFileSync(path.join(templates,'prompt.txt'),'utf8'),spec,p,available(p.reference))
+export function promptFor(spec,p,world){
+  return composePrompt(fs.readFileSync(path.join(templates,'prompt.txt'),'utf8'),spec,p,available(p.reference),world&&worldBrief(world))
 }
 
 const templates=import.meta.dirname
@@ -17,7 +18,7 @@ export const styleHelp=`  node source/mech.mjs style list
   node source/mech.mjs style import <风格.json>
   node source/mech.mjs style show <风格ID>
   node source/mech.mjs style check <风格ID>
-  在 MECHAIDOLL 顶部打开「风格」可编辑和对照风格。`
+  在首页浏览风格，选机后打开工作台的「风格」可编辑和对照。`
 function fileFor(id){
   requireStyleId(id)
   return path.join(folder,id+'.json')

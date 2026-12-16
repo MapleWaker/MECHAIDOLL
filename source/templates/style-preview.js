@@ -2,6 +2,8 @@ import {canonicalStyleId,defaultStyle} from './profiles.mjs'
 
 // Preview finishes are local to the workbench. They never enter the paint or style JSON.
 const finishes={
+  aureon:    {shell:'#e1e8f2', trim:'#9daebf',dark:'#303944',joint:'#403f41',orange:'#d6b375',roughness:.45,metalness:.12,
+    eclipse: {shell:'#222835', trim:'#353d4d',dark:'#141a25',joint:'#978262',orange:'#ffe3a2',roughness:.61,metalness:.27}},
   cangxiang: {shell:'#354744', trim:'#233330',dark:'#171d1e',joint:'#967452',orange:'#b83625',roughness:.42,metalness:.74},
   facet:     {shell:'#dadfe5', trim:'#78889d',dark:'#374459',joint:'#222c3c',orange:'#ff6822',roughness:.54,metalness:.09},
   streamline:{shell:'#b4deeb', trim:'#367799',dark:'#164362',joint:'#152e45',orange:'#20c6bf',roughness:.29,metalness:.25},
@@ -10,12 +12,13 @@ const finishes={
 }
 
 // Scale from the assembled mesh, never from a previous preview or hand-placed marks.
-export function previewSettings(profile,original,{spec,styleProfiles},key=profile.id){
-  if(!original?.p||key===canonicalStyleId(spec.style||defaultStyle))return null
+export function previewSettings(profile,original,{spec,styleProfiles},key=profile.id,eclipse=false){
+  if(!original?.p||(!eclipse&&key===canonicalStyleId(spec.style||defaultStyle)))return null
   const {head,shoulders,stance}=profile.ranges
   // A fork can keep a preset's finish even after its ID and proportions change.
   const preset=styleProfiles.find(p=>Object.hasOwn(finishes,p.id)&&(p.id===key||p.finish===profile.finish))
-  const finish=preset&&finishes[preset.id]
+  const base=preset&&finishes[preset.id]
+  const finish=eclipse&&base?.eclipse || base
   if(!finish&&!head&&!shoulders&&!stance)return null
   const p=original.p
   const span=(i,axis)=>p[i+1][axis]-p[i][axis]

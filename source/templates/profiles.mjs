@@ -41,7 +41,7 @@ export function validateProfile(p,requireReady=false){
 function range(a,percent=false){
   return a.map(n=>percent?Number((n*100).toPrecision(12))+'%':String(n)).join('–')
 }
-export function composePrompt(template,spec,p,hasReference=false){
+export function composePrompt(template,spec,p,hasReference=false,worldText=''){
   const r=p.ranges
   const styleBrief=[
     'DESIGN STYLE / '+p.name+' ('+p.id.toUpperCase().replaceAll('-',' ')+')',p.description,
@@ -53,6 +53,6 @@ export function composePrompt(template,spec,p,hasReference=false){
     'Face and sensors — '+p.face,'Construction — '+p.armor,'Material and finish — '+p.finish,
     p.avoid&&'Avoid — '+p.avoid
   ].filter(Boolean).join('\n')
-  const fields={...spec,styleBrief}
+  const fields={...spec,styleBrief:[styleBrief,worldText].filter(Boolean).join('\n\n')}
   return template.replace(/{{(\w+)}}/g,(_,key)=>fields[key])
 }

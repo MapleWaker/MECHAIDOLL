@@ -27,6 +27,10 @@ function build(offline){
   const data={imgs,icons,sheet:asset(files.sheet),concept:spec.concept?asset(files.concept,spec.concept==='jpg'?'image/jpeg':'image/png'):null}
   const {library}=require('./templates/styles.mjs')
   data.styleProfiles=library()
+  const {worldLibrary,readWorld}=require('./templates/worlds.mjs')
+  data.worldProfiles=worldLibrary()
+  data.machineWorld=spec.world ? readWorld('src/world.json') : null
+  if(data.machineWorld?.id!==spec.world)throw Error('机体与世界观快照不匹配')
   data.designTemplate=read('templates/prompt.txt')
   fs.writeFileSync('src/embedded.js',Object.entries(data).map(([k,v])=>'export const '+k+'='+JSON.stringify(v)).join('\n'))
   let css=read('app.css')

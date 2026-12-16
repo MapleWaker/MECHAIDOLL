@@ -6,6 +6,10 @@ MECHAIDOLL 的自有代码（含机体建模脚本）、配置、技能、提示
 
 [枫叶标志](source/templates/maplewaker.svg)来自[枫唤 MapleWaker 官网](https://www.maplewaker.com/assets/logo.svg)，署名 MapleWaker。按项目方要求，原版 SVG 随 MECHAIDOLL 源码、手册和工作台分发，用于标识项目组织。构建时内嵌图像，无需访问官网。标志的使用范围见[素材清单](ASSETS.md#maplewaker--枫唤)。
 
+## 系列设定
+
+[天冕风格](source/templates/styles/aureon.json)与[天冕纪元世界观](source/templates/worlds/aureon.json)由项目方根据原创机甲企划、Antigravity 辅助创作的三张概念图及设定稿整理。配置与工作台自绘的环轨示意图随项目源码采用 MIT。候选原画未收录，也不在上述许可范围内。
+
 ## 机体与设定图
 
 四台机体用 JavaScript 描述造型。KX-07 的机体文件位于 `source/src/`，包括 `geometry.js`、`helmet.js`、`body.js`、`arms.js`、`legs.js`、`offsets.js`、`machine.json` 和 `layout.json`。其余三台的造型、配置、提示词与标定说明位于 [models](models)。
