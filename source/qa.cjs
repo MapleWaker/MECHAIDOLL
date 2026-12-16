@@ -11,6 +11,11 @@ const {pathToFileURL}=require('url'),path=require('path')
   await page.goto(process.env.MECHAIDOLL_URL||pathToFileURL(path.resolve('../MECHAIDOLL.html')).href)
   const wait=x=>page.waitForTimeout(x)
   const t=q=>page.locator(q).textContent(),hit=q=>page.locator(q).click()
+  // A full-site URL starts at the catalog. Single-machine builds open directly.
+  if(await page.locator('main.home').count()){
+    await hit('nav a[href="#hangar"]')
+    await Promise.all([page.waitForURL(new URL('kx-07.html',page.url()).href),hit('.fleet .view[data-machine="KX-07"]')])
+  }
   const check=async target=>assert.equal(await page.inputValue('#hex'),target)
   const capture=async k=>{await wait(350);await page.screenshot({path:k+'.png'})}
   const download=async (q,file)=>{

@@ -6,7 +6,8 @@ import offsets from './layout.json' with { type: 'json' }
 import {studio,finishPreview} from './studio.js'
 import {materials,paintSurface,loadPaint,savePaint} from './materials.js'
 import {motionPlayer} from './motion/player.js'
-import {imgs,icons,sheet,concept,styleProfiles,designTemplate} from './embedded.js'
+import {imgs,icons,sheet,concept,styleProfiles,designTemplate,worldProfiles,machineWorld} from './embedded.js'
+import {recentMachineKey} from '../templates/navigation.js'
 import {mountStylePanel} from '../templates/style-panel.js'
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const on=(q,f)=>$(q).onclick=f
@@ -53,8 +54,8 @@ function updateParts(t){
  range.value=str
  range.style.setProperty('--value',str+'%')
  $('#percent').value=str+'%'
- $('#assemble').classList.toggle('active',t<=0)
- $('#explode').classList.toggle('active',t>0)
+ $('#assemble').setAttribute('aria-pressed',!workbench&&t<=0)
+ $('#explode').setAttribute('aria-pressed',!workbench&&t>0)
 }
 function viewCenter(){
  let c=new V(0,80+14*amount,0)
@@ -252,8 +253,6 @@ function enterMotion(){
  updateParts(0)
  applyVisible()
  $$('.panel').forEach(p=>p.classList.remove('visible'))
- $('#assemble').classList.remove('active')
- $('#motionOpen').classList.add('active')
  $('#motionOpen').setAttribute('aria-pressed','true')
  document.body.classList.add('in-motion')
  player??=motionPlayer(parts,schedule,save,msg,st)
@@ -274,7 +273,6 @@ function leaveMotion(){
  workbench=null
  applyVisible();updateParts(amount)
  document.body.classList.remove('in-motion')
- $('#motionOpen').classList.remove('active')
  $('#motionOpen').setAttribute('aria-pressed','false')
  if(/^#motion(?:\?|$)/.test(location.hash))history.replaceState(null,'',location.href.split('#')[0])
  resize()
@@ -529,14 +527,6 @@ $('#aboutModel').src=imgs.iso
 on('#aboutOpen',()=>about.showModal())
 on('#aboutClose',()=>about.close())
 about.onclick=e=>{if(e.target===about)about.close()}
-const hangar=$('#hangar')
-if(hangar){
- if(location.protocol==='file:')for(const link of hangar.querySelectorAll('a[href="./"]'))link.href='./index.html'
- on('#hangarOpen',()=>{closeMenus();stopSpin();if(workbench)player.pause();hangar.showModal()})
- on('#hangarClose',()=>hangar.close())
- on('.bay[aria-current]',()=>hangar.close())
- hangar.onclick=e=>{if(e.target===hangar)hangar.close()}
-}
 function closeMenus(){
  $$('.popover').forEach(m=>m.hidden=true)
  $$('#view,#export').forEach(b=>b.setAttribute('aria-expanded','false'))
@@ -659,12 +649,54 @@ if(spec.motion){
  addEventListener('hashchange',fromLink)
  fromLink()
 }
+const hangar=$('#hangar'),design=$('#stylePanel')
+const libraryRoute=/^#(?:(hangar|style)|world(?:\/([a-z][a-z0-9-]{1,31}))?)$/
 let stylePanel
-on('#styleOpen',()=>{
+function reflectLibraryLink(section,id){
+ if(libraryRoute.test(location.hash))history.replaceState(null,'','#'+section+(id?'/'+id:''))
+}
+function openHangar(){
+ design.close()
+ closeMenus();stopSpin()
+ if(workbench)player.pause()
+ hangar.showModal()
+ reflectLibraryLink('hangar')
+}
+if(hangar){
+ if(location.protocol==='file:')$('#homeOpen').href='./index.html'
+ try{localStorage.setItem(recentMachineKey(location.href),spec.id)}catch{}
+ on('#hangarOpen',openHangar)
+ on('#hangarClose',()=>hangar.close())
+ on('#hangarStyle',()=>openDesign('style'))
+ for(const button of $$('#hangarWorld,.bay-world'))button.onclick=()=>openDesign('world',button.dataset.world)
+ on('.bay-select[aria-current]',()=>hangar.close())
+ hangar.onclick=e=>{if(e.target===hangar)hangar.close()}
+}
+function openDesign(section,id){
+ hangar?.close()
  leaveMotion();closeMenus();finishTween();stopSpin()
- stylePanel??=mountStylePanel($('#stylePanel'),{
-   spec,styleProfiles,designTemplate,parts,root,st,projectedBox,resize,
+ stylePanel??=mountStylePanel(design,{
+   spec,styleProfiles,designTemplate,worldProfiles,machineWorld,parts,root,st,projectedBox,resize,
+   openHangar,reflectLibraryLink,
    machines:hangar?JSON.parse($('#hangarData').textContent):[]
  })
- stylePanel.open()
+ stylePanel.open(section,id)
+}
+on('#styleOpen',()=>openDesign('style'))
+on('#worldOpen',()=>openDesign('world'))
+function openLibraryLink(){
+ const match=libraryRoute.exec(location.hash)
+ if(match){
+   if(match[1]==='hangar'&&hangar)return openHangar()
+   if(match[1]!=='hangar')return openDesign(match[1]||'world',match[2])
+ }
+ hangar?.close()
+ design.close()
+}
+for(const panel of [hangar,design])panel?.addEventListener('close',()=>{
+ if(hangar?.open||design.open)return
+ stylePanel?.reset()
+ if(libraryRoute.test(location.hash))history.replaceState(null,'',location.href.split('#')[0])
 })
+addEventListener('hashchange',openLibraryLink)
+openLibraryLink()

@@ -8,7 +8,7 @@ import {machines,accents,profile} from './roster.js'
 import {sortie,tickBattle} from './battle.js'
 
 export function training(st,parts,stage,prepare,restore){
-  const {panel,combat,audio}=interfaceFor(stage)
+  const {panel,combat,audio}=interfaceFor()
   const $=q=>panel.querySelector(q)
   const canvas=st.renderer.domElement,anchor=canvas.nextSibling
   const config={id:spec.id,mod:0,accent:accents[0],slot:machines[spec.id].slot,rotation:-.45}

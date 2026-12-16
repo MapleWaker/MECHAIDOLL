@@ -7,12 +7,23 @@
    <span class="brand"><svg viewBox="0 0 40 38" aria-hidden="true"><path fill="#fa5422" d="m20 0 18 9.8v9.4l-7 3.9v-9.2L20 8 9 13.9v9.2l-7-3.9V9.8z"/><path fill="currentColor" d="m2 23 11 5.9V17.1l7-4 7 4v11.8L38 23v5.1L22 37V20.6l-2-1.1-2 1.1V37L2 28.1z"/></svg>MECH<span>AI</span>DOLL</span>
    <span class="byline" lang="en">{{leaf}} by MapleWaker</span>
   </button>
-  {{switcher}}
+  <nav class="platformNav" aria-label="创作平台">
+   {{switcher}}
+   <button id="styleOpen" aria-haspopup="dialog" aria-controls="stylePanel">@swatch-book 风格</button>
+   <button id="worldOpen" aria-haspopup="dialog" aria-controls="stylePanel">@orbit 世界观</button>
+  </nav>
  </div>
- <nav class="switch"><button id="assemble" class="active">@box 组装视图</button><button id="explode">@boxes 拆解视图</button><button id="motionOpen" hidden aria-pressed="false">@activity 动作试玩</button></nav>
- <div class="actions"><button class="ic" id="undo" title="撤销涂装  ⌘ Z" disabled>@undo-2</button><button class="ic" id="redo" title="重做涂装  ⇧ ⌘ Z" disabled>@redo-2</button><i class="sep"></i>
- <button class="outline" id="styleOpen" title="造型风格" aria-label="造型风格" aria-haspopup="dialog" aria-controls="stylePanel">@swatch-book<span>风格</span></button>
- <button class="outline" id="blueprints" title="查看设计图">@book-open<span>设计图</span></button><button class="primary" id="export" aria-expanded="false" title="导出">@download<span>导出</span>@chevron-down</button></div>
+ <nav class="switch" aria-label="{{name}}视图与试玩">
+  <button id="assemble" aria-label="组装视图" aria-pressed="true">@box <span>组装<span>视图</span></span></button>
+  <button id="explode" aria-label="拆解视图" aria-pressed="false">@boxes <span>拆解<span>视图</span></span></button>
+  <button id="motionOpen" hidden aria-label="动作试玩" aria-pressed="false">@activity <span>动作<span>试玩</span></span></button>
+  <button id="battleOpen" hidden aria-label="战斗试玩" aria-haspopup="dialog" title="选择机体，试飞、射击练习或 AI 对战">@gamepad-2 <span>战斗<span>试玩</span></span></button>
+ </nav>
+ <div class="actions" role="group" aria-label="{{name}}资料与导出">
+  <button class="outline" id="blueprints" title="查看设计图" aria-label="设计图" aria-haspopup="dialog" aria-controls="blue">@book-open<span>设计图</span></button>
+  {{assemblyLink}}
+  <button class="primary" id="export" aria-expanded="false" title="导出" aria-label="导出">@download<span>导出</span>@chevron-down</button>
+ </div>
 </header>
 <main>
  <div id="stage">
@@ -55,7 +66,13 @@
   <div id="tree"></div>
  </aside>
  <aside class="right panel">
-  <div class="panelhead">@paint-bucket 零件涂装<button class="ic" id="reset" title="恢复所选零件的原始涂装">@rotate-ccw</button><button class="ic close">@x</button></div>
+  <div class="panelhead">@paint-bucket 零件涂装
+   <div class="paintActions" role="group" aria-label="涂装历史">
+    <button class="ic" id="undo" title="撤销涂装  ⌘ Z" disabled>@undo-2</button><button class="ic" id="redo" title="重做涂装  ⇧ ⌘ Z" disabled>@redo-2</button>
+    <button class="ic" id="reset" title="恢复所选零件的原始涂装">@rotate-ccw</button>
+   </div>
+   <button class="ic close" aria-label="关闭涂装">@x</button>
+  </div>
   <div class="paintBody">
    <div id="selected"><canvas id="mini" width="176" height="152"></canvas><div><div class="partname" id="partName"></div><span id="partCode"></span></div><button class="ic" id="solo" title="单独查看当前零件">@scan-eye</button></div>
    <div id="assembly" hidden><span id="purpose"></span><button id="mount" title="查看安装件"><span></span>@chevron-right</button></div>
@@ -163,6 +180,7 @@
   <h2 id="aboutTitle"><span itemprop="name">MECH<i>AI</i>DOLL</span>机偶工坊 <small>v<span itemprop="softwareVersion">{{version}}</span></small></h2>
   <p>我们希望机甲之于 3D 游戏，<br>就像像素画之于 2D 游戏。</p>
  </div>
+ <p class="about-platform" itemprop="description"><strong>开源的原创机甲创作平台</strong>在机库探索作品，用风格定义造型，用世界观讲述机甲的来历。你可以请 AI 协助设计，再到三维工作台拆看结构、设计涂装、编排动作。</p>
  <div class="about-org" itemprop="publisher" itemscope itemtype="https://schema.org/Organization">
   {{leaf}}
   <div><small>项目组织</small><strong itemprop="alternateName">枫唤</strong> <span lang="en" itemprop="name">MapleWaker</span></div>
@@ -170,7 +188,7 @@
  </div>
 </dialog>
 {{hangar}}
-<dialog id="stylePanel" aria-label="机甲风格工坊"></dialog>
+<dialog id="stylePanel" aria-label="造型风格与世界观"></dialog>
 <dialog id="blue"><div class="sheetbar"><strong>{{id}}</strong><button id="sheetBtn" class="active">建模基准图</button><button id="conceptBtn">概念设定图</button><button id="detailBtn">零件详图</button><select id="detailList" aria-label="切换零件详图" hidden></select><div class="spacer"></div><button class="ic" id="shrink" title="缩小">@minus</button><button id="actual" title="适合窗口">100%</button><button class="ic" id="enlarge" title="放大">@plus</button><i class="sep"></i><button class="ic" id="saveSheet" title="下载原图">@download</button><button class="ic" id="closeSheet" title="关闭">@x</button></div>
  <div id="paper"><img alt="{{name}}建模基准图" draggable="false"></div><div id="caption"></div>
 </dialog>

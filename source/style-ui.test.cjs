@@ -6,7 +6,7 @@ const { pathToFileURL } = require('node:url')
 const url = process.env.MECHAIDOLL_URL || pathToFileURL(__dirname + '/../MECHAIDOLL.html').href
 const presets = ['facet','glaze','qingfeng','streamline','cangxiang','aureon'].map(id=>require('./templates/styles/'+id+'.json'))
 
-async function openWorkbench(browser, width) {
+async function openWorkbench(browser, width, route='') {
   const mobile = width === 390, errors = []
   const page = await browser.newPage({
     viewport: {width, height: mobile ? 844 : 900}, hasTouch: mobile, isMobile: mobile,
@@ -24,7 +24,7 @@ async function openWorkbench(browser, width) {
     assert.equal(await el('#ref img').count(),0)
     assert.doesNotMatch(await panel.locator('aside').textContent(),/参照/)
   }
-  await page.goto(url)
+  await page.goto(url.split('#')[0]+route)
   const close=async()=>{
     assert.deepEqual(errors,[])
     await page.close()
@@ -58,6 +58,106 @@ async function checkPresets(browser, width) {
     assert.deepEqual(await el('.metric strong').allTextContents(),['不限','不限','不限'])
   }
   await close()
+}
+
+async function checkWorlds(browser, width) {
+  const {page,hit,el,select,close}=await openWorkbench(browser,width,'#world/aureon')
+  const setting=require('./templates/worlds/aureon.json')
+  const style=require('./templates/styles/aureon.json')
+  const download=async id=>{
+    const [file]=await Promise.all([page.waitForEvent('download'),hit('#'+id)])
+    return fs.readFileSync(await file.path(),'utf8')
+  }
+  const read=async id=>JSON.parse(await download(id))
+  const picture=async()=>{
+    await el('#candidate img').evaluate(img=>img.decode())
+    return createHash('sha256').update(await el('#candidate img').getAttribute('src')).digest('hex')
+  }
+  const input=key=>el('#worldForm [name='+key+']')
+  const upload=async data=>el('#worldFile').setInputFiles({
+    name:'setting.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))
+  })
+  const sameWidth=async()=>assert.ok(await el('#stylePanel>div').evaluate(e=>e.scrollWidth<=e.clientWidth))
+  await el('#worldPage').waitFor()
+  assert.equal(await el('#candidate img').getAttribute('src'),null,'只浏览世界观时不生成风格对照图')
+  await sameWidth()
+  assert.equal(await el('#worldName').textContent(),setting.name)
+  assert.equal(await el('#worldEdit').isVisible(),false)
+  assert.deepEqual(await read('worldExport'),setting)
+  assert.match(await el('#worldNotes').textContent(),/拉普拉斯网/)
+  await hit('#stylesTab')
+  assert.equal(await el('#worldSelect').inputValue(),'')
+  const before=await picture()
+  const measures=await el('.datum').allTextContents()
+  await hit('#worldsTab')
+  await hit('#worldUse')
+  assert.equal(await select.inputValue(),'facet')
+  assert.equal(await el('#worldSelect').inputValue(),setting.id)
+  await hit('#worldsTab')
+  await hit('#worldPair')
+  assert.equal(await select.inputValue(),style.id)
+  assert.equal(await el('#tryStyle').getAttribute('aria-pressed'),'true')
+  const normal=await picture()
+  await hit('#eclipse')
+  await sameWidth()
+  const dark=await picture()
+  assert.equal(new Set([normal,dark,before]).size,3)
+  assert.deepEqual(await el('.datum').allTextContents(),measures)
+  await hit('#porcelain')
+  assert.equal(await picture(),normal)
+  await hit('#modelFront')
+  assert.equal(await picture(),before)
+  assert.deepEqual(await read('exportStyle'),style)
+  const both=await download('brief')
+  assert.ok(both.includes(style.armor)&&both.includes(setting.premise))
+  assert.doesNotMatch(both,/AUREON-01|至点|18\.4 m/)
+  await el('#worldSelect').selectOption('')
+  assert.doesNotMatch(await download('brief'),/WORLD \/|拉普拉斯网/)
+  await hit('#worldsTab')
+  await hit('#worldNew')
+  await input('name').fill('海城')
+  await input('id').fill('ocean')
+  await hit('#worldSave')
+  assert.ok(await el('#worldUse').isDisabled())
+  await hit('#worldEdit')
+  await input('theme').fill('潮汐')
+  await input('premise').fill('城在海底。')
+  await hit('#worldSave')
+  assert.equal(await el('#worldBrowse').inputValue(),'ocean')
+  const saved=await read('worldExport')
+  assert.equal(saved.premise,'城在海底。')
+  await upload(saved)
+  await el('#worldNotice').filter({hasText:'已在世界观库中'}).waitFor()
+  await upload(style)
+  await el('#worldNotice').filter({hasText:'世界观 JSON'}).waitFor()
+  const extra={...saved,id:'ocean-2',name:'远海',premise:'<img src="bad">海上浮城'}
+  await upload(extra)
+  await el('#worldBrowse option[value="ocean-2"]').waitFor({state:'attached'})
+  assert.equal(await el('#worldNotes img').count(),0)
+  assert.deepEqual(await read('worldExport'),extra)
+  await hit('#worldUse')
+  assert.equal(await el('#worldSelect').inputValue(),extra.id)
+  assert.ok((await download('brief')).includes(extra.premise))
+  await hit('#styleClose')
+  await page.waitForFunction(()=>!location.hash)
+  // Let Chrome finish painting the restored URL and fetching its icon before reload.
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+  await page.reload()
+  await hit('#worldOpen')
+  await el('#worldPage').waitFor()
+  await hit('#stylesTab')
+  assert.equal(await el('#worldSelect').inputValue(),'')
+  await hit('#worldsTab')
+  await el('#worldBrowse').selectOption(extra.id)
+  assert.equal(await el('#worldName').textContent(),extra.name)
+  await hit('#worldCopy')
+  assert.equal(await input('id').inputValue(),'')
+  assert.equal(await input('premise').inputValue(),extra.premise)
+  await input('id').fill('ocean-3')
+  await hit('#worldSave')
+  assert.equal(await el('#worldBrowse').inputValue(),'ocean-3')
+  await close()
+  console.log(width+'px 世界观选用、试装两态、独立提示词、草稿、复制、导入导出和存档通过')
 }
 
 async function check(browser, width) {
@@ -216,6 +316,7 @@ async function check(browser, width) {
   try {
     for (const width of [1440,390]) {
       await checkPresets(browser,width)
+      await checkWorlds(browser,width)
       await check(browser,width)
     }
   }

@@ -1,5 +1,7 @@
 import {canonicalStyleId,composePrompt,defaultStyle,ready,validateProfile,visualKeys} from './profiles.mjs'
 import {captureFront,previewSettings} from './style-preview.js'
+import {mountWorlds,worldPage} from './world-panel.js'
+import {worldBrief} from './world-profile.mjs'
 
 export function mountStylePanel(dialog,options){
  const {spec,styleProfiles,designTemplate,machines}=options
@@ -35,6 +37,11 @@ figcaption{padding:13px 16px;border-bottom:1px solid #e2e6ea;font-weight:650;dis
 #openMachine{margin-left:auto;color:#b9390e;text-decoration:none;font-size:12px}
 #openMachine:hover{text-decoration:underline}
 .instructions{margin-top:7px;font-size:13px;overflow-wrap:anywhere}
+#finishPhase{display:flex;align-items:center;gap:6px;font-size:12px;color:#526173}
+#finishPhase button{padding:5px 9px;font-size:12px}
+#finishPhase button[aria-pressed=true]{border-color:#425776;background:#edf2fa;color:#1b304c}
+#finishPhase button:before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border:1px solid #a7b6c3;border-radius:50%;background:#e1e8f2}
+#finishPhase #eclipse:before{background:#222835;border-color:#c5a762}
 @media(max-width:650px){
  .comparison h1{margin:0}#frontModes{order:3;width:100%}#frontModes button{flex:1;padding:5px 2px;font-size:12px}
  #openMachine span{display:none}#openMachine{padding:1px 4px;font-size:15px;line-height:1}
@@ -89,23 +96,31 @@ select{cursor:pointer;width:clamp(160px,21vw,280px);padding-block:7px;font-weigh
 
 @media(max-width:650px){
   header>div{height:51px}header b{font-size:15px}.toolbar{margin:0 0 10px}
-  .toolbar .group{grid-template-columns:repeat(3,1fr)}
-  .toolbar .group button{grid-column:span 1!important}
-  .toolbar .group #brief{grid-column:span 3!important}
+  .toolbar .group #brief{grid-column:1/-1}
   .content{margin-top:10px}.line p{font-size:12px}
 }
 </style>
-<header><div><div><b>机甲风格</b><small id="machineName"></small></div><div class="group"><button id="choose">载入正视图</button><button id="styleClose" aria-label="关闭风格工坊" title="返回机体" autofocus>×</button></div></div></header>
+<header><div>
+ <nav id="studioTabs" aria-label="创作平台">
+  ${machines.length?'<button id="hangarTab">机库</button>':''}
+  <button id="stylesTab" aria-controls="stylePage">风格</button>
+  <button id="worldsTab" aria-controls="worldPage">世界观</button>
+ </nav>
+ <small id="machineName"></small>
+ <div class="group"><button id="choose">载入正视图</button><button id="styleClose" aria-label="返回机体" title="返回机体" autofocus>×</button></div>
+</div></header>
 <input hidden id="file" type="file" accept="image/png,image/jpeg,image/webp">
-<main>
+<main id="stylePage">
 <section class="toolbar" aria-label="风格库">
 <label class="picker">风格<select id="styleSelect"></select><span class="tag" id="profileTag"></span></label>
+<label class="picker">世界观<select id="worldSelect" title="可选，加入设定提示词"></select></label>
 <div class="group"><button id="newStyle" class="accent">＋ 新建风格</button><button id="forkStyle">复制为新风格</button><button id="editStyle">查看规则</button><button id="importStyle">导入 JSON</button><button id="exportStyle">导出 JSON</button><button id="brief" class="primary">导出设定提示词</button>
 <input id="profileFile" type="file" accept=".json,application/json" hidden></div>
 </section>
 <p id="notice" role="status"></p>
 <div class="line comparison"><h1>正视造型对照</h1>
 <div id="frontModes" role="group" aria-label="正视图来源"><button id="styleModels">风格机体</button><button id="tryStyle">本机试装</button><button id="modelFront">本机原样</button><button id="fileFront" hidden>载入图</button></div>
+<div id="finishPhase" role="group" aria-label="试装材质" hidden>试装材质<button id="porcelain">常态白瓷</button><button id="eclipse">日食玄黑</button></div>
 <div class="group"><button id="lines">隐藏测量线</button><button id="markPoints" hidden>重新标点</button></div></div>
 <p class="instructions"><span id="previewHint" aria-live="polite"></span><span id="lineHint">点选比例可切换测量线。<b style="color:#c7441e">橙线</b>量第一项，<b style="color:#165cbb">蓝线</b>量第二项。</span></p>
 <section class="content">
@@ -123,6 +138,7 @@ select{cursor:pointer;width:clamp(160px,21vw,280px);padding-block:7px;font-weigh
 </footer>
 <p class="note">「风格机体」按登记风格展示机体。「本机试装」可预览材质。内置风格保留本机比例，自定义风格可另设比例范围。读数对应图中机体，可重新标点。自定义风格保存在此浏览器，换设备请导出 JSON。</p>
 </main>
+${worldPage}
 <dialog id="profileEditor" aria-labelledby="profileTitle">
 <form id="profileForm">
 <div class="line top"><h2 id="profileTitle"></h2><button id="cancelProfile" type="button">取消</button></div>
@@ -150,7 +166,7 @@ select{cursor:pointer;width:clamp(160px,21vw,280px);padding-block:7px;font-weigh
 `
 const $=selector=>ui.querySelector(selector)
 let original,current,preview,candidate,uploaded,active=0,show=true,draft
-let view='styleModels'
+let view='styleModels',eclipse=false
 const ownStyle=canonicalStyleId(spec.style||defaultStyle)
 const machinePicker=$('#styleMachine')
 const catalog=machines.length?machines:[{...spec,style:ownStyle}]
@@ -201,6 +217,9 @@ function annotate(model){
 }
 function setView(next){
  view=next
+ $('#finishPhase').hidden=view!=='tryStyle'||picker.value!=='aureon'
+ $('#porcelain').setAttribute('aria-pressed',!eclipse)
+ $('#eclipse').setAttribute('aria-pressed',eclipse)
  const model=catalog.find(m=>m.id===machinePicker.value)
  const otherMachine=view==='styleModels'&&model&&model.id!==spec.id
  const usePicker=view==='styleModels'&&machinePicker.options.length>1
@@ -214,24 +233,24 @@ function setView(next){
  if(otherMachine){
    if(!fronts.has(model.id))fronts.set(model.id,{...model.front,name:model.id+' '+model.name,id:model.id,auto:true})
    candidate=fronts.get(model.id)
-   link.href=location.protocol==='file:'&&model.url==='./'?'./index.html':model.url
+   link.href=model.url
    link.title='打开'+candidate.name+'的三维工作台'
    link.setAttribute('aria-label',link.title)
  }else if(view==='styleModels')candidate=machinePicker.value===spec.id?current:null
  else if(view==='fileFront')candidate=uploaded
  else if(view==='tryStyle'){
    if(!preview){
-     const settings=previewSettings(profile,original,options,picker.value)
+     const settings=previewSettings(profile,original,options,picker.value,eclipse)
      if(settings){
        preview=captureFront(options,settings)
-       if(presets.has(picker.value))previews.set(picker.value,preview)
+       if(presets.has(picker.value))previews.set(previewKey(),preview)
      }
    }
    candidate=preview||current
  }else candidate=current
  const hint=$('#previewHint')
  if(view==='fileFront')hint.textContent='使用载入图和手工标点。'
- else if(view==='tryStyle')hint.textContent=preview?'正在用'+spec.name+'试装'+profile.name+'。'
+ else if(view==='tryStyle')hint.textContent=preview?'正在用'+spec.name+'试装'+profile.name+(picker.value==='aureon'?(eclipse?' · 日食过载':' · 常态')+'，仅预览材质':'')+'。'
    :picker.value===ownStyle?'本机已采用该风格，显示当前涂装。':'此风格暂无可预览的参数，显示当前机体。'
  else if(view==='modelFront')hint.textContent='按本机当前涂装对照所选风格。'
  else if(!candidate)hint.textContent=machines.length?'机库中还没有采用该风格的机体。':'单机版仅包含'+spec.name+'。其他机体可在机库版查看。'
@@ -279,6 +298,12 @@ function render(){
 $('#lines').onclick=()=>{show=!show;render()}
 for(const button of ui.querySelectorAll('#frontModes button'))button.onclick=()=>setView(button.id)
 $('#tryEmpty').onclick=()=>setView('tryStyle')
+const previewKey=()=>picker.value+(eclipse?':eclipse':'')
+for(const id of ['porcelain','eclipse'])$('#'+id).onclick=()=>{
+ eclipse=id==='eclipse'
+ preview=previews.get(previewKey())
+ setView('tryStyle')
+}
 machinePicker.onchange=()=>setView('styleModels')
 $('#styleClose').onclick=()=>dialog.close()
 $('#copy').onclick=async()=>{
@@ -358,7 +383,8 @@ function selectProfile(id,message=''){
  $('#notice').textContent=message||(id!==profile.id?'此存档与预设 ID 重名。跨设备使用时，请先复制为新风格并更换 ID。':'')
  $('#brief').disabled=!ready(profile)
  $('#brief').title=ready(profile)?'按所选风格生成设定草稿':'先补全概述与四项造型说明'
- preview=previews.get(id)
+ eclipse=false
+ preview=previews.get(previewKey())
  const group=catalog.filter(m=>canonicalStyleId(m.style)===id)
  machinePicker.replaceChildren(...group.map(m=>new Option(m.id+' '+m.name,m.id)))
  if(group.some(m=>m.id===spec.id))machinePicker.value=spec.id
@@ -459,21 +485,50 @@ function download(text,mime,filename){
  setTimeout(()=>URL.revokeObjectURL(link.href),5000)
 }
 $('#exportStyle').onclick=()=>download(JSON.stringify(profile,null,2)+'\n','application/json',profile.id+'.json')
-$('#brief').onclick=()=>download(composePrompt(designTemplate,spec,profile),'text/plain;charset=utf-8',spec.id+'-'+profile.id+'-Prompt.txt')
-new ResizeObserver(()=>{if(dialog.open)render()}).observe($('#candidate'))
+function switchPage(section,id){
+ const world=section==='world'
+ dialog.setAttribute('aria-label',world?'世界观':'造型风格')
+ $('#worldPage').hidden=!world
+ $('#stylePage').hidden=$('#choose').hidden=$('#machineName').hidden=world
+ $('#stylesTab').setAttribute('aria-pressed',!world)
+ $('#worldsTab').setAttribute('aria-pressed',world)
+ if(world)worlds.show(id)
+ else if(!original||id){
+   // Reading a world needs no front projection. Capture it on the first style visit.
+   if(!original)original=current=captureFront(options)
+   if(id)view='tryStyle'
+   selectProfile(id||picker.value||(profiles.has(ownStyle)?ownStyle:defaultStyle))
+   if(candidate&&!candidate.p)start(candidate)
+ }else render()
+ options.reflectLibraryLink(section,world?id:null)
+ host.scrollTop=0
+}
+const worlds=mountWorlds($,options,profiles,download,style=>{
+ switchPage('style',style)
+ $('#worldSelect').focus()
+})
+if(machines.length)$('#hangarTab').onclick=options.openHangar
+$('#stylesTab').onclick=()=>switchPage('style')
+$('#worldsTab').onclick=()=>switchPage('world')
+$('#brief').onclick=()=>{
+ const world=worlds.selected()
+ const prompt=composePrompt(designTemplate,spec,profile,false,world&&worldBrief(world))
+ download(prompt,'text/plain;charset=utf-8',spec.id+'-'+profile.id+(world?'-world-'+world.id:'')+'-Prompt.txt')
+}
+new ResizeObserver(()=>{if(dialog.open&&!$('#stylePage').hidden&&original)render()}).observe($('#candidate'))
 return {
- open(){
-   readSaved()
+ reset(){
    previews.clear()
    fronts.clear()
-   uploaded=null
+   uploaded=original=current=candidate=preview=null
    view='styleModels'
-   original=current=captureFront(options)
    show=true
-   dialog.showModal()
-   host.scrollTop=0
-   selectProfile(picker.value||(profiles.has(ownStyle)?ownStyle:defaultStyle))
-   if(candidate&&!candidate.p)start(candidate)
+ },
+ open(section,id){
+   readSaved()
+   worlds.load()
+   if(!dialog.open)dialog.showModal()
+   switchPage(section,id)
  }
 }
 }

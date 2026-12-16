@@ -61,7 +61,7 @@ async function check(browser, url, mobile = false) {
     })
   }
   await page.goto(url)
-  assert.equal(await page.locator('#hangarOpen, #hangar').count(), 0, '单机站不应显示切换入口')
+  assert.equal(await page.locator('#homeOpen, #hangarOpen, #hangar').count(), 0, '单机站不应显示切换入口')
   const title = await page.title()
   assert.ok(title.includes('MECHAIDOLL 机偶工坊'))
   assert.ok(title.includes('MapleWaker'))
@@ -96,8 +96,12 @@ async function check(browser, url, mobile = false) {
     assert.equal(await text('#localOnly'), '仅本地学习')
     assert.match(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'), /connect-src 'none'/)
     assert.ok(await page.evaluate(() => {
-      const end = document.querySelector('#localOnly').getBoundingClientRect().right
-      return end <= document.querySelector('.actions').getBoundingClientRect().left
+      const badge = document.querySelector('#localOnly').getBoundingClientRect()
+      return badge.left >= 0 && badge.right <= innerWidth &&
+        [...document.querySelectorAll('header button, header a')].every(control => {
+          const box = control.getBoundingClientRect()
+          return badge.right <= box.left || badge.left >= box.right || badge.bottom <= box.top || badge.top >= box.bottom
+        })
     }), '学习标记与操作按钮重叠')
   }
   assert.ok(title.includes(spec.id) && title.includes(spec.name), title)
@@ -111,6 +115,16 @@ async function check(browser, url, mobile = false) {
   assert.ok((await text('#materialName')).includes('出厂'))
   if(spec.requireDesign)assert.ok((await text('#purpose')).length>0)
   assert.equal(await page.isVisible('#motionOpen'),Boolean(spec.motion))
+  if (spec.world) {
+    const world = require('./src/world.json')
+    await click('#styleOpen')
+    assert.equal(await page.locator('#worldSelect').inputValue(),spec.world)
+    await click('#worldsTab')
+    assert.equal(await text('#worldName'),world.name)
+    assert.equal(await text('[data-note="premise"] p'),world.premise)
+    assert.ok((await text('#worldModels')).includes(spec.id))
+    await click('#styleClose')
+  }
   if (spec.motion) {
     await click('#motionOpen')
     await page.locator('body.in-motion').waitFor()

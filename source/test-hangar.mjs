@@ -18,8 +18,8 @@ async function verifyFiles(page, sha256) {
   console.log('机库资源 SHA-256 全部一致', Object.keys(hashes).length)
 }
 
-async function check(browser, dist, {machines, sha256}, base, screenshots, mobile) {
-  const root = new URL(base || 'https://mechaidoll.invalid/')
+async function check(browser, dist, {machines, sha256, assembly}, base, screenshots, mobile) {
+  const root = new URL(base || 'https://mechaidoll.invalid/MECHAIDOLL/')
   const page = await browser.newPage({
     viewport: mobile ? {width:390,height:844} : {width:1440,height:900},
     isMobile: mobile, hasTouch: mobile, acceptDownloads:true, serviceWorkers:'block',
@@ -30,8 +30,8 @@ async function check(browser, dist, {machines, sha256}, base, screenshots, mobil
   page.on('pageerror', e => errors.push(e.message))
   page.on('requestfailed', r => errors.push(r.failure()?.errorText + ' ' + r.url().slice(0, 100)))
   page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url().slice(0, 100)) })
-  if (!base) await page.route(root.origin + '/**', route => {
-    const file = path.basename(new URL(route.request().url()).pathname) || 'index.html'
+  if (!base) await page.route(root.href + '**', route => {
+    const file = new URL(route.request().url()).pathname.slice(root.pathname.length) || 'index.html'
     return sha256['dist/' + file] ? route.fulfill({path:path.join(dist, file)}) : route.abort()
   })
   const tap = q => mobile ? page.locator(q).tap() : page.locator(q).click()
@@ -41,31 +41,62 @@ async function check(browser, dist, {machines, sha256}, base, screenshots, mobil
     await page.evaluate(() => document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r())))))
     await page.screenshot({path:path.join(screenshots, (mobile ? 'phone-' : 'desktop-') + key + '.png'), animations:'disabled'})
   }
+  async function checkNavigation(m) {
+    assert.deepEqual(await page.locator('.platformNav :is(button,a):visible').allInnerTexts(),['首页','机库','风格','世界观'])
+    const entry = page.locator('.actions #machineAssembly')
+    assert.equal(await entry.count(),m.id===assembly?.id ? 1 : 0)
+    if (m.id===assembly?.id) {
+      assert.equal(await entry.getAttribute('href'),'?assembly='+assembly.revision)
+      assert.ok(await entry.isVisible())
+    }
+    assert.equal(await page.locator('header .switch #battleOpen').count(),1)
+    assert.ok(await page.locator('.right #undo').count())
+    assert.ok(await page.evaluate(() => {
+      const header = document.querySelector('body>header')
+      const controls = [...header.querySelectorAll('button,a')].filter(b=>b.offsetWidth)
+      const boxes = controls.map(b=>b.getBoundingClientRect())
+      return boxes.every((a,i) => a.top>=0 && a.left>=0 && a.bottom<=header.offsetHeight && a.right<=innerWidth &&
+        boxes.slice(0,i).every(b=>a.left>=b.right||a.right<=b.left||a.top>=b.bottom||a.bottom<=b.top))
+    }),m.id+' 平台与机体按钮重叠或超出顶栏')
+  }
   async function open(m) {
     await tap('#hangarOpen')
     await page.locator('#hangar[open]').waitFor()
     assert.equal(await text('.hangar-org'), 'MapleWaker')
-    assert.equal(await page.locator('.bay[aria-current="page"]').getAttribute('data-machine'), m.id)
+    assert.equal(await page.locator('.bay:has([aria-current="page"])').getAttribute('data-machine'), m.id)
     assert.equal(await page.locator('.bay').count(), machines.length)
+    const groups = await page.locator('.hangar-group').evaluateAll(items => items.map(group => ({
+      style: group.dataset.style, name: group.querySelector('h3').firstChild.textContent.trim(),
+      ids: Array.from(group.querySelectorAll('.bay'), card => card.dataset.machine)
+    })))
+    assert.deepEqual(groups, [...Map.groupBy(machines, item => item.style)].map(([style, rows]) => ({
+      style: style || '', name: rows[0].styleName || style || '未分类', ids: rows.map(item => item.id)
+    })))
+    assert.equal(await page.locator('#assemblyOpen').count(), assembly ? 1 : 0)
     for (const item of machines) {
       const card = page.locator('.bay[data-machine="' + item.id + '"]')
+      if (item.id === assembly?.id) {
+        assert.equal(await card.locator('#assemblyOpen').getAttribute('href'), item.url + '?assembly=' + assembly.revision)
+      }
       assert.equal(await card.locator('.bay-id').textContent(), item.id)
+      assert.equal(await card.locator('.bay-world').count(),item.world?1:0)
       assert.ok(await card.evaluate(el => {
         const bounds = el.getBoundingClientRect()
-        return [...el.querySelectorAll('.bay-id,strong,.bay-meta,.bay-status')].every(label => {
+        return [...el.querySelectorAll('.bay-id,strong,.bay-meta,.bay-select,.bay-assembly,.bay-world')].every(label => {
           const box = label.getBoundingClientRect()
-          return box.height > 0 && box.top >= bounds.top && box.bottom <= bounds.bottom
+          return box.height > 0 && box.top >= bounds.top && box.bottom <= bounds.bottom &&
+            box.left >= bounds.left && box.right <= bounds.right
         })
       }), item.id + ' 机库卡片文字被裁切')
       assert.equal(await card.locator('img').getAttribute('src'), item.image)
-      if (item !== m) assert.equal(await card.getAttribute('href'), item.url)
+      if (item !== m) assert.equal(await card.locator('.bay-select').getAttribute('href'), item.url)
     }
     // 往返核对涂装时也须等缩略图就绪，避免下一次导航中断还在加载的图片。
     await page.waitForFunction(() => [...document.querySelectorAll('.bay img')].every(img => img.complete && img.naturalWidth > 0))
   }
   async function go(from, to) {
     await open(from)
-    await Promise.all([page.waitForURL(new URL(to.url, root).href), tap('a[data-machine="' + to.id + '"]')])
+    await Promise.all([page.waitForURL(new URL(to.url, root).href), tap('.bay[data-machine="' + to.id + '"] a.bay-select')])
     assert.equal(await text('.kicker'), to.id)
   }
   async function front(id) {
@@ -122,21 +153,108 @@ async function check(browser, dist, {machines, sha256}, base, screenshots, mobil
     }
     return view
   }
+  // Desktop follows old bookmarks first. Mobile starts with an empty visit history.
+  const kestrel = machines.find(m=>m.id==='KX-07')
+  const returning = !mobile && kestrel?.motion
+  if (returning) {
+    for (const [hash,selector] of [['#motion?clip=walk','#motionOpen[aria-pressed=true]'],
+        ['#battle','#flight[open] #playMatch'],['#flight','#flight[open] #model']]) {
+      await page.goto(new URL(hash,root).href)
+      await page.waitForURL(new URL(kestrel.url+hash,root).href)
+      await page.locator(selector).waitFor()
+      await page.waitForLoadState('networkidle')
+    }
+  }
   const palette = []
   assert.equal((await page.goto(root.href)).status(), 200)
   assert.equal(page.url(), root.href)
+  assert.equal(await text('main h1'),'机偶工坊')
+  assert.equal(await page.locator('#model,#hangarData').count(),0)
+  if (returning) assert.equal(await page.locator('.resume').getAttribute('href'),kestrel.url)
+  else assert.equal(await page.locator('.resume').count(),0)
+  assert.deepEqual(await page.locator('nav a').allInnerTexts(),['首页','机库','风格','世界观'])
+  assert.equal(Number(await text('.feature .corner b')),machines.length)
+  const readyImages = () => page.waitForFunction(() => [...document.images].every(img => img.complete && img.naturalWidth))
+  await readyImages()
+  await snap('home')
+  const featured = await page.locator('.hero-label a').getAttribute('data-machine')
+  await tap('#next')
+  assert.notEqual(await page.locator('.hero-label a').getAttribute('data-machine'),featured)
+  await readyImages()
+  await tap('#prev')
+  assert.equal(await page.locator('.hero-label a').getAttribute('data-machine'),featured)
+  await readyImages()
+  const worldLink=await page.locator('.storycard .slice').getAttribute('href')
+  const worldID=worldLink.split('/')[1]
+  await tap('.stylecard .slice')
+  await tap('[data-style="facet"]')
+  assert.equal(await page.inputValue('#sty'),'facet')
+  await tap('#close')
+  await tap('nav a[href="#world"]')
+  await page.locator('main.world').waitFor()
+  if (worldID) {
+    if (await page.locator('.world .styles').count()) await tap('a[href="'+worldLink+'"]')
+    await tap('[data-world="'+worldID+'"]')
+    assert.equal(await page.inputValue('#uni'),worldID)
+  } else {
+    await tap('#create')
+    assert.equal(await page.locator('#uni option').count(),1)
+  }
+  await page.selectOption('#sty','facet')
+  await page.fill('#idea','勘察礁石的轻型机甲')
+  await tap('form [type="submit"]')
+  const brief=await page.inputValue('#out')
+  assert.match(brief,/\$mechaidoll.*勘察礁石.*\n.*facet/)
+  if (worldID) assert.ok(brief.includes('（'+worldID+'）'))
+  await tap('#close')
+  await tap('nav a[href="#hangar"]')
+  await page.locator('.fleet').waitFor()
+  await readyImages()
+  assert.deepEqual(await page.locator('.fleet .view').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+    machines.map(m=>'./'+m.id.toLowerCase()+'.html'))
+  assert.equal(await page.locator('.fleet [href*="assembly="]').count(),assembly ? 1 : 0)
+  assert.deepEqual(await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name)
+    .filter(url=>/\/(?:mechaidoll|r03)-.*\.js$/.test(url))),[],'选机前加载了三维工作台或装配包')
+  await snap('catalog')
   if (!mobile) await verifyFiles(page, sha256)
+  const first = machines[0], target = new URL(first.url,root).href
+  await Promise.all([page.waitForURL(target),tap('.view[data-machine="'+first.id+'"]')])
+  assert.equal(await text('.kicker'),first.id)
+  await Promise.all([page.waitForURL(root.href),tap('#homeOpen')])
+  await readyImages()
+  assert.equal(await page.locator('.resume').getAttribute('href'),first.url)
+  await Promise.all([page.waitForURL(target),tap('.resume')])
+  console.log(mobile?'触屏':'桌面','首页独立加载、浏览与创作、选机和返回通过')
   for (const [i, m] of machines.entries()) {
     if (i) await go(machines[i-1], m)
     assert.equal(await text('.kicker'), m.id)
     assert.equal(await text('.hero h1'), m.latin)
     assert.ok((await page.title()).includes(m.name))
     assert.ok(await page.isVisible('.byline'))
-    assert.ok(await page.evaluate(() => {
-      const box = selector => document.querySelector(selector).getBoundingClientRect()
-      const block = box('.brandBlock'), nav = box('.switch')
-      return block.right <= box('.actions').left && (block.bottom <= nav.top || block.right <= nav.left)
-    }), '项目署名与工具栏重叠')
+    await checkNavigation(m)
+    if (!i) {
+      const size=page.viewportSize()
+      for (const width of mobile ? [320,375,675] : [676,768,980,1120,1280]) {
+        await page.setViewportSize({...size,width})
+        await checkNavigation(m)
+      }
+      await page.setViewportSize(size)
+      await tap('#worldOpen')
+      await page.locator('#worldPage').waitFor()
+      assert.ok(await page.locator('#stylePage').isHidden())
+      await tap('#hangarTab')
+      await tap('#hangarStyle')
+      await page.locator('#stylePage').waitFor()
+      await tap('#modelFront')
+      await tap('#hangarTab')
+      await tap('#hangarStyle')
+      assert.equal(await page.locator('#modelFront').getAttribute('aria-pressed'),'true')
+      await tap('#worldsTab')
+      await page.locator('#worldPage').waitFor()
+      await tap('#styleClose')
+      assert.equal(await page.locator('dialog[open]').count(),0)
+      assert.equal(await text('.kicker'),m.id)
+    }
     assert.equal(Number(await text('#partsCount')), m.parts)
     await page.waitForFunction(() => {
       const c = document.createElement('canvas').getContext('2d')
@@ -146,11 +264,38 @@ async function check(browser, dist, {machines, sha256}, base, screenshots, mobil
     await snap(m.id)
     await open(m)
     await snap(m.id + '-hangar')
-    if (mobile) await tap('#hangarClose')
+    if (mobile && !i) {
+      await page.setViewportSize({width:320,height:844})
+      assert.ok(await page.locator('.hangar-bar').evaluate(el => {
+        const title=el.querySelector('h2')
+        return el.scrollWidth<=el.clientWidth && title.offsetHeight<=el.querySelector('button').offsetHeight
+      }), '窄屏机库标题或世界观入口没有排在同一行')
+      await page.setViewportSize({width:390,height:844})
+    }
+    if (i<2 || m.world) {
+      await tap(m.world ? '.bay[data-machine="'+m.id+'"] .bay-world' : '#hangarWorld')
+      await page.locator('#worldPage').waitFor()
+      if (m.world) {
+        assert.equal(await text('#worldName'),m.worldProfile.name)
+        assert.ok((await text('#worldModels')).includes(m.id))
+      }
+      if (!i) {
+        await tap('#worldNew')
+        for (const [field,value] of Object.entries({id:'qa-shared',name:'跨机验证',theme:'测试',premise:'仅供机库回归'})) {
+          await page.locator('#worldForm [name="'+field+'"]').fill(value)
+        }
+        await tap('#worldSave')
+      } else if (i===1) {
+        await page.locator('#worldBrowse').selectOption('qa-shared')
+        assert.equal(await text('#worldName'),'跨机验证')
+      }
+      await tap('#styleClose')
+    } else if (mobile) await tap('#hangarClose')
     else await page.keyboard.press('Escape')
     await page.locator('#hangar').waitFor({state:'hidden'})
     await tap('#styleOpen')
     await page.locator('#stylePanel[open]').waitFor()
+    assert.equal(await page.locator('#worldSelect').inputValue(),m.world??'')
     assert.equal(await select.inputValue(), m.style)
     const original = await styleModel(m)
     // 末台机体额外验证同风格换机和跨风格浏览。
@@ -243,6 +388,13 @@ async function check(browser, dist, {machines, sha256}, base, screenshots, mobil
     assert.equal(await page.inputValue('#hex'), palette[i].color)
     assert.ok((await text('#toast')).includes(m.id))
   }
+  for (const [route,selector] of [['#hangar','#hangar[open]'],['#style','#stylePage'],[worldLink,'#worldPage']]) {
+    await page.goto(new URL(route,page.url()).href)
+    await page.locator(selector).waitFor()
+    if(worldID&&route===worldLink)assert.equal(await text('#worldID'),worldID)
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(()=>!location.hash && !document.querySelector('dialog[open]'))
+  }
   assert.deepEqual(errors, [])
   await page.close()
   console.log(mobile ? 'Chrome 模拟触屏拆装' : '桌面机库与图纸', '切换、同域涂装隔离、导出和拒绝跨机导入通过')
@@ -255,6 +407,10 @@ export async function testHangar(dist, report, base, screenshots) {
   const browser = await chromium.launch({channel:'chrome', args:['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']})
   try {
     for (const mobile of [false,true]) await check(browser, dist, report, base, screenshots, mobile)
+    if (report.assembly) {
+      const {testLab} = await import('./assembly/accept.mjs')
+      await testLab(browser, dist, report, base, screenshots)
+    }
   } finally { await browser.close() }
 }
 

@@ -5,30 +5,56 @@ const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8')
 const icon = key => read('node_modules/lucide-static/icons/' + key + '.svg').replace(/<!--[\s\S]*?-->/, '').trim()
 const template = read('index.html')
 const logo = template.match(/class="brand">(<svg.*?<\/svg>)/)[1].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" color="#20232b" ')
+const fonts = ['barlow/files/barlow-latin-900-italic','barlow-condensed/files/barlow-condensed-latin-800-italic','ibm-plex-mono/files/ibm-plex-mono-latin-500-normal','space-grotesk/files/space-grotesk-latin-600-normal']
 const { version } = require('./package.json')
 const leaf = `<img alt="" class="maple" src="data:image/svg+xml;base64,${Buffer.from(read('templates/maplewaker.svg')).toString('base64')}">`
+// Profile names can contain markup or icon tokens. Use them only in text nodes.
+const profileName = name => name.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('@', '&#64;')
+
+function bay(m, id) {
+  const current = m.id === id
+  const tag = current ? 'button' : 'a'
+  const action = current ? '@check 当前机体' : '切换 @arrow-up-right'
+  return `<article class="bay" data-machine="${m.id}" aria-labelledby="bay-${m.id}">
+    <div class="bay-view"><img src="${m.image}" loading="lazy" alt=""></div>
+    <div class="bay-info">
+      <span class="bay-id">${m.id}</span>
+      <strong id="bay-${m.id}">${m.name} <i lang="en">${m.latin}</i></strong>
+      <span class="bay-meta">${m.height} mm <b>·</b> ${m.parts} 组零件</span>
+      ${m.worldProfile ? `<button class="bay-world" data-world="${m.world}" aria-haspopup="dialog" aria-controls="stylePanel">@orbit ${profileName(m.worldProfile.name)}</button>` : ''}
+    </div>
+    <div class="bay-actions">
+      <${tag} class="bay-select" ${current ? 'aria-current="page"' : 'href="' + m.url + '"'}
+        aria-label="${current ? '当前机体' : '切换到'}${m.name}">${action}</${tag}>
+      ${m.assembly ? `<a id="assemblyOpen" class="bay-assembly" href="${m.url}?assembly=${m.assembly}"
+        aria-label="${m.name} 实体装配 · ${m.assembly}">@blocks 实体装配 · ${m.assembly}</a>` : ''}
+    </div>
+  </article>`
+}
 
 function hangar(machines, id) {
-  const cards = machines.map(m => {
-    const current = m.id === id
-    const tag = current ? 'button' : 'a'
-    return `<${tag} class="bay" data-machine="${m.id}" ${current ? 'aria-current="page"' : 'href="' + m.url + '"'}>
-      <span class="bay-view"><img src="${m.image}" loading="lazy" alt=""></span>
-      <span class="bay-info">
-        <span class="bay-id">${m.id}</span>
-        <strong>${m.name} <i lang="en">${m.latin}</i></strong>
-        <span class="bay-meta">${m.height} mm <b>·</b> ${m.parts} 组零件</span>
-        <span class="bay-status">${current ? '@check 当前机体' : '切换 @arrow-up-right'}</span>
-      </span>
-    </${tag}>`
+  const groups = Map.groupBy(machines, m => m.style)
+  const sections = Array.from(groups, ([style, items]) => {
+    const name = profileName(items[0].styleName || style || '未分类')
+    const heading = 'style-' + items[0].id
+    return `<section class="hangar-group" data-style="${style || ''}" aria-labelledby="${heading}">
+      <h3 id="${heading}">${name}${style ? ` <span lang="en">${style.toUpperCase()}</span>` : ''}</h3>
+      <div class="bays">${items.map(m => bay(m, id)).join('')}</div>
+    </section>`
   })
+  const data = JSON.stringify(machines).replace(/</g,'\\u003c').replace(/@/g,'\\u0040')
   return `<dialog id="hangar" aria-labelledby="hangarTitle">
-    <script type="application/json" id="hangarData">${JSON.stringify(machines).replace(/</g,'\\u003c')}</script>
-    <div class="hangar-bar">@warehouse<h2 id="hangarTitle">机库</h2><span>${machines.length}</span>
+    <script type="application/json" id="hangarData">${data}</script>
+    <div class="hangar-bar">
+      <nav aria-label="创作平台">
+        <h2 id="hangarTitle" aria-current="page">机库 <span>${machines.length}</span></h2>
+        <button id="hangarStyle" aria-controls="stylePanel">风格</button>
+        <button id="hangarWorld" aria-controls="stylePanel">世界观</button>
+      </nav>
       <b class="hangar-org" lang="en">${leaf} MapleWaker</b>
       <button class="ic" id="hangarClose" aria-label="关闭机库" autofocus>@x</button>
     </div>
-    <div class="bays">${cards.join('')}</div>
+    <div class="hangar-groups">${sections.join('')}</div>
   </dialog>`
 }
 
@@ -52,23 +78,35 @@ function localPage(html) {
 function page(spec, count, assets, machines) {
   const local = spec.localOnly === true
   if (local && (assets || machines)) throw Error('仅本地学习的机体不能生成站点或加入机库')
+  const revision = assets?.lab && spec.assembly
   const labels = {
     ...spec, count, version, leaf, spaced: [...spec.name].join(' '),
     website: local ? '' : '<a itemprop="url" href="https://www.maplewaker.com/" target="_blank" rel="noopener noreferrer" aria-label="访问枫唤 MapleWaker 官网（新标签页）">访问官网 @arrow-up-right</a>',
     switcher: local ? '<span id="localOnly">@lock-keyhole 仅本地学习</span>'
-      : machines ? '<button id="hangarOpen" aria-haspopup="dialog" aria-controls="hangar">@layout-grid 机库 @chevron-down</button>' : '',
+      : machines ? '<a id="homeOpen" href="./">@house 首页</a><button id="hangarOpen" aria-haspopup="dialog" aria-controls="hangar">@layout-grid 机库</button>' : '',
+    assemblyLink: revision ? `<a id="machineAssembly" class="outline" href="?assembly=${revision}" title="${spec.name} 实体装配 · ${revision}">@blocks<span>实体装配</span></a>` : '',
     hangar: machines ? hangar(machines, spec.id) : ''
   }
-  const meta = `<meta name="description" content="在枫唤 MapleWaker 的开源机偶工坊里，拆解 ${spec.id} ${spec.name}的 ${count} 组零件，自由涂装，查看装配尺寸与三视图，导出你的 3D 模型。">`
+  const meta = `<meta name="description" content="MECHAIDOLL 机偶工坊是枫唤 MapleWaker 的开源原创机甲创作平台。探索机库、造型风格与世界观，在三维工作台拆解 ${spec.id} ${spec.name} 的 ${count} 组零件，设计涂装并导出模型。">`
   const html = template.replace(/{{(\w+)}}/g, (_, k) => String(labels[k]))
     .replace(/@([a-z0-9-]+)/g, (_, k) => icon(k))
     .replace('<title>', meta + '<title>')
   if (local) return localPage(html)
   if (!assets) return html
   // 换机时等脚本完成首帧初始化，避免 #battle 整备页中途露出浅色工作台。
+  const script = revision ? '' : `<script defer blocking="render" src="${assets.js}"></script>`
+  // Put the selected classic bundle in the document load lifecycle. A dynamic
+  // import can complete after navigation has already reported the page ready.
+  const entry = revision ? `<script>{
+    const app=document.createElement('script')
+    app.async=false
+    app.setAttribute('blocking','render')
+    app.src=new URLSearchParams(location.search).get('assembly')==='${revision}'?'${assets.lab}':'${assets.js}'
+    document.head.append(app)
+  }</script>` : ''
   const head = `<link rel="icon" type="image/svg+xml" href="${assets.logo}"><link rel="stylesheet" href="${assets.css}"><link rel="license" href="./licenses.txt">
-    <script defer blocking="render" src="${assets.js}"></script>`
-  return html.replace('<style>/*STYLE*/</style>', head).replace('<script>/*APP*/</script>', '')
+    ${script}`
+  return html.replace('<style>/*STYLE*/</style>', head).replace('<script>/*APP*/</script>', entry)
 }
 
-module.exports = { page, logo, icon }
+module.exports = { page, logo, icon, fonts }

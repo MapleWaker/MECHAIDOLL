@@ -10,8 +10,10 @@ assert.ok(report.id==='AY-05'&&report.browserTest,'请传入通过 --test 的岚
 const out=fs.mkdtempSync(path.resolve(__dirname,'../artifacts/flight-check-'))
 
 async function play(browser,mobile){
+  const url=(process.env.MECHAIDOLL_URL||pathToFileURL(path.join(dir,mobile?'MECHAIDOLL.html':'dist/index.html')).href).split('#')[0]
+  const offline=url.startsWith('file:')
   const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},
-    hasTouch:mobile,isMobile:mobile,offline:true})
+    hasTouch:mobile,isMobile:mobile,offline})
   page.setDefaultTimeout(8000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -28,8 +30,8 @@ async function play(browser,mobile){
     await key.press('f')
     await until(()=>!document.pointerLockElement&&getComputedStyle(document.querySelector('#flight .pan')).cursor!=='none')
   }
-  const url=pathToFileURL(path.join(dir,mobile?'MECHAIDOLL.html':'dist/index.html')).href
   await page.goto(url+(mobile?'#flight':''))
+  assert.equal((await text('.kicker')).trim(),report.id)
   if(!mobile){
     await page.click('#explode')
     await until(()=>document.querySelector('#range').value==='100')
@@ -154,7 +156,7 @@ async function play(browser,mobile){
   assert.equal(await page.locator('#flight[open]').count(),0)
   assert.deepEqual(errors,[])
   await page.close()
-  console.log(mobile?'离线触屏通过':'桌面通过')
+  console.log(report.id,offline?'离线':'Web',mobile?'模拟触屏试飞通过':'桌面试飞通过')
 }
 ;(async()=>{
   const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})

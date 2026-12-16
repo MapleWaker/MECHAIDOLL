@@ -3,12 +3,14 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { Resvg } from '@resvg/resvg-js'
 import { page } from './page.cjs'
+import { buildHome } from './home/build.mjs'
 import { testHangar } from './test-hangar.mjs'
+import { validateWorld } from './templates/world-profile.mjs'
 import { default as pkg } from './package.json' with { type: 'json' }
 
 const releases = path.resolve(import.meta.dirname, '../artifacts/hangar')
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
-const help = 'node source/hangar.mjs <KX-07 构建实体目录> <另一机体构建实体目录> [...]'
+const help = 'node source/hangar.mjs [--assembly] <机体构建实体目录> <另一机体构建实体目录> [...]'
 
 // 从通过浏览器回归的单机成果取材。每个入口重新渲染，哈希资源原样复用。
 function machine(dir, write) {
@@ -25,7 +27,7 @@ function machine(dir, write) {
     if (sha(bytes) !== report.sha256[file]) throw Error('文件摘要与构建记录不符 ' + src)
     return bytes
   }
-  const { id, name, latin, height, concept, localOnly } = JSON.parse(verified('checks/machine.json'))
+  const { id, name, latin, height, concept, localOnly, world, motion } = JSON.parse(verified('checks/machine.json'))
   if (localOnly) throw Error('仅本地学习的机体不能加入机库')
   const { parts } = report
   if (!/^[A-Z][A-Z0-9-]{1,9}$/.test(id) || id !== report.id || !Number.isInteger(parts) ||
@@ -40,10 +42,12 @@ function machine(dir, write) {
       throw Error('不支持的站点资源 ' + file)
     }
     write(key, verified(file))
+    if (/^fallback-[a-f0-9]{12}\.png$/.test(key)) assets.cover = './' + key
     const match = key.match(/^mechaidoll-[a-f0-9]{12}\.(js|css|svg)$/)
     if (match) assets[match[1] === 'svg' ? 'logo' : match[1]] = './' + key
   }
-  const item = { id, name, latin, height, parts, concept, url: id === 'KX-07' ? './' : './' + id.toLowerCase() + '.html' }
+  if (!assets.cover) throw Error('缺少机体预览图 ' + id)
+  const item = { id, name, latin, height, parts, concept, motion: !!motion, url: './' + id.toLowerCase() + '.html' }
   if (page(item, parts, assets) !== verified('dist/index.html').toString()) {
     throw Error('单机页面与当前模板不一致，请重新构建 ' + id)
   }
@@ -55,21 +59,33 @@ function machine(dir, write) {
     return './' + file
   }
   item.image = thumbnail('bay', verified('checks/iso.png'), 400, 512)
+  if (world !== undefined || report.world) {
+    const snapshot = validateWorld(JSON.parse(verified('checks/world.json')), true)
+    if (snapshot.id !== world || snapshot.id !== report.world?.id || snapshot.name !== report.world.name) {
+      throw Error(id + ' 世界观与构建记录不符')
+    }
+    item.world = world
+    item.worldProfile = snapshot
+  }
   if (report.style) {
-    const style = JSON.parse(verified('checks/style.json')).id
+    const {id:style, name:styleName} = JSON.parse(verified('checks/style.json'))
     const {front} = JSON.parse(verified('checks/measure.json'))
-    if (style !== report.style.id || !/^[a-z][a-z0-9-]{1,31}$/.test(style) || front === undefined) {
+    if (style !== report.style.id || !/^[a-z][a-z0-9-]{1,31}$/.test(style) ||
+        !styleName || styleName !== report.style.name || front === undefined) {
       throw Error(id + ' 需要重新构建风格与正视标点')
     }
     const png = verified('checks/front.png')
     const src = thumbnail('front', png, png.readUInt32BE(16)/2, png.readUInt32BE(20)/2)
     item.style = style
+    item.styleName = styleName
     item.front = {src, p:front?.map(pair => pair.map(n => n/2)) ?? null}
   }
   return { item, assets }
 }
 
 async function build(dirs) {
+  const lab = dirs[0] === '--assembly'
+  if (lab) dirs = dirs.slice(1)
   if (dirs.length < 2) throw Error(help)
   fs.mkdirSync(releases, {recursive:true})
   const stage = fs.mkdtempSync(path.join(releases, '.build-'))
@@ -86,16 +102,32 @@ async function build(dirs) {
     fs.mkdirSync(dist)
     const builds = dirs.map(dir => machine(dir, write))
     const machines = builds.map(b => b.item)
-    if (machines[0].id !== 'KX-07') throw Error('请将 KX-07 作为根路径的首台机体')
     const urls = new Set(['./index.html'])
+    const checks = path.join(stage, 'checks')
+    fs.mkdirSync(checks)
+    const report = { version: pkg.version, machines, sha256 }
+    if (lab) {
+      const {prepareLab} = await import('./assembly/package.mjs')
+      const {bytes, summary} = await prepareLab(checks)
+      const file = 'r03-' + sha(bytes).slice(0, 12) + '.js'
+      write(file, bytes)
+      report.assembly = {...summary, file}
+      const owner = builds.find(b => b.item.id === summary.id)
+      if (!owner) throw Error('缺少装配实验对应的机体 ' + summary.id)
+      owner.item.assembly = summary.revision
+      owner.assets.lab = './' + file
+    }
     for (const {item, assets} of builds) {
       if (urls.has(item.url)) throw Error('重复编号或入口冲突 ' + item.id)
       urls.add(item.url)
-      write(item.url.slice(2) || 'index.html', page(item, item.parts, assets, machines))
+      write(item.url.slice(2), page(item, item.parts, assets, machines))
     }
-    const report = { version: pkg.version, machines, sha256 }
+    buildHome(builds, report, write, sha)
     await testHangar(dist, report)
-    fs.mkdirSync(path.join(stage, 'checks'))
+    if (lab) {
+      const {packLab} = await import('./assembly/pack.mjs')
+      report.assembly.kit = packLab(checks)
+    }
     fs.writeFileSync(path.join(stage, 'checks/report.json'), JSON.stringify({...report, browserTest:true}, null, 2) + '\n')
     const latest = path.join(releases, 'latest')
     const old = fs.lstatSync(latest, {throwIfNoEntry:false})

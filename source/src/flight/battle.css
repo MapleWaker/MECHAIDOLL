@@ -1,7 +1,4 @@
-#battleOpen{position:absolute;top:5%;left:50%;transform:translateX(-50%);color:white;padding:10px 14px;font-size:13px;font-weight:600;border-radius:10px;background:#1b293e;box-shadow:0 3px 9px #12274424}
-#battleOpen:hover{background:#255fb0}
-#battleOpen svg{color:#6ef2ff}
-.in-motion #battleOpen,#flight .fitout,#flight .fight,#flight .health,#flight .resultScreen,#flight .keysBattle,
+#flight .fitout,#flight .fight,#flight .health,#flight .resultScreen,#flight .keysBattle,
 #flight:not(.combat) .touch :is([data-drive=attack],[data-drive=cycle],[data-drive=lock]),
 #flight.fitting>:not(.fitout,#model),#flight.combat :is(.marker,.notice,.guide,.course),#flight.finished>:not(.resultScreen,#model){display:none}
 #flight.fitting .fitout,#flight.combat :is(.fight,.health,.keysBattle){display:block}
@@ -101,7 +98,6 @@
 #flight .keysBattle span{display:none}
 #flight.combat.paused .fight,#flight.combat.paused .touch{display:none}
 @media(max-width:990px){
- #battleOpen{font-size:12px;padding:8px;gap:4px}
  #flight .unitStrip{width:51vw}
  #flight .config{width:42%;right:2%;padding:15px}
  #flight .unitTitle span{font-size:27px}
@@ -110,8 +106,7 @@
  #flight .fightGuide{display:none}
 }
 @media(max-width:700px){
- #battleOpen{top:3.4%;left:56%}
- #battleOpen svg,#flight .points{display:none}
+ #flight .points{display:none}
  #flight .matchStatus .points{display:none}
  #flight .matchStatus{padding:7px;gap:6px}
  #flight .matchStatus time{font-size:14px;padding:3px 6px;border:none;display:block}

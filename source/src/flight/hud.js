@@ -15,12 +15,9 @@ const up=svg('M6 17l6-6 6 6M6 11l6-6 6 6')
 const two=n=>String(n).padStart(2,'0')
 const clock=t=>two(Math.floor(t/60))+':'+two(Math.floor(t%60))+'.'+two(Math.floor(t*100)%100)
 const iconButton=(id,label,image)=>'<button id="'+id+'" title="'+label+'" aria-label="'+label+'">'+image+'</button>'
-export function interfaceFor(stage){
-  const combat=document.createElement('button')
-  combat.id='battleOpen'
-  combat.innerHTML=svg('M9 4H4v5M15 4h5v5M4 15v5h5m6 0h5v-5M12 9a3 3 0 1 0 .01 0')+'战斗试玩'
-  combat.title='选择机体，试飞、射击练习或 AI 对战'
-  stage.append(combat)
+export function interfaceFor(){
+  const combat=document.getElementById('battleOpen')
+  combat.hidden=false
   const panel=document.createElement('dialog')
   panel.id='flight'
   panel.setAttribute('aria-label',spec.name+'训练场')

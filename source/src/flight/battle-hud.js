@@ -23,8 +23,7 @@ export function battleHUD(panel,config,actions){
   const fleet=data?JSON.parse(data.textContent).filter(m=>machines[m.id]):[{...spec,image:imgs.iso}]
   const cards=fleet.map(m=>{
     const current=m.id===spec.id
-    const url=m.url==='./'?'./index.html':m.url
-    return '<a '+(current?'aria-current="true"':'href="'+url+'#battle"')+' data-unit="'+m.id+'"><img alt="" src="'+m.image+'"><span>'+m.name+'</span></a>'
+    return '<a '+(current?'aria-current="true"':'href="'+m.url+'#battle"')+' data-unit="'+m.id+'"><img alt="" src="'+m.image+'"><span>'+m.name+'</span></a>'
   }).join('')
   const machine=machines[spec.id]
   panel.insertAdjacentHTML('beforeend',`

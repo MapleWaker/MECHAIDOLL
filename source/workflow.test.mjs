@@ -5,6 +5,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { pathToFileURL } from 'node:url'
+import { chromium } from 'playwright'
+import { fonts } from './page.cjs'
 
 function fixture(t) {
   const src=import.meta.dirname
@@ -14,7 +17,7 @@ function fixture(t) {
   t.after(()=>fs.rmSync(dir,{force:true,recursive:true}))
   for(const f of ['LICENSE','ASSETS.md'])fs.copyFileSync(path.join(src,'..',f),path.join(dir,f))
   const tmp=path.join(dir,'source')
-  for (const f of ['package.json','app.css','index.html','build.cjs','page.cjs','generate.cjs','layout.mjs','mech.mjs','model-assets.mjs','smoke.cjs','hangar.mjs','test-hangar.mjs','templates','drawing','src']) {
+  for (const f of ['package.json','app.css','index.html','build.cjs','page.cjs','generate.cjs','layout.mjs','mech.mjs','model-assets.mjs','smoke.cjs','hangar.mjs','test-hangar.mjs','home','templates','drawing','src']) {
     fs.cpSync(path.join(src,f),path.join(tmp,f),{recursive:true,
       filter:p=>!/\.(png|log)$|embedded\.js$/.test(p)&&!p.endsWith('node_modules')})
   }
@@ -32,6 +35,44 @@ function fixture(t) {
   const write=(file,data)=>fs.writeFileSync(file,JSON.stringify(data))
   return {dir,run,read,write}
 }
+
+test('只有草稿时首页仍可选机、发起创作，资料中的标记按文字显示', async t => {
+  const {dir,read,write}=fixture(t)
+  const src=path.join(dir,'source')
+  const {buildHome}=await import(pathToFileURL(path.join(src,'home/build.mjs')))
+  const world=path.join(src,'templates/worlds/aureon.json')
+  write(world,{...read(world),theme:''})
+  const style=path.join(src,'templates/styles/facet.json')
+  const title='棱甲 <em>测试</em> & @flag'
+  write(style,{...read(style),name:title})
+  const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
+  const sha256={}
+  for(const font of fonts){
+    const bytes=fs.readFileSync(path.join(src,'node_modules/@fontsource',font+'.woff2'))
+    const file=path.basename(font)+'-'+sha(bytes).slice(0,12)+'.woff2'
+    fs.writeFileSync(path.join(dir,file),bytes)
+    sha256['dist/'+file]=sha(bytes)
+  }
+  const image='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg"/>')
+  const item={id:'QA-01',name:'样机',latin:'TEST',style:'facet',parts:30,height:160,image,url:'./qa-01.html'}
+  buildHome([{item,assets:{cover:image,logo:image}}],{version:'test',sha256},
+    (name,bytes)=>fs.writeFileSync(path.join(dir,name),bytes),sha)
+  const browser=await chromium.launch({channel:'chrome'})
+  t.after(()=>browser.close())
+  const tab=await browser.newPage({offline:true})
+  const errors=[]
+  tab.on('pageerror',e=>errors.push(e.message))
+  await tab.goto(pathToFileURL(path.join(dir,'index.html')).href)
+  assert.deepEqual(errors,[])
+  assert.equal(await tab.locator('.hero-label a').getAttribute('href'),item.url)
+  assert.equal(await tab.locator('.stylecard h2').textContent(),title)
+  assert.equal(await tab.locator('.storycard .corner b').textContent(),'00')
+  await tab.click('.storycard .slice')
+  await tab.click('[data-create="world"]')
+  assert.equal(await tab.locator('input[name=kind]:checked').inputValue(),'2')
+  assert.equal(await tab.locator('#uni option').count(),1)
+  assert.deepEqual(errors,[])
+})
 
 test('逐件检查材质、用途与安装链，兼容旧式零件编号', t => {
   const {dir,run,read,write}=fixture(t)

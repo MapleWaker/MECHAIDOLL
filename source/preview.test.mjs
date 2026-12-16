@@ -1,0 +1,82 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { once } from 'node:events'
+import { chromium } from 'playwright'
+import { page } from './page.cjs'
+import { fleet, previewServer } from './preview.mjs'
+
+test('机库合并同风格的机体，装配入口只跟随所属机体', async t => {
+  const browser = await chromium.launch({channel:'chrome'})
+  t.after(() => browser.close())
+  const tab = await browser.newPage({offline:true})
+  const machine = (id, style, styleName) => ({
+    id, style, styleName, name:'样机', latin:'TEST', height:160, parts:30,
+    image:'data:,', url:'./' + id.toLowerCase() + '.html'
+  })
+  const first = machine('QA-01','facet','棱甲')
+  const second = machine('QA-02','custom','陶瓷 <A> @test')
+  const list = [first, second, machine('QA-03','facet','棱甲'), machine('QA-04')]
+  const render = () => tab.setContent(page(first, first.parts, null, list))
+  await render()
+  assert.equal(await tab.locator('#assemblyOpen').count(), 0)
+  assert.deepEqual(await tab.locator('.hangar-group').evaluateAll(groups => groups.map(group => [
+    group.querySelector('h3').textContent,
+    ...Array.from(group.querySelectorAll('.bay'), card => card.dataset.machine)
+  ])), [
+    ['棱甲 FACET','QA-01','QA-03'], ['陶瓷 <A> @test CUSTOM','QA-02'], ['未分类','QA-04']
+  ])
+  second.assembly = 'R01'
+  second.world = 'testing'
+  second.worldProfile = {id:'testing', name:'星海 <A> @test', premise:'</script><p>'}
+  await render()
+  assert.deepEqual(JSON.parse(await tab.locator('#hangarData').textContent()), JSON.parse(JSON.stringify(list)))
+  assert.equal(await tab.locator('#assemblyOpen').count(), 1)
+  assert.equal(await tab.locator('[data-machine="QA-02"] #assemblyOpen').getAttribute('href'), './qa-02.html?assembly=R01')
+  assert.equal(await tab.locator('.bay-world').count(),1)
+  assert.equal(await tab.locator('.bay-world').getAttribute('data-world'),'testing')
+  assert.equal((await tab.locator('.bay-world').textContent()).trim(),second.worldProfile.name)
+})
+
+test('同一个机库地址跟随核验通过的合站，只提供清单内的静态文件', async t => {
+  const artifacts = path.resolve(import.meta.dirname, '../artifacts')
+  fs.mkdirSync(artifacts, {recursive:true})
+  const dir = fs.mkdtempSync(path.join(artifacts, '.preview-'))
+  const server = previewServer(dir)
+  t.after(() => {
+    server.close()
+    fs.rmSync(dir, {recursive:true, force:true})
+  })
+  function publish(name, ids = fleet, browserTest = true) {
+    const release = path.join(dir, name)
+    const dist = path.join(release, 'dist')
+    fs.mkdirSync(dist, {recursive:true})
+    fs.mkdirSync(path.join(release, 'checks'))
+    fs.writeFileSync(path.join(dist, 'index.html'), name)
+    fs.writeFileSync(path.join(dist, 'draft.html'), 'draft')
+    fs.symlinkSync('index.html', path.join(dist, 'link.html'))
+    const machines = ids.map(id => ({id}))
+    const sha256 = {'dist/index.html':'fixture', 'dist/link.html':'fixture'}
+    fs.writeFileSync(path.join(release, 'checks/report.json'), JSON.stringify({machines, browserTest, sha256}))
+    fs.symlinkSync(name, path.join(dir, 'next'), 'dir')
+    fs.renameSync(path.join(dir, 'next'), path.join(dir, 'latest'))
+  }
+  await once(server.listen(0, '127.0.0.1'), 'listening')
+  const get = (file = '', method = 'GET') => fetch(`http://127.0.0.1:${server.address().port}/${file}`, {method})
+  publish('first')
+  const home = await get('?test=1')
+  assert.equal(home.headers.get('cache-control'), 'no-store')
+  assert.equal(await home.text(), 'first')
+  for (const file of ['draft.html', 'link.html', 'checks/report.json', '..%2findex.html']) {
+    assert.equal((await get(file)).status, 404)
+  }
+  assert.equal((await get('', 'POST')).status, 405)
+  publish('single', ['KX-07'])
+  assert.equal((await get()).status, 503)
+  publish('unchecked', fleet, false)
+  assert.equal((await get()).status, 503)
+  publish('second', [...fleet, 'QA-02'])
+  assert.equal((await get('', 'HEAD')).headers.get('x-mechaidoll-release'), 'second')
+  assert.equal(await (await get('index.html')).text(), 'second')
+})
