@@ -440,7 +440,7 @@ body:not(.in-motion) .motion-only,.in-motion :is(.mobile,.panel,.hints):not(.mot
 #bar #motionPlay{background:var(--hot);color:white;border-radius:50%;width:34px;height:34px}
 #bar #motionPlay:hover{background:var(--hotdark)}
 #motionPlay svg{fill:currentColor;padding:2px}
-#motionPlay[aria-label="播放"] .lucide-pause,#motionPlay[aria-label="暂停"] .lucide-play{display:none}
+#motionPlay:not([data-playing]) .lucide-pause,#motionPlay[data-playing] .lucide-play{display:none}
 #motionStamp{font:12px var(--mono);min-width:51px;text-align:center;font-variant-numeric:tabular-nums}
 #motionTime,#mechanismValue,:is(#jointAxes,#fineAxes) input{height:26px;border-radius:0;margin:0;background-size:100% 5px;background-repeat:no-repeat;background-position:center;touch-action:none}
 #motionTime{width:clamp(92px,10vw,175px)}
@@ -705,6 +705,71 @@ body:not(.driving) .drive-only,.driving :is(.transport,.motion-only.hints,#touch
  .driving #bar :is(#minus,#plus),.driving #telemetry svg{display:none}
 }
 
+/* The language control stays outside the three catalog sections. */
+#language{font:600 12px var(--font);height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px}
+#language:hover,#language:focus-visible{color:var(--hotdark);border-color:var(--hot)}
+.brandBlock{gap:clamp(5px,.75vw,14px)}
+html:lang(en) .partselect,html:lang(en) #mount{white-space:normal;text-align:left;line-height:1.2}
+html:lang(en) .item{height:auto;min-height:36px;gap:3px}
+html:lang(en) .item .partselect{gap:6px;min-height:36px;padding-block:4px}
+html:lang(en) .item small,html:lang(en) .partselect b{flex-shrink:0}
+html:lang(en) .about-cover p{max-width:58%;font-size:15px}
+html:lang(en) .hero>span:first-of-type{font:500 10px var(--mono);letter-spacing:1px}
+html:lang(en) .mrow button.main{gap:5px}
+html:lang(en) .sectiontitle{gap:4px}
+html:lang(en) #materialName{text-align:right;line-height:1.3}
+html:lang(en) .partname{line-height:1.25}
+@media(max-width:1350px){
+ html:lang(en) .platformNav svg,html:lang(en) .switch button svg{display:none}
+ html:lang(en) .platformNav :is(a,button),html:lang(en) .switch button{padding-inline:6px}
+}
+@media(max-width:1160px){
+ html:lang(en) .actions svg{display:none}
+ html:lang(en) .actions :is(.outline,.primary){padding-inline:6px}
+}
+@media(min-width:676px) and (max-width:1040px), (max-width:510px){
+ .brandBlock{gap:4px}
+ #language{font-size:11px;padding:0 5px}
+ html:lang(en) .platformNav :is(a,button),html:lang(en) .switch button{padding-inline:4px;font-size:12px}
+}
+@media(min-width:676px) and (max-width:930px), (max-width:430px){
+ html:lang(en) .brand,html:lang(en) .brand span{font-size:0;letter-spacing:0}
+ html:lang(en) .byline{display:none}
+ html:lang(en) #aboutOpen{min-height:32px}
+}
+@media(min-width:676px) and (max-width:810px), (max-width:380px){
+ .brand,.brand span{font-size:0;letter-spacing:0}
+ .byline{display:none}
+ #aboutOpen{min-height:32px}
+ .platformNav :is(a,button){padding-inline:4px}
+}
+@media(min-width:676px) and (max-width:815px), (max-width:510px){
+ html:lang(en) .switch button,html:lang(en) .actions :is(.outline,.primary){font-size:11px;padding-inline:4px}
+ html:lang(en) #blueprints span,html:lang(en) #machineAssembly span,html:lang(en) #export span{display:none}
+ html:lang(en) .actions :is(#blueprints,#machineAssembly,#export)>svg:first-child{display:block;width:16px}
+ html:lang(en) .actions :is(#blueprints,#machineAssembly,#export){width:32px;justify-content:center}
+}
+@media(max-width:355px){
+ html:lang(en) .switch button{font-size:10px;padding-inline:2px}
+ html:lang(en) .actions :is(#blueprints,#machineAssembly,#export){width:26px}
+}
+@media(max-width:420px){
+ html:lang(en) .mobile.motion-only :is(#showClips,#showJoints){min-width:0;flex:1;padding:0 4px;gap:3px;font-size:12px}
+ html:lang(en) .mobile.motion-only :is(#showClips,#showJoints) svg:first-child{display:none}
+}
+html:lang(en) #jointPick{font-size:12px;padding-inline:5px}
+html:lang(en) #mirror svg{display:none}
+html:lang(en) #mirror{padding-inline:6px}
+@media(max-width:355px){
+ html:lang(en) .decomp{gap:4px;font-size:11px}
+ html:lang(en) .decomp input{width:50px}
+ html:lang(en) #bar{gap:0;padding-inline:6px}
+}
+@media(min-width:1351px) and (max-width:1540px){
+ html:lang(en) header:has(#machineAssembly) .platformNav svg{display:none}
+ html:lang(en) header:has(#machineAssembly) :is(.platformNav,.switch) :is(a,button){padding-inline:6px}
+}
+
 #flight{--gap:clamp(16px,2.3vw,44px);--navy:#0e2037e8;--blue:#68efff;width:100%;height:100%;max-width:none;max-height:none;border-radius:0;background:#94bfdf;color:white;user-select:none;touch-action:none;overflow:hidden;outline:none}
 #flight::backdrop{background:#213346;backdrop-filter:none}
 #flight #model{pointer-events:none}
@@ -796,6 +861,11 @@ body:not(.driving) .drive-only,.driving :is(.transport,.motion-only.hints,#touch
  #flight .stick{width:90px;height:90px;bottom:15px}
  #flight .radar{top:76px;width:70px}
  #flight .pauseMenu>div{padding:15px 20px}
+}
+html:lang(en) #flight .speed strong{padding-inline:5px}
+@media(max-width:1090px){
+ html:lang(en) #flight .guide{gap:4px;font-size:11px}
+ html:lang(en) #flight .guide kbd{font-size:11px;margin-left:3px}
 }
 
 #flight .fitout,#flight .fight,#flight .health,#flight .resultScreen,#flight .keysBattle,
@@ -1000,4 +1070,18 @@ body:not(.driving) .drive-only,.driving :is(.transport,.motion-only.hints,#touch
  #flight .variants button{font-size:11px}
  #flight .variants button small{font-size:9px}
  #flight .dispatch button{font-size:12px}
+}
+/* Keep the loadout usable when the English labels share a narrow landscape panel. */
+html:lang(en) #flight .unitTitle{flex-wrap:wrap;row-gap:4px}
+html:lang(en) #flight .unitTitle strong{font-size:clamp(15px,1.9vw,21px)}
+html:lang(en) #flight .dispatch button{white-space:normal;line-height:1.2}
+html:lang(en) #flight .dispatch #playRange{flex:1.45}
+html:lang(en) #flight .track:is(.focused,.incoming) :is(span,i){width:max(112px,var(--size))}
+html:lang(en) #flight .track:is(.focused,.incoming) i{margin-left:min(-56px,calc(var(--size) / -2))}
+@media(max-width:760px) and (orientation:landscape){
+ html:lang(en) #flight .config{padding-inline:9px}
+ html:lang(en) #flight .unitTitle i{display:none}
+ html:lang(en) #flight .dispatch button{font-size:12px}
+ html:lang(en) #flight .dispatch #playMatch{flex:1;flex-direction:column;gap:2px}
+ html:lang(en) #flight .variants{gap:4px}
 }
