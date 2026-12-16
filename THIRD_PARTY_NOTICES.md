@@ -23,6 +23,8 @@ MECHAIDOLL 的自有代码（含机体建模脚本）、配置、技能、提示
 
 红隼的 GLB、CSV、基准图、`source/assets/` 组件缩略图和 `source/fallback.png` 由模型导出。构建时会将机体设定图写入静态站并嵌入离线文件。作者已确认上述素材的再分发权限，具体范围见[机体资产许可](ASSETS.md)。生成工具名称只记录来源。
 
+[R03 实体装配实验](source/assembly/README.md)沿用 vv4k3r 的 KX-07 红隼及其 96 个编号。Codex 根据本仓库内的 R03 分件对照重建骨架、配合面、壳件与试动，从同一批网格生成图纸及分件包。机体衍生素材沿用 [CC BY 4.0](ASSETS.md)，保留原作署名和改动说明。
+
 ## AY-05 实机演示
 
 [完整视频](models/AY-05/AY-05-demo.mp4)和[动态预览](models/AY-05/AY-05-preview.webp)署名 vv4k3r，按 [CC BY 4.0](ASSETS.md) 分发。视频在 Chrome 中通过脚本操作本仓库构建的 AY-05 岚翎，剪辑了拆装、涂装、羽翼联动和穿环训练。声音来自工坊内置音效。动态预览节选自同一次录制，部分片段加速并移除声音。
@@ -51,7 +53,11 @@ Three.js r180 的 [Earcut 实现](https://github.com/mrdoob/three.js/blob/r180/s
 | esbuild | 0.28.2 | MIT |
 | @resvg/resvg-js | 2.6.2 | MPL-2.0 |
 | playwright | 1.66.0 | Apache-2.0 |
+| manifold-3d，仅 R03 的实体运算与检查 | 4.0.0 | Apache-2.0 |
+| fflate，来自 Three.js 的 `examples/jsm/libs`，仅本地压缩及回读分件 | 0.8.2 | MIT |
 | jpeg-js | 0.4.4 | BSD-3-Clause |
 | pngjs | 7.0.0 | MIT |
 
 完整依赖树见[主工程锁文件](source/package-lock.json)和[轮廓对照工具锁文件](source/compare/package-lock.json)。升级时同步复核版本、许可原文和两个构建目标中的声明。
+
+可选的 [R03 装配手册](source/assembly/handbook.py)在本机使用 ReportLab（验收版本 4.4.10，BSD）排版，使用 pypdf（6.21.4，BSD-3-Clause）回读。手册嵌入排版所需的字形子集，本机验收使用系统黑体和 Menlo。仓库不分发这两个 Python 包或系统字体文件。
