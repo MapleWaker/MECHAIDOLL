@@ -12,7 +12,7 @@ MECHAIDOLL is an **open-source platform for creating original mecha** by <a href
 
 Styles and worlds can each stand on their own. You can share a setting before building its first machine, or reuse a visual style across several stories.
 
-**[Open the published hangar](https://maplewaker.github.io/MECHAIDOLL/)** · Select **机库** to switch models, or [watch Galeplume spread its wings](https://maplewaker.github.io/MECHAIDOLL/ay-05.html#motion?clip=fly).
+**[Open MECHAIDOLL](https://maplewaker.github.io/MECHAIDOLL/)** · [Choose a mecha](https://maplewaker.github.io/MECHAIDOLL/#hangar) to open its workbench, [try Kestrel’s R03 assembly experiment](https://maplewaker.github.io/MECHAIDOLL/kx-07.html?assembly=R03), or [watch Galeplume spread its wings](https://maplewaker.github.io/MECHAIDOLL/ay-05.html#motion?clip=fly).
 
 **We want mecha to do for 3D games what pixel art does for 2D games.**
 

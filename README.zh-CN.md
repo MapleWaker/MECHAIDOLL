@@ -12,7 +12,7 @@ MECHAIDOLL 机偶工坊是 <a href="https://www.maplewaker.com/"><img src="sourc
 
 风格和世界观都可以独立创作、导出和分享。比如《天冕纪元》可以先有故事，再有第一台机体。「天冕」则是一套造型规则，也可以用在其他故事里。
 
-**[在线体验已发布的机库](https://maplewaker.github.io/MECHAIDOLL/)** · 点击左上角「机库」切换机体，或直接[观看岚翎展翼](https://maplewaker.github.io/MECHAIDOLL/ay-05.html#motion?clip=fly)。
+**[打开机偶工坊首页](https://maplewaker.github.io/MECHAIDOLL/)** · 在[机库](https://maplewaker.github.io/MECHAIDOLL/#hangar)选中机体进入工作台，也可直接体验[红隼实体装配实验 R03](https://maplewaker.github.io/MECHAIDOLL/kx-07.html?assembly=R03)或[观看岚翎展翼](https://maplewaker.github.io/MECHAIDOLL/ay-05.html#motion?clip=fly)。
 
 **我们希望机甲之于 3D 游戏，就像像素画之于 2D 游戏。**
 

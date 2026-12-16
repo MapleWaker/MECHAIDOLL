@@ -1,6 +1,6 @@
 {
   "name": "mechaidoll",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "MECHAIDOLL · 机偶工坊是枫唤 MapleWaker 的开源原创机甲创作平台，支持 AI 辅助设计、造型风格、世界观和参数化三维机体。",
   "scripts": {
