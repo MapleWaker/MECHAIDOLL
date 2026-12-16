@@ -68,6 +68,9 @@ main{position:relative;height:calc(100% - var(--top));overflow:hidden;isolation:
 #label text{font-size:12px;font-weight:600;fill:var(--ink)}
 #label #annoId{font-family:var(--mono);font-size:11px;fill:var(--hotdark)}
 .hero{position:absolute;left:5%;top:5.3%;color:#292f38;white-space:nowrap}
+.model-codes{display:flex;align-items:center;flex-wrap:wrap;gap:3px 12px;max-width:100%}
+.work-number{font:500 12px/1.35 var(--mono);color:#576475;white-space:normal;overflow-wrap:anywhere}
+.hero .model-codes{min-width:min-content;max-width:176px}
 .kicker{gap:3px;color:var(--hot);font:600 16px Space;letter-spacing:1.6px}
 .kicker b{background:var(--hot);height:13px;width:5px;display:inline-block;transform:skew(-23deg)}
 .kicker b:last-child{margin-right:5px}
@@ -217,6 +220,7 @@ dialog::backdrop{background:#1e253553;backdrop-filter:blur(4px)}
 }
 @media(max-width:675px){
  :root{--top:105px;--gutter:12px}
+ .hero .model-codes{max-width:120px}
  .hero{top:3.6%}.axis{top:2.5%;width:64px}.kicker{font-size:12px}.kicker b{width:4px;height:10px}h1{font-size:30px;margin-bottom:3px}.hero>span{font-size:9px}
  #stage:before,#stage:after{display:none}
  .dock{bottom:74px}#bar{height:45px;gap:2px}.decomp svg{display:none}input[type=range]{width:clamp(52px,18vw,97px)}
@@ -411,8 +415,13 @@ dialog::backdrop{background:#1e253553;backdrop-filter:blur(4px)}
 #aboutTitle i{color:var(--hot)}
 #aboutTitle small{font:500 12px var(--mono);color:#555b62;letter-spacing:0}
 .about-cover p{margin:30px 0 0;font:600 17px/1.7 'Songti SC','Noto Serif CJK SC',serif}
+.about-machine{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0;padding:14px clamp(18px,4vw,32px);border-bottom:1px solid var(--line);font-size:13px;color:#59636e}
+.about-machine dd{margin:0;font:500 13px/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere}
 .about-platform{margin:0;padding:18px clamp(18px,4vw,32px);color:#505b6a;font-size:14px;line-height:1.75;border-bottom:1px solid var(--line)}
 .about-platform strong{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.about-source{display:flex;align-items:center;gap:6px;padding:14px clamp(18px,4vw,32px);color:var(--ink);font-size:13px;text-decoration:none;border-bottom:1px solid var(--line)}
+.about-source:hover{text-decoration:underline;text-underline-offset:4px}
+.about-source svg{width:15px;height:15px}
 .about-org{display:flex;align-items:center;gap:12px;padding:18px 32px;font:600 17px var(--font)}
 .about-org .maple{width:40px;height:40px}
 .about-org small{display:block;font:12px var(--font);color:#59636e;margin-bottom:2px}
