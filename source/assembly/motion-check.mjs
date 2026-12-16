@@ -1,4 +1,4 @@
-import {kestrel} from './model.mjs'
+import {gyrfalcon} from './model.mjs'
 import {plan} from './sweep.mjs'
 import {jointAngles,transforms} from './kinematics.js'
 import {nearby,overlap} from './probe.mjs'
@@ -33,7 +33,7 @@ export function exercise(parts,pose,steps=8,path){
   return Object.fromEntries(hits)
 }
 if(import.meta.main){
-  const {ordered}=plan(kestrel())
+  const {ordered}=plan(gyrfalcon())
   for(const p of ordered.filter(p=>p.joint)){
     if(process.argv[2]&&!process.argv.slice(2).includes(p.id))continue
     for(const angle of [p.joint.min,p.joint.max])if(angle) {

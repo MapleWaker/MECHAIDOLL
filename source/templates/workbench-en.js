@@ -3,6 +3,7 @@ import {displayStyle,displayWorld} from './catalog-en.js'
 
 const controls={
   '关于 MECHAIDOLL 机偶工坊 · 枫唤 MapleWaker':'About MECHAIDOLL by MapleWaker','关于机偶工坊':'About MECHAIDOLL',
+  '机体 ID':'Model ID',作品号:'Work number',源自:'Derived from',
   创作平台:'Explore',首页:'Home',机库:'Hangar',风格:'Styles',世界观:'Worlds',
   组装视图:'Assembled view',拆解视图:'Exploded view',动作试玩:'Motion',战斗试玩:'Battle',
   组装:'Assembled',拆解:'Exploded',视图:'',动作:'Motion',战斗:'Battle',试玩:'',
@@ -41,7 +42,7 @@ export function workbenchLanguage(spec) {
     ['可旋转的 '+id+' '+name+'三维模型']:'Interactive 3D model of '+id+' '+latin,
     [name+'建模基准图']:latin+' reference drawing'
   })
-  document.querySelector('.hero>span').textContent='MODEL HEIGHT'
+  document.querySelector('.hero>span').textContent='HEIGHT'
   const assembly=document.getElementById('machineAssembly')
   if(assembly){
     assembly.title=latin+' assembly · '+new URL(assembly.href).searchParams.get('assembly')

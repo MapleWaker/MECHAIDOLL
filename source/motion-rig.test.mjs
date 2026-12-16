@@ -10,7 +10,7 @@ const original=parts.map(p=>p.position.clone())
 const rig=createRig(parts)
 const near=(a,b,label)=>assert.ok(Math.abs(a-b)<1e-5, label+' '+a+' ≠ '+b)
 
-test('红隼的 96 组零件均有关节归属，循环摆动后仍能精确回到装配位',()=>{
+test('白隼的 96 组零件均有关节归属，循环摆动后仍能精确回到装配位',()=>{
   assert.equal(parts.length,96)
   assert.deepEqual(new Set(parts.map(rig.jointFor)),new Set(Object.keys(joints)))
   for(let i=0;i<40;i++)rig.apply(clips.run.sample(i/40))

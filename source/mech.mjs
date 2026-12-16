@@ -3,6 +3,8 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import {stock,issueId,assignCredit,checkIdentity,identifyNew,listCatalog,resolveId} from './catalog.mjs'
+import {isMachineId,workNumber} from './templates/identity.mjs'
 import { modelAssets } from './model-assets.mjs'
 import {defaultStyle,getStyle,promptFor,styleCommand,styleHelp,validateProfile} from './templates/styles.mjs'
 import {canonicalStyleId,normalizeBuiltinStyle} from './templates/profiles.mjs'
@@ -12,30 +14,34 @@ import {requireWorldId} from './templates/world-profile.mjs'
 const source = path.dirname(fileURLToPath(import.meta.url))
 const root = path.dirname(source)
 const studyRoot = path.join(root,'local-study')
-const stock = 'KX-07'
 const read = file => fs.readFileSync(file, 'utf8')
 const json = file => JSON.parse(read(file))
 const put = (file, obj) => fs.writeFileSync(file, JSON.stringify(obj,null,2)+'\n')
 const sha = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 const help = `在项目根目录运行
-  node source/mech.mjs prompt ML-02 苍鹭 HERON 180 [--style facet] [--world aureon]
-  node source/mech.mjs new ML-02 苍鹭 HERON 180 [--style facet] [--world aureon]
+  node source/mech.mjs id
+  node source/mech.mjs catalog [ID 或作者/序号]
+  node source/mech.mjs credit <ID> <作者> [序号]
+  node source/mech.mjs prompt <ID> 苍鹭 HERON 180 [--style facet] [--world aureon] [--author 作者] [--serial 序号] [--from 来源ID]
+  node source/mech.mjs new <ID> 苍鹭 HERON 180 [选项同 prompt]
 ${styleHelp}
 ${worldHelp}
   node source/mech.mjs check ML-02
   node source/mech.mjs build ML-02 [--test] [--compare]
-  node source/mech.mjs build KX-07 --test
+  node source/mech.mjs build V4-001 --test
   node source/mech.mjs study
   node source/mech.mjs study new QA-02 练习 SAMPLE 160
   node source/mech.mjs study check QA-02
   node source/mech.mjs study build QA-02 [--test] [--compare]
 study 生成本地草绘台。study new/check/build 仅使用 local-study，学习成果不能合站。
+id 只生成机体 ID，不创建文件。作者作品号可在投稿前用 credit 补齐。
 prompt 只输出提示词草稿。向用户展示概念图，等用户确认后再用 new 创建机体目录和草模。
 check 核对草模与布局。build 在本地生成整套交付文件。
 --test 用 Chrome 测试网页。--compare 要求概念原图、标定坐标和 compare 依赖。`
 
 function validate(spec,id) {
   if (id!==spec.id) throw Error('目录名与 machine.json 中的 id 不一致')
+  checkIdentity(spec)
   if (Object.hasOwn(spec,'world')) requireWorldId(spec.world)
   if (typeof spec.name!=='string'||!/^[\p{Script=Han}A-Za-z0-9·]{1,6}$/u.test(spec.name)) throw Error('名称应为 1 至 6 个汉字、字母、数字或间隔号')
   if (typeof spec.latin!=='string'||!/^[A-Z][A-Z0-9-]{0,13}$/.test(spec.latin)) throw Error('英文名用 1 至 14 位大写字母、数字和短横线，以字母开头')
@@ -53,9 +59,10 @@ function directory(dir) {
 }
 function startMachine(cmd, dir, id, args, local) {
   const options=new Map()
+  const allowed=local?['--style','--world']:['--style','--world','--author','--serial','--from']
   while(args.length>2 && args.at(-2).startsWith('--')){
     const [key,value]=args.splice(-2)
-    if(!['--style','--world'].includes(key)||options.has(key)||!value||value.startsWith('--')) throw Error(help)
+    if(!allowed.includes(key)||options.has(key)||!value||value.startsWith('--')) throw Error(help)
     options.set(key,value)
   }
   const style=canonicalStyleId(options.get('--style')??defaultStyle)
@@ -63,8 +70,9 @@ function startMachine(cmd, dir, id, args, local) {
   if (args.length<2||args.length>3) throw Error(help)
   const spec={id,name,latin,style,height:Number(mm),selection:'A01',requireDesign:true,palette:{orange:{name:'信号橙',hex:'#ff7029'}}}
   if (local) spec.localOnly=true
-  validate(spec,id)
   if (id===stock||fs.existsSync(dir)) throw Error('编号已存在，保留原机体 '+id)
+  if (!local) identifyNew(spec,options)
+  validate(spec,id)
   const profile=getStyle(style)
   const world=options.has('--world')?getWorld(options.get('--world')):null
   if(world) spec.world=world.id
@@ -77,6 +85,7 @@ function startMachine(cmd, dir, id, args, local) {
   fs.copyFileSync(path.join(source,'templates/geometry.js'),path.join(dir,'geometry.js'))
   put(path.join(dir,'style.json'),profile)
   if(world) put(path.join(dir,'world.json'),world)
+  if (spec.author) console.log('作品号',workNumber(spec))
   console.log('造型风格',profile.name,'('+profile.id+')')
   fs.writeFileSync(path.join(dir,'prompt.txt'),brief)
   if(local) return console.log('仅本地学习，已创建草模 '+path.relative(root,dir)+'。编辑 geometry.js 后执行 node source/mech.mjs study build '+id+' --test')
@@ -273,6 +282,9 @@ function deliver(stage,src,spec,{report,expected},flags,profile,world) {
   }
   put(path.join(checks,'report.json'),report)
   fs.rmSync(src,{recursive:true})
+}
+
+function saveBuild(stage,spec) {
   const releases=path.join(path.dirname(stage),spec.id)
   directory(releases)
   const name=new Date().toISOString().replace(/[:.]/g,'-')
@@ -286,8 +298,20 @@ function deliver(stage,src,spec,{report,expected},flags,profile,world) {
   console.log('核验通过，文件在 '+path.relative(root,latest)+'/  ('+name+')')
 }
 
-async function main([cmd,id,...args]) {
+// Pages consumes fresh files before cleanup, without changing any local preview pointer.
+export function buildPageModel(id,consume) {
+  return main(['build',id],consume)
+}
+
+async function main([cmd,id,...args],consume) {
   if (!cmd||cmd==='--help') return console.log(help)
+  if (cmd==='id' && id===undefined) return console.log(issueId())
+  if (cmd==='catalog' && !args.length) return listCatalog(id)
+  if (cmd==='credit' && isMachineId(id) && (args.length===1 || args.length===2)) {
+    return console.log(assignCredit(id,...args),id)
+  }
+  if (['id','catalog','credit'].includes(cmd)) throw Error(help)
+  if (cmd==='check'||cmd==='build') id=resolveId(id)
   if (cmd==='style') return styleCommand(id===undefined?[]:[id,...args])
   if (cmd==='world') return worldCommand(id===undefined?[]:[id,...args])
   const local=cmd==='study'
@@ -302,7 +326,7 @@ async function main([cmd,id,...args]) {
     cmd=id
     id=args.shift()
   }
-  if (!id||!/^[A-Z][A-Z0-9-]{1,9}$/.test(id)) throw Error('机体编号用 2 至 10 位大写字母、数字或短横线，以字母开头')
+  if (!isMachineId(id)) throw Error('机体编号用 2 至 10 位大写字母、数字或短横线，以字母开头')
   const base=local?studyRoot:root
   if (local && (id===stock||fs.existsSync(path.join(root,'models',id)))) throw Error('已有正式机体使用该编号 '+id)
   if (!local && fs.existsSync(path.join(studyRoot,'models',id))) throw Error('仅本地学习，请使用 study 命令 '+id)
@@ -331,9 +355,13 @@ async function main([cmd,id,...args]) {
   try {
     const src=prepare(dir,stage,spec,flags.has('--compare'),world)
     const checked=await inspect(src,dir,spec)
-    if (cmd==='build') deliver(stage,src,spec,checked,flags,profile,world)
+    if (cmd==='build') {
+      deliver(stage,src,spec,checked,flags,profile,world)
+      if (consume) return await consume(stage)
+      saveBuild(stage,spec)
+    }
   } finally {
     fs.rmSync(stage,{recursive:true,force:true})
   }
 }
-main(process.argv.slice(2)).catch(e=>{ console.error(e.message); process.exitCode=1 })
+if (import.meta.main) main(process.argv.slice(2)).catch(e=>{ console.error(e.message); process.exitCode=1 })

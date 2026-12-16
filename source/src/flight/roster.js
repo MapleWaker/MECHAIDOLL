@@ -1,9 +1,9 @@
 // These are game balance values. They never change the assembled machine.
 export const machines={
-  'AY-05':{role:'空中机动',trait:'空中消耗更低，适合长时间悬停',hp:105,speed:52,lift:20,air:.59,slot:0},
-  'KX-07':{role:'均衡突击',trait:'远程装备回充时间缩短 25%',hp:130,speed:48,lift:17,reload:.75,slot:0},
-  'DS-02':{role:'重装巡航',trait:'双推进器持续推进消耗降低 40%',hp:160,speed:41,lift:15,drain:.6,slot:1},
-  'SF-06':{role:'高速游击',trait:'推进极速最高，脉冲弹匣容量增加 50%',hp:95,speed:58,lift:19,clip:1.5,slot:1}
+  'V4-003':{role:'空中机动',trait:'空中消耗更低，适合长时间悬停',hp:105,speed:52,lift:20,air:.59,slot:0},
+  'V4-001':{role:'均衡突击',trait:'远程装备回充时间缩短 25%',hp:130,speed:48,lift:17,reload:.75,slot:0},
+  'V4-002':{role:'重装巡航',trait:'双推进器持续推进消耗降低 40%',hp:160,speed:41,lift:15,drain:.6,slot:1},
+  'V4-004':{role:'高速游击',trait:'推进极速最高，脉冲弹匣容量增加 50%',hp:95,speed:58,lift:19,clip:1.5,slot:1}
 }
 export const gear=[
   {name:'弧光束',description:'瞬发单束 · 适合远距离点射',cooldown:.38,damage:37,capacity:6,reload:1.35,range:130},

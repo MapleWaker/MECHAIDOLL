@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
+import { workNumber } from './templates/identity.mjs'
 
 async function verifyFiles(page, sha256) {
   const hashes = await page.evaluate(async files => {
@@ -79,10 +80,12 @@ async function check(browser, dist, {machines, sha256, assembly}, base, screensh
         assert.equal(await card.locator('#assemblyOpen').getAttribute('href'), item.url + '?assembly=' + assembly.revision)
       }
       assert.equal(await card.locator('.bay-id').textContent(), item.id)
+      const number = workNumber(item)
+      assert.deepEqual(await card.locator('.work-number').allTextContents(), number ? [number] : [])
       assert.equal(await card.locator('.bay-world').count(),item.world?1:0)
       assert.ok(await card.evaluate(el => {
         const bounds = el.getBoundingClientRect()
-        return [...el.querySelectorAll('.bay-id,strong,.bay-meta,.bay-select,.bay-assembly,.bay-world')].every(label => {
+        return [...el.querySelectorAll('.bay-id,.work-number,strong,.bay-meta,.bay-select,.bay-assembly,.bay-world')].every(label => {
           const box = label.getBoundingClientRect()
           return box.height > 0 && box.top >= bounds.top && box.bottom <= bounds.bottom &&
             box.left >= bounds.left && box.right <= bounds.right
@@ -154,13 +157,13 @@ async function check(browser, dist, {machines, sha256, assembly}, base, screensh
     return view
   }
   // Desktop follows old bookmarks first. Mobile starts with an empty visit history.
-  const kestrel = machines.find(m=>m.id==='KX-07')
-  const returning = !mobile && kestrel?.motion
+  const gyrfalcon = machines.find(m=>m.id==='V4-001')
+  const returning = !mobile && gyrfalcon?.motion
   if (returning) {
     for (const [hash,selector] of [['#motion?clip=walk','#motionOpen[aria-pressed=true]'],
         ['#battle','#flight[open] #playMatch'],['#flight','#flight[open] #model']]) {
       await page.goto(new URL(hash,root).href)
-      await page.waitForURL(new URL(kestrel.url+hash,root).href)
+      await page.waitForURL(new URL(gyrfalcon.url+hash,root).href)
       await page.locator(selector).waitFor()
       await page.waitForLoadState('networkidle')
     }
@@ -170,7 +173,7 @@ async function check(browser, dist, {machines, sha256, assembly}, base, screensh
   assert.equal(page.url(), root.href)
   assert.equal(await text('main h1'),'机偶工坊')
   assert.equal(await page.locator('#model,#hangarData').count(),0)
-  if (returning) assert.equal(await page.locator('.resume').getAttribute('href'),kestrel.url)
+  if (returning) assert.equal(await page.locator('.resume').getAttribute('href'),gyrfalcon.url)
   else assert.equal(await page.locator('.resume').count(),0)
   assert.deepEqual(await page.locator('nav a').allInnerTexts(),['首页','机库','风格','世界观'])
   assert.equal(Number(await text('.feature .corner b')),machines.length)
@@ -202,8 +205,10 @@ async function check(browser, dist, {machines, sha256, assembly}, base, screensh
   }
   await page.selectOption('#sty','facet')
   await page.fill('#idea','勘察礁石的轻型机甲')
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.copied=value}}}))
   await tap('form [type="submit"]')
   const brief=await page.inputValue('#out')
+  assert.equal(await page.evaluate(()=>window.copied),brief)
   assert.match(brief,/\$mechaidoll.*勘察礁石.*\n.*facet/)
   if (worldID) assert.ok(brief.includes('（'+worldID+'）'))
   await tap('#close')
@@ -229,6 +234,9 @@ async function check(browser, dist, {machines, sha256, assembly}, base, screensh
     if (i) await go(machines[i-1], m)
     assert.equal(await text('.kicker'), m.id)
     assert.equal(await text('.hero h1'), m.latin)
+    const number = workNumber(m)
+    assert.deepEqual(await page.locator('.hero .work-number').allTextContents(), number ? [number] : [])
+    assert.deepEqual(await page.locator('.about-machine dd').allTextContents(), [m.id,number,m.derivedFrom].filter(Boolean))
     assert.ok((await page.title()).includes(m.name))
     assert.ok(await page.isVisible('.byline'))
     await checkNavigation(m)

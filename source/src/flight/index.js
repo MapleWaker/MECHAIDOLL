@@ -63,7 +63,7 @@ export function training(st,parts,stage,prepare,restore){
     input.reset()
     carry=last=0
     s=value==='flight'?spawn():sortie(config,value==='range',value==='preview')
-    if(value==='flight'&&spec.id!=='AY-05')s.tune=profile(spec.id,0)
+    if(value==='flight'&&spec.id!=='V4-003')s.tune=profile(spec.id,0)
     if(s.battle)s.battle.aim=value==='preview'?0:.08
     resize()
     view.effects.reset()

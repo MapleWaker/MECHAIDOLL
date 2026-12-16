@@ -6,7 +6,7 @@ import {materials} from '../src/materials.js'
 import {palette,substrate} from './palette.js'
 import {approach,fitText} from './sequence.js'
 
-const credit='KX-07 KESTREL from MECHAIDOLL © 2026 vv4k3r. R03 experimental assembly. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/'
+const credit='V4-001 GYRFALCON from MECHAIDOLL © 2026 vv4k3r. R03 experimental assembly. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/'
 export function table(parts){
   const rows=[['装配序号','实体编号','涂装组','名称','所属层','直接承接件','接口','方向','用途','装配方法','配合设计值','基材','主表面','宽 X (mm)','高 Y (mm)','深 Z (mm)','体积 (mm³)','质量估算 (g)','装前需要','拔出路径 (mm)','轴心 (mm)','轴向','行程 (°)','接口中心 (mm)','估算体密度 (g/cm³)','STL 复装平移 XYZ (mm)','随件摩擦垫（内半径 外半径 压紧厚度 mm）','假设摩擦系数','各定位榫台肩贴合面积 (mm²)']]
   for(const p of parts)rows.push([p.index+1,p.id,p.group,p.name,p.kind==='frame'?'骨架':'外装',p.parent||'基准',p.seat,approach(p),p.use,p.guide||p.fit,
@@ -20,7 +20,7 @@ const nodeName=id=>'Mount_'+id.replaceAll('.','_')
 // articulation clips both use the same parent graph, pivots and paths as the UI.
 export function exchange(parts,meshes){
   const root=new Group()
-  root.name='KX-07 R03'
+  root.name='V4-001 R03'
   root.userData={credit,units:'metre',assemblyVersion:1}
   root.scale.setScalar(.001)
   const groups=new Map(),buildTracks=[],motionTracks=[]
@@ -71,13 +71,13 @@ export function single(mesh){
   body.matrix.makeTranslation(...body.geometry.boundingBox.min.toArray().map(n=>-n))
   body.updateMatrixWorld(true)
   const data=new STLExporter().parse(body,{binary:true})
-  new Uint8Array(data.buffer,0,80).set(new TextEncoder().encode('KX-07 R03 '+mesh.name+' | vv4k3r | CC BY 4.0 | mm | prototype'))
+  new Uint8Array(data.buffer,0,80).set(new TextEncoder().encode('V4-001 R03 '+mesh.name+' | vv4k3r | CC BY 4.0 | mm | prototype'))
   return data.buffer
 }
 export function download(name,data,type){
   const url=URL.createObjectURL(new Blob([data],{type}))
   const a=document.createElement('a')
-  a.href=url;a.download='KX-07-R03-'+name
+  a.href=url;a.download='V4-001-R03-'+name
   a.click()
   setTimeout(()=>URL.revokeObjectURL(url),30000)
 }

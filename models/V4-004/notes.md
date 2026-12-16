@@ -1,4 +1,4 @@
-# SF-06 绯曜 · SOLFLARE
+# V4-004 赤凰 · FIREBIRD
 
 通过 Nano Banana 3 API [一次生成三案](prompt.txt)，采用 **01A · COMET**。从 3060 × 5440 的原稿顶部按原像素截取 3060 × 1822 的[所选正视图](concept.png)，保留左下角的版号。选定后直接建模。造型以彗尾头冠、深色眼眶、胸背日轮和绯红分翼为主，四片蔷薇晶翼在主翼和彗尾之间展开。
 
@@ -35,7 +35,7 @@
 
 ## 复核
 
-执行 `node source/mech.mjs check SF-06` 和 `node source/mech.mjs build SF-06 --test --compare`。正视轮廓交并比为 94.72%，只衡量正面投影的重合程度。固定拆解布局的斜视和正视投影最小间距分别为 4.002 mm 和 4.030 mm。GLB 共 61,448 个三角面，171 个涂装组与尺寸表逐项对应。
+执行 `node source/mech.mjs check V4-004` 和 `node source/mech.mjs build V4-004 --test --compare`。正视轮廓交并比为 94.72%，只衡量正面投影的重合程度。固定拆解布局的斜视和正视投影最小间距分别为 4.002 mm 和 4.030 mm。GLB 共 61,448 个三角面，171 个涂装组与尺寸表逐项对应。
 
 39 组动作各取 241 个采样点，覆盖 14 个主关节、30 个主轴。网页另查站姿及行走中段转头、关键帧保存与恢复、握持、跪地过渡和展收翼。可用 `#motion?clip=mechanisms&t=0.5&view=back` 查看收翼，用 `#motion?clip=fly&t=0.42&view=front` 对照展开状态。
 

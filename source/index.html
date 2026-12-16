@@ -35,7 +35,10 @@
     <button id="strafe" aria-pressed="false" title="保持朝向，侧移或后退">@move-horizontal 平移</button>
     <button id="nudge" title="连续轻推可触发倒地起身">@hand 轻推</button>
    </div>
-   <div class="hero"><div class="kicker"><b></b><b></b><b></b> {{id}}</div><h1>{{latin}}</h1><span>{{spaced}}</span> <em> / </em> <span>{{height}} MM</span></div>
+   <div class="hero">
+    <div class="model-codes"><div class="kicker" title="机体 ID"><b></b><b></b><b></b> {{id}}</div>{{workTag}}</div>
+    <h1>{{latin}}</h1><span>{{spaced}}</span> <em> / </em> <span>{{height}} MM</span>
+   </div>
    <svg class="axis" id="axis" viewBox="-44 -44 88 88" role="img" aria-label="坐标轴"></svg>
    <output id="zoomTag" hidden></output>
    <svg id="callout" aria-hidden="true"><path id="wire"/><circle id="pin" r="5.2"/><circle id="dot" r="2.5"/><g id="label"><rect width="116" height="29" x="0" y="0" rx="6"/><text id="annoId" x="10" y="19"></text><text id="annoText" x="43" y="19"></text></g></svg>
@@ -181,7 +184,9 @@
   <h2 id="aboutTitle"><span itemprop="name">MECH<i>AI</i>DOLL</span>机偶工坊 <small>v<span itemprop="softwareVersion">{{version}}</span></small></h2>
   <p>我们希望机甲之于 3D 游戏，<br>就像像素画之于 2D 游戏。</p>
  </div>
+ <dl class="about-machine"><dt>机体 ID</dt><dd>{{id}}</dd>{{aboutNumber}}{{aboutSource}}</dl>
  <p class="about-platform" itemprop="description"><strong>开源的原创机甲创作平台</strong>在机库探索作品，用风格定义造型，用世界观讲述机甲的来历。你可以请 AI 协助设计，再到三维工作台拆看结构、设计涂装、编排动作。</p>
+ {{repository}}
  <div class="about-org" itemprop="publisher" itemscope itemtype="https://schema.org/Organization">
   {{leaf}}
   <div><small>项目组织</small><strong itemprop="alternateName">枫唤</strong> <span lang="en" itemprop="name">MapleWaker</span></div>

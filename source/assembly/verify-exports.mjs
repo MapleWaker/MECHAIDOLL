@@ -75,7 +75,7 @@ export async function verifyGLB(buffer,metadata){
 
 export function verifySTL(bytes,p){
   assert.equal(bytes.readUInt32LE(80),p.faces.reduce((n,[,corners])=>n+corners/3,0))
-  assert.match(bytes.toString('ascii',0,80),new RegExp('KX-07 R03 '+p.id))
+  assert.match(bytes.toString('ascii',0,80),new RegExp('V4-001 R03 '+p.id))
   assert.equal(bytes.length,84+50*bytes.readUInt32LE(80))
   const box=new Box3()
   for(let i=84;i<bytes.length;i+=50)for(const j of [12,24,36]){

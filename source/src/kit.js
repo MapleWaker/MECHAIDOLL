@@ -193,12 +193,17 @@ export function bolt(p,pos,r=.6,a='z',k='joint'){
   return g
 }
 export function mark(p,str,pos,h,rot=zero,k='dark'){
-  if(!/^[07]+$/.test(str))throw Error('mark 只支持原型的 0 和 7 字形，请先绘制新字形')
+  const glyphs={
+    0:[[-.21,-.5],[.21,-.5],[.32,-.39],[.32,.39],[.21,.5],[-.21,.5],[-.32,.39],[-.32,-.39]],
+    1:[[-.28,.32],[-.07,.5],[.11,.5],[.11,-.33],[.27,-.33],[.27,-.5],[-.27,-.5],[-.27,-.33],[-.1,-.33],[-.1,.24],[-.28,.12]],
+    7:[[-.31,.5],[.31,.5],[.31,.33],[-.045,-.5],[-.25,-.5],[.097,.32],[-.31,.32]]
+  }
+  if(!str||[...str].some(c=>!Object.hasOwn(glyphs,c)))throw Error('mark 缺少对应字形')
   let g=group(p,pos,rot)
   g.scale.setScalar(h)
   for(let i=0;i<str.length;i++){
     let x=(i-(str.length-1)*.5)*.76
-    let vs=str[i]==='0'?[[-.21,-.5],[.21,-.5],[.32,-.39],[.32,.39],[.21,.5],[-.21,.5],[-.32,.39],[-.32,-.39]]:[[-.31,.5],[.31,.5],[.31,.33],[-.045,-.5],[-.25,-.5],[.097,.32],[-.31,.32]]
+    const vs=glyphs[str[i]]
     let shape=new T.Shape(vs.map(([u,v])=>new T.Vector2(x+u,v)))
     if(str[i]==='0')shape.holes.push(new T.Path([[-.125,-.32],[-.125,.32],[.125,.32],[.125,-.32]].map(([u,v])=>new T.Vector2(x+u,v))))
     mesh(g,new T.ExtrudeGeometry(shape,{depth:.008,bevelEnabled:false}),zero,zero,k)

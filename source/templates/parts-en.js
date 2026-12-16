@@ -291,7 +291,7 @@ const labels={
   "肩球与耳轴": "Shoulder ball",
   "双翼肩座": "Wing mount",
   "肩峰上甲": "Crest plate",
-  "绯曜折线嵌条": "Scarlet trim",
+  "赤凰折线嵌条": "Scarlet trim",
   "肩外展片": "Outer panel",
   "肩前护板": "Shoulder plate",
   "上臂导向甲": "Arm guide",

@@ -4,14 +4,14 @@ import {sortie,tickBattle,goal,duration,lives} from './src/flight/battle.js'
 import {gear,machines,profile} from './src/flight/roster.js'
 import {step} from './src/flight/simulation.js'
 
-const pilot=(slot=0,practice=true,id='AY-05')=>sortie({id,slot},practice)
+const pilot=(slot=0,practice=true,id='V4-003')=>sortie({id,slot},practice)
 const tick=(s,inputs)=>tickBattle(s,{yaw:s.yaw,pitch:-s.battle.aim,forward:0,right:0,...inputs})
 function run(s,seconds,inputs){
   for(let i=0;i<Math.round(seconds/step);i++)tick(s,inputs)
 }
 
 test('机体数值、装甲与轻量组件影响实际驾驶，整备时不计时',()=>{
-  assert.deepEqual(Object.keys(machines).sort(),['AY-05','DS-02','KX-07','SF-06'])
+  assert.deepEqual(Object.keys(machines).sort(),['V4-001','V4-002','V4-003','V4-004'])
   for(const id of Object.keys(machines)){
     const base=pilot(1,true,id),light=sortie({id,mod:1}),armored=sortie({id,mod:2},false,true)
     assert.equal(armored.battle.hp,base.battle.hp+40)
@@ -21,8 +21,8 @@ test('机体数值、装甲与轻量组件影响实际驾驶，整备时不计�
     assert.ok(light.energy>base.energy)
     assert.equal(Math.round(-base.vz),machines[id].speed)
   }
-  assert.ok(profile('AY-05',0).attack>profile('AY-05',1).attack)
-  assert.equal(pilot(1,true,'SF-06').battle.ammo[1].count,36)
+  assert.ok(profile('V4-003',0).attack>profile('V4-003',1).attack)
+  assert.equal(pilot(1,true,'V4-004').battle.ammo[1].count,36)
 })
 
 test('选近目标、轮换和解除锁定，隔着机库不能锁定或命中',()=>{

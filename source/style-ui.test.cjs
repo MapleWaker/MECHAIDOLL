@@ -103,7 +103,7 @@ async function checkPresets(browser, width) {
     const [draft]=await Promise.all([page.waitForEvent('download'),hit('#brief')])
     const text=fs.readFileSync(await draft.path(),'utf8')
     assert.ok(text.includes(style.armor)&&text.includes(style.finish))
-    assert.doesNotMatch(text,/supplied style reference|KX-07-Concept|\bSD\b|大头短身|Helmet shell from crown|Shoulder armor width|Outer foot span/)
+    assert.doesNotMatch(text,/supplied style reference|V4-001-Concept|\bSD\b|大头短身|Helmet shell from crown|Shoulder armor width|Outer foot span/)
     assert.deepEqual(await el('.metric strong').allTextContents(),['不限','不限','不限'])
   }
   await close()

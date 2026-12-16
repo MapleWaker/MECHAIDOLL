@@ -17,7 +17,7 @@ function fixture(t) {
   t.after(()=>fs.rmSync(dir,{force:true,recursive:true}))
   for(const f of ['LICENSE','ASSETS.md'])fs.copyFileSync(path.join(src,'..',f),path.join(dir,f))
   const tmp=path.join(dir,'source')
-  for (const f of ['package.json','app.css','index.html','build.cjs','page.cjs','generate.cjs','layout.mjs','mech.mjs','model-assets.mjs','smoke.cjs','hangar.mjs','test-hangar.mjs','home','templates','drawing','src']) {
+  for (const f of ['package.json','app.css','index.html','build.cjs','page.cjs','generate.cjs','layout.mjs','catalog.mjs','mech.mjs','model-assets.mjs','smoke.cjs','hangar.mjs','test-hangar.mjs','home','templates','drawing','src']) {
     fs.cpSync(path.join(src,f),path.join(tmp,f),{recursive:true,
       filter:p=>!/\.(png|log)$|embedded\.js$/.test(p)&&!p.endsWith('node_modules')})
   }
@@ -105,16 +105,100 @@ test('逐件检查材质、用途与安装链，兼容旧式零件编号', t => 
   run('check QA-01')
 })
 
+test('两人可各用 001，选稿前不落盘，衍生关系保存稳定 ID，补署名不改机体',t=>{
+  const {dir,run,read}=fixture(t)
+  const first=run('id').trim(), second=run('id').trim()
+  for (const id of [first,second]) assert.match(id,/^M-[0-9A-HJKMNP-TV-Z]{8}$/)
+  assert.notEqual(first,second)
+  const options=first+' 闪电 FLASH --author cloud'
+  const prompt=run('prompt '+options)
+  assert.equal(fs.existsSync(path.join(dir,'models')),false)
+  run('new '+options)
+  assert.equal(fs.readFileSync(path.join(dir,'models',first,'prompt.txt'),'utf8'),prompt)
+  const child=second+' 闪电 FLASH --from cloud/001'
+  run('new '+child)
+  const file=path.join(dir,'models',second,'machine.json')
+  const spec=read(file)
+  assert.equal(spec.derivedFrom,first)
+  assert.equal(spec.author,undefined)
+  run('catalog '+second,/credit/)
+  const added=run('credit '+second+' river')
+  assert.equal(added.trim(),'river/001 '+second)
+  assert.deepEqual(read(file),{...spec,author:'river',serial:1})
+  assert.equal(run('credit '+second+' river'),added)
+  assert.ok(run('catalog river/001').includes(second+' 闪电 FLASH ← '+first))
+  assert.ok(run('check cloud/001').includes(first+' 全高'))
+  run('credit '+second+' stranger',/不能替换/)
+  run('new OR-01 星辉 STAR --author cloud')
+  assert.ok(run('catalog').includes('cloud/002 OR-01'))
+  run('new OR-02 星辉 STAR --author cloud --serial 1',/作品号冲突/)
+  run('new OR-02 星辉 STAR --from XX-00',/找不到来源/)
+  run('new OR-02 星辉 STAR --from OR-02',/来源必须/)
+  run('new OR-02 星辉 STAR --author Bad--Author',/公开署名/)
+  run('new OR-02 星辉 STAR --serial 2',/公开署名/)
+  run('new OR-02 星辉 STAR --author cloud --serial 0',/正整数/)
+  run('new OR-02 星辉 STAR --author cloud --serial 1.5',/正整数/)
+  run('new GL-03 星辉 STAR',/停用/)
+  run('new INDEX 星辉 STAR',/机体编号/)
+  assert.equal(fs.existsSync(path.join(dir,'models','OR-02')),false)
+})
+
+test('同一作者在独立分支同时取号，合并前只给未发表的作品重新编号',t=>{
+  const a=fixture(t), b=fixture(t)
+  const first=a.run('id').trim(), second=b.run('id').trim()
+  a.run('new '+first+' 甲 ALPHA --author nova')
+  b.run('new '+second+' 乙 BETA --author nova')
+  const incoming=path.join(a.dir,'models',second)
+  fs.cpSync(path.join(b.dir,'models',second),incoming,{recursive:true})
+  a.run('catalog '+second,/作品号冲突 nova\/001/)
+  assert.equal(a.run('credit '+second+' nova').trim(),'nova/002 '+second)
+  assert.ok(a.run('catalog nova/001').includes(first))
+  assert.ok(a.run('catalog nova/002').includes(second))
+  a.run('credit '+second+' nova 1',/作品号冲突/)
+  a.run('credit V4-001 vv4k3r 9',/已收录作品号不可变更/)
+  for (const id of ['TT-03','TT-04']) {
+    const model=path.join(a.dir,'models',id)
+    fs.mkdirSync(model)
+    a.write(path.join(model,'machine.json'),{id,author:'nova',serial:1})
+  }
+  assert.equal(a.run('credit TT-03 nova').trim(),'nova/003 TT-03')
+  assert.equal(a.run('credit TT-04 nova').trim(),'nova/004 TT-04')
+  assert.ok(a.run('catalog').includes('nova/004 TT-04'))
+  const parent=path.join(a.dir,'models',first,'machine.json')
+  const child=path.join(incoming,'machine.json')
+  a.write(parent,{...a.read(parent),derivedFrom:second})
+  a.write(child,{...a.read(child),derivedFrom:first})
+  a.run('catalog',/来源成环/)
+})
+
+test('合站按稳定 ID 和公开作品号分别查重，V4 系列可用作品号查找',async()=>{
+  const {indexMachines,readMachines}=await import('./catalog.mjs')
+  const {byId,byNumber}=indexMachines(readMachines())
+  const titles=[['白隼','GYRFALCON'],['渊鲸','LEVIATHAN'],['青鸾','AZUREWING'],['赤凰','FIREBIRD']]
+  for (const [i,title] of titles.entries()) {
+    const id='V4-00'+(i+1)
+    assert.equal(byNumber.get('vv4k3r/00'+(i+1)),id)
+    const {name,latin}=byId.get(id)
+    assert.deepEqual([name,latin],title)
+  }
+  const a={id:'TX-01',author:'cloud',serial:1}
+  assert.throws(()=>indexMachines([a,{...a,author:'rain'}]),/重复编号/)
+  assert.throws(()=>indexMachines([a,{...a,id:'TX-02'}]),/作品号冲突/)
+  assert.throws(()=>indexMachines([{...a,derivedFrom:'TX-99'}]),/找不到来源/)
+  const many=Array.from({length:10005},(_,i)=>({id:'MX-'+i,author:'cloud',serial:i+1}))
+  assert.equal(indexMachines(many).byNumber.get('cloud/10005'),'MX-10004')
+})
+
 test('独立创建、构建、锁定布局和失败恢复', t => {
   const {dir,run,read,write}=fixture(t)
   const input=path.join(dir,'models/QA-02'),latest=path.join(dir,'artifacts/QA-02/latest')
   const preview=run('prompt QA-02 测试 SAMPLE 137.5 --world aureon')
   assert.match(preview,/QA-02 \/ SAMPLE, 137\.5 mm/)
   assert.match(run('prompt QA-02 测试 SAMPLE 137.5 --style glaze'),/陶釉 \(GLAZE\)/)
-  run('prompt KX-07 原件 STOCK',/已存在/)
+  run('prompt V4-001 原件 STOCK',/已存在/)
   assert.deepEqual(fs.readdirSync(dir).sort(),['ASSETS.md','LICENSE','source'])
   run('new ../aa 越界 NAME',/机体编号/)
-  run('new KX-07 原件 STOCK',/已存在/)
+  run('new V4-001 原件 STOCK',/已存在/)
   run('new QA-02 测试 SAMPLE 137.5 --world aureon')
   assert.equal(fs.readFileSync(path.join(input,'prompt.txt'),'utf8'),preview)
   run('new QA-02 重复 ANOTHER 180',/已存在/)
@@ -181,7 +265,7 @@ test('独立创建、构建、锁定布局和失败恢复', t => {
   for(const [name,hash] of Object.entries(report.sha256)) {
     assert.equal(hash,createHash('sha256').update(fs.readFileSync(path.join(latest,name))).digest('hex'))
   }
-  assert.doesNotMatch(fs.readFileSync(path.join(latest,'dist/index.html'),'utf8'),/KX-07|KESTREL|红隼/)
+  assert.doesNotMatch(fs.readFileSync(path.join(latest,'dist/index.html'),'utf8'),/V4-001|GYRFALCON|白隼/)
   assert.match(fs.readFileSync(path.join(latest,'QA-02-Parts.csv'),'utf8'),/湖青,#29b7a5/)
   const built=read(path.join(latest,'checks/machine.json'))
   assert.equal(read(file).motion,'auto')
@@ -273,7 +357,7 @@ test('学习草模仅生成本地成果，不能转入普通构建或合站', t 
   const {dir,run,read,write}=fixture(t)
   const input=path.join(dir,'local-study/models/QA-03')
   const file=path.join(input,'machine.json')
-  run('study new KX-07 原件 STOCK',/正式机体/)
+  run('study new V4-001 原件 STOCK',/正式机体/)
   run('study new QA-03 练习 STUDY 145')
   const spec=read(file)
   assert.equal(spec.localOnly,true)

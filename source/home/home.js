@@ -2,7 +2,8 @@ import {orbit} from '../templates/world-panel.js'
 import {recentMachineKey} from '../templates/navigation.js'
 import {en,t,initLanguage,localURL,translate} from '../templates/locale.js'
 import {displayStyle,displayWorld} from '../templates/catalog-en.js'
-import {makeBrief} from '../templates/brief.mjs'
+import {makeBrief,repository,setupPrompt,submissionPrompt} from '../templates/brief.mjs'
+import {workNumber} from '../templates/identity.mjs'
 
 const {fleet,styles:rawStyles,worlds:rawWorlds,icons}=HOME_DATA
 const styles=rawStyles.map(displayStyle), worlds=rawWorlds.map(displayWorld)
@@ -14,7 +15,7 @@ const nameOf=m=>t(m.name,m.latin)
 const openWorkbench=t('进入工作台','Open workbench')
 const stylesTitle=t('风格','Styles'), worldsTitle=t('世界观','Worlds'), hangarTitle=t('机库','Hangar')
 const partCount=m=>t(m.parts+' 组零件',m.parts+' part groups')
-const featured=['AY-05','SF-06','DS-02','KX-07']
+const featured=['V4-003','V4-004','V4-002','V4-001']
 const covers=[...featured.map(machine).filter(Boolean),...fleet.filter(m=>!featured.includes(m.id))]
 const colors={
  facet:['#e5e5e2','#575e69','#19202b','#fb5b28'],
@@ -29,7 +30,11 @@ const html=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll(
 const swatch=s=>Object.hasOwn(colors,s.id)
  ? `<div class="swatch" aria-label="${t('参考配色','Sample colors')}">${colors[s.id].map(c=>`<i style="background:${c}"></i>`).join('')}</div>`
  : '<span></span>'
-const code=label=>`<span class="code">${html(label)}</span>`
+const code=(label,title)=>`<span class="code"${title?` title="${title}"`:''}>${html(label)}</span>`
+function identity(m){
+ const number=workNumber(m)
+ return `<span class="identity">${code(m.id,t('机体 ID','Model ID'))}${number?`<span class="work-number" title="${t('作品号','Work number')}">${html(number)}</span>`:''}</span>`
+}
 const arrow=icon('arrow-up-right')
 const recentKey=recentMachineKey(location.href)
 function last(){
@@ -51,16 +56,16 @@ function setCover(i){
  active=(i+covers.length)%covers.length
  const m=covers[active], s=$('.feature')
  s.dataset.model=m.id
- const tall=!['AY-05','SF-06'].includes(m.id)
- $('.showpiece').innerHTML=`<span class="bigtype">${m.latin}</span>${scene}
+ const tall=!['V4-003','V4-004'].includes(m.id)
+ $('.showpiece').innerHTML=`<span class="bigtype" style="--letters:${m.latin.length}">${m.latin}</span>${scene}
  <div class="model"><img class="${tall?'tall':''}" src="${m.cover}" alt="${t(m.name+'三维机体','3D model of '+m.latin)}"></div>
- <div class="hero-label"><div>${code(m.id)}<strong>${nameOf(m)}</strong><span>${partCount(m)}</span></div>
+ <div class="hero-label">${identity(m)}<div><strong style="--letters:${nameOf(m).length}">${nameOf(m)}</strong><span>${partCount(m)}</span></div>
  ${link(m,openWorkbench)}</div>`
- $('.steps').innerHTML=covers.map((item,n)=>`<i class="${n===active?'on':''}"></i>`).join('')
+ $('.steps').innerHTML=covers.length>6?`${active+1} / ${covers.length}`:covers.map((item,n)=>`<i class="${n===active?'on':''}"></i>`).join('')
 }
 function home(){
  const prior=last(), facet=profile('facet')??styles[0], world=setting('aureon')??worlds[0]
- const sample=facet&&(fleet.find(m=>m.id==='KX-07'&&m.style===facet.id)??fleet.find(m=>m.style===facet.id))
+ const sample=facet&&(fleet.find(m=>m.id==='V4-001'&&m.style===facet.id)??fleet.find(m=>m.style===facet.id))
  main.innerHTML=headline(t('机偶工坊','Mecha Workshop'),t('从一台机体、一种风格，或一个故事开始创作。','Start with a mecha, a style or a story.'),prior?link(prior,icon('history')+t(' 继续查看 · ',' Resume · ')+nameOf(prior),'','resume'):'')+
  `<div class="grid">
  <section class="feature card">${corner(hangarTitle,fleet.length,'hangar')}
@@ -89,12 +94,33 @@ function emptyIndex(path,label){
 function hangar(){
  const shared=fleet.every(m=>m.style===fleet[0].style)&&profile(fleet[0].style)
  const group=shared?`<a class="back" href="#style/${shared.id}">${html(shared.name)}${t('风格',' style')} ${icon('arrow-right')}</a>`:''
- main.innerHTML=headline(hangarTitle,t(`共 ${fleet.length} 台原创机体。选一台进入三维工作台。`,`Choose from ${fleet.length} original designs to open the 3D workbench.`),group)+
- `<div class="fleet">${fleet.map(m=>`<article class="tile">
+ const hint=t('搜索作品号、作者、机体 ID 或名称','Work number, creator, ID or name')
+ main.innerHTML=headline(hangarTitle,t(`共 ${fleet.length} 台原创机体`,`${fleet.length} original designs`)+group,
+   `<label class="catalog-search">${icon('search')}<input type="search" id="machineSearch" placeholder="${hint}" aria-label="${hint}" autocomplete="off" spellcheck="false"></label>`)+
+ `<p role="status" class="search-result" hidden></p>
+ <div class="fleet">${fleet.map(m=>`<article class="tile">
  <a class="view" href="${localURL(m.url)}" data-machine="${m.id}"><img src="${m.image}" alt="${nameOf(m)}"></a>
- <div class="tilebody">${code(m.id)}<h2>${en?m.latin:`${m.name} <em>${m.latin}</em>`}</h2><p>${m.height} mm · ${partCount(m)}</p>
+ <div class="tilebody">${identity(m)}<h2>${en?m.latin:`${m.name} <em>${m.latin}</em>`}</h2><p>${m.height} mm · ${partCount(m)}</p>
+ ${m.derivedFrom?`<p class="origin">${t('源自','Derived from')} ${html(m.derivedFrom)}</p>`:''}
  <div class="row">${link(m,openWorkbench,'','action')}
  ${m.assembly?link(m,t('实体装配','Assembly'),'?assembly='+m.assembly,'smallbtn'):m.motion?link(m,t('动作试玩','Motion'),'#motion','smallbtn'):''}</div></div></article>`).join('')}</div>`
+ const input=$('#machineSearch'), status=$('.search-result')
+ const cards=$('.fleet').children
+ const entries=fleet.map(m=>({name:[m.id,m.name,m.latin].join(' ').normalize('NFKC').toLowerCase(),number:workNumber(m)}))
+ input.oninput=()=>{
+   const query=input.value.normalize('NFKC').trim().toLowerCase()
+   const prefix=query.replace(/^@/,'')
+   const byCreator=query.startsWith('@')||prefix.indexOf('/')>0
+   let matches=0
+   entries.forEach(({name,number},i)=>{
+     const match=byCreator?number&&number.startsWith(prefix):name.includes(query)||number.includes(query)
+     cards[i].hidden=!match
+     if(match)matches++
+   })
+   status.hidden=!query
+   status.textContent=matches?t(`找到 ${matches} 台机体`,`${matches} of ${fleet.length} designs`):
+     t('没有匹配的机体。试试其他名称或编号。','No matching designs. Try a different name or ID.')
+ }
 }
 function styleIndex(){
  if(!styles.length){main.innerHTML=emptyIndex('style',stylesTitle);return}
@@ -138,11 +164,10 @@ function readWorld(w){
  ${detailBlocks(w,[['premise',t('故事背景','Background')],['rules',t('世界规则','World rules')],['factions',t('阵营','Factions')],['example',t('概念机体','Concept mecha')]])}</div>`
 }
 function render(){
- // Bookmarks made before the home page existed belonged to the Kestrel workbench.
- const kx=machine('KX-07')
+ const gyrfalcon=machine('V4-001')
  const assembly=new URLSearchParams(location.search).get('assembly')
- if(kx&&(/^#(?:motion(?:\?|$)|battle$|flight$)/.test(location.hash)||(kx.assembly&&assembly===kx.assembly))){
-   location.replace(kx.url+location.search+location.hash)
+ if(gyrfalcon&&(/^#(?:motion(?:\?|$)|battle$|flight$)/.test(location.hash)||(gyrfalcon.assembly&&assembly===gyrfalcon.assembly))){
+   location.replace(gyrfalcon.url+location.search+location.hash)
    return
  }
  if(sheet.open)sheet.close()
@@ -154,7 +179,7 @@ function render(){
  else if(section==='style')profile(id)?readStyle(profile(id)):styleIndex()
  else if(section==='world')setting(id)?readWorld(setting(id)):worldIndex()
  else home()
- // A legacy redirect should never start rendering the home page or loading its fonts.
+ // Skip rendering the home page and loading its fonts on direct workbench routes.
  $('#platform').hidden=false
  document.title=$('h1').textContent+' · MECHAIDOLL'
  window.scrollTo(0,0)
@@ -163,25 +188,71 @@ function pop(title,body){
  sheet.innerHTML=`<div class="row"><h2 id="dialogtitle">${title}</h2><button aria-label="${t('关闭','Close')}" id="close">${icon('x')}</button></div>${body}`
  $('#close').onclick=()=>sheet.close()
  sheet.showModal()
+ sheet.scrollTop=0
 }
+const repoLink=`<a class="resource" href="${repository}" target="_blank" rel="noopener noreferrer">github.com/MapleWaker/MECHAIDOLL${arrow}</a>`
+const steps=items=>`<ol class="route">${items.map(([title,body])=>`<li><h3>${title}</h3><p>${body}</p></li>`).join('')}</ol>`
+const copyLabel=label=>icon('copy')+' '+label
+async function copyPrompt(button,field){
+ const value=field.value
+ try{
+  await navigator.clipboard.writeText(value)
+  if(value===field.value)button.innerHTML=icon('check')+t(' 已复制，粘贴给 Agent',' Copied. Paste into your agent.')
+ }catch{
+  const details=field.closest('details')
+  if(details)details.open=true
+  field.focus()
+  field.select()
+  button.textContent=t('请手动复制选中的文字','Copy the selected text')
+ }
+}
+
 function guide(){
- pop(t('创作指南','Guide'),`<div class="guide">
- <h3>${t('从哪里开始？','Where to start')}</h3>
- <p>${t('在机库看结构，在风格里比较造型规则，或从世界观出发，设计一台属于这个故事的机体。','Study a design in the hangar, compare styles or choose a world and design a mecha that fits its story.')}</p>
- <h3>${t('把想法写成任务','Write a brief')}</h3>
- <p>${t('写下用途或灵感。改稿保留原编号，衍生会分配新编号。复制或下载任务，交给支持 $mechaidoll 技能的 AI 助手。风格和世界观都能独立保存为 JSON。','Describe your idea. A revision keeps the original ID. A variant gets a new one. Copy or download the brief for an AI assistant that supports $mechaidoll. You can also create a standalone style or world as JSON.')}</p>
- <h3>${t('先选稿，再建模','Choose a concept before modeling')}</h3>
- <p>${t('创作机体时，先对照带版号的概念图。选定造型后，再制作能拆解、能涂装的三维模型。工作台里可以查看设计图和动作。','Compare the numbered concepts and pick one before making a 3D model. In the workbench you can take it apart, paint it, inspect drawings and try out motions.')}${fleet.some(m=>m.assembly)?t('从机库中的「实体装配」可进入独立的装配实验。',' Choose Assembly in the hangar to try the assembly experiment.'):''}</p></div>
- <button class="black" id="guideStart">${t('开始创作','Create')} ${icon('arrow-right')}</button>`)
+ const prompt=(id,label,value)=>`<button class="smallbtn" id="${id}" aria-live="polite">${copyLabel(label)}</button>
+   <details><summary>${t('查看提示词','View prompt')}</summary><textarea rows="5" readonly aria-label="${label}">${html(value)}</textarea></details>`
+ pop(t('创作指南','Creator guide'),`<div class="guide">
+ <p class="lead">${t('把提示词发给能操作本地文件和终端的 Agent。你和项目维护者使用同一套创作工具。','Paste a prompt into an AI agent with file and terminal access. You’ll use the same tools as the project maintainer.')}</p>
+ <section><h3>${t('有想法就开始','Start with an idea')}</h3>
+ <p>${t('描述机体、风格或世界观，复制一次提示词就够了。Agent 会准备环境，自动生成新机体的 ID。你选定概念图后，Agent 再建模并发回试玩链接。','Describe a mecha, style or world. Your agent handles setup and generates a model ID for each new mecha. Choose a concept before your agent builds the model and sends a preview link.')}</p>
+ <button class="black" id="guideStart">${t('开始创作','Create')} ${icon('arrow-right')}</button></section>
+ <section><h3>${t('只想先试试本地机库？','Want to explore the hangar first?')}</h3>
+ <p>${t('让 Agent 安装依赖，打开完整机库。已有项目会直接复用。','Your agent installs missing dependencies and starts the full hangar, reusing your project if available.')}</p>
+ ${prompt('copySetup',t('复制环境提示词','Copy setup prompt'),setupPrompt(en))}</section>
+ <section><h3>${t('申请官网收录（可选）','Submit to the site (optional)')}</h3>
+ <p>${t('想公开作品时，把投稿提示词发给同一个 Agent。投稿机体时，Agent 会确认公开署名，检查作品号是否重复，再提交公开的 PR 并返回链接。主仓库维护者决定是否合并和发布。','When you’re ready to share, send this prompt to the same agent. For mecha, it verifies the public credit and checks for duplicate work numbers. It opens a public pull request and sends you the link. The upstream maintainer reviews, merges and publishes accepted work.')}</p>
+ ${prompt('copySubmission',t('复制投稿提示词','Copy submission prompt'),submissionPrompt(en))}</section>
+ <div class="project">${icon('git-branch')}${repoLink}</div></div>`)
  $('#guideStart').onclick=()=>{sheet.close();brief()}
+ const actions=[...sheet.querySelectorAll('.smallbtn')].map(button=>[button,button.innerHTML])
+ for(const [button] of actions){
+  button.onclick=()=>{
+   for(const [other,label] of actions)other.innerHTML=label
+   copyPrompt(button,button.parentElement.querySelector('textarea'))
+  }
+ }
+}
+
+function creationSteps(kind,mode){
+ const machine=kind==='machine'
+ const next=machine?t('Agent 会给出几版概念图。选定一版后，再让它建模。','Review the concept images and pick one before your agent starts modeling.'):
+  t('Agent 会生成独立的 JSON 文件和示例提示词。','Your agent creates a standalone JSON file and a sample prompt.')
+ const preview=machine?(mode==='revise'?t('打开 Agent 发来的工作台链接，检查保留项和原涂装。','Follow the workbench link to check the parts you kept and try saved paint.'):
+   t('打开 Agent 发来的机库链接，拆解、换色，试试关节动作。','Follow the hangar link to explore parts, paint and motion.')):
+   t('在工作台的「'+(kind==='style'?'风格':'世界观')+'」中选择「导入 JSON」继续编辑。','Choose Import JSON in the '+(kind==='style'?'Styles':'Worlds')+' panel to keep editing.')
+ return steps([
+  [t('把提示词发给 Agent','Send the prompt'),t('Agent 会找到或下载项目，按内置 Skill 准备环境。','Your agent finds or installs the project and follows its Skill to set up your environment.')],
+  [machine?t('选定概念图','Choose a concept'):t('检查档案','Review the profile'),next],
+  [t('在本地预览','Preview locally'),preview]
+ ])
 }
 function brief(use={}){
  const kinds=['machine','style','world']
  const initialKind=kinds.indexOf(use.create??'machine')
  const options=(list,selected)=>list.map(s=>`<option value="${s.id}" ${s.id===selected?'selected':''}>${html(s.name)}</option>`).join('')
  const prior=last()??covers[active]
- const sources=fleet.map(m=>({id:m.id,name:m.id+' · '+nameOf(m)}))
- pop(t('开始创作','Create'),`<form>
+ const sources=fleet.map(m=>({id:m.id,name:[m.id,nameOf(m),workNumber(m)].filter(Boolean).join(' · ')}))
+ pop(t('开始创作','Create'),`<p class="lead">${t('写下想法，把提示词发给 Agent。首次使用时，Agent 会一并准备开发环境。','Describe your idea and send the prompt to your agent. It includes setup for first-time users.')}</p>
+ <form class="creator"><div class="inputs">
  <div class="choices">${[t('机体','Mecha'),t('风格','Style'),t('世界观','World')].map((x,i)=>`<label><input type="radio" name="kind" value="${i}" ${i===initialKind?'checked':''}><span>${x}</span></label>`).join('')}</div>
  <div id="machineFields">
    <div class="fields">
@@ -198,21 +269,27 @@ function brief(use={}){
  <label id="keepField" hidden>${t('保留项（选填）','Keep (optional)')}<textarea id="keep" rows="2" maxlength="500" placeholder="${t('例如，头盔的弧线和双目间距。','For example, the helmet curve and the spacing of the eyes.')}"></textarea></label>
  <div class="fields" id="profiles"><label>${t('造型风格','Style')}<select id="sty"><option value="">${t('自由探索','Explore freely')}</option>${options(styles,use.style)}</select></label>
  <label>${t('世界观','World')}<select id="uni"><option value="">${t('不限定','Any world')}</option>${options(worlds,use.world)}</select></label></div>
- <div class="result" hidden><label>${t('给 AI 助手的创作任务','Brief for your AI assistant')}<textarea id="out" rows="6" readonly></textarea></label>
-   <div class="row"><button type="button" class="black" id="copy"></button><button type="button" class="smallbtn" id="download">${icon('download')} ${t('导出 TXT','Download TXT')}</button></div>
- </div>
- <p class="help">${t('本地整理任务，复制或导出后交给支持 $mechaidoll 的助手使用。','This page prepares text locally. Share the brief with an assistant that supports $mechaidoll.')}</p>
- <button class="black" type="submit">${t('整理创作任务','Prepare brief')} ${icon('arrow-right')}</button>
+ <button class="black" id="copy" type="submit" aria-live="polite"></button></div>
+ <aside>
+   <div id="steps"></div>
+   <div class="result" hidden>
+    <div class="row"><label for="out">${t('提示词预览','Prompt preview')}</label><button type="button" class="smallbtn" id="download">${icon('download')} ${t('导出 TXT','Download TXT')}</button></div>
+    <textarea id="out" rows="8" readonly></textarea>
+   </div>
+   <p class="help">${t('作品默认留在本地。想申请官网收录时，可在「创作指南」复制投稿提示词。','Your work stays local. To submit it to the site later, copy the submission prompt from Guide.')}</p>
+   <div class="project">${icon('git-branch')}${repoLink}</div>
+ </aside>
  </form>`)
  const f=sheet.querySelector('form'),idea=$('#idea'),result=$('.result'),out=$('#out')
- const mode=$('#mode'),submit=f.querySelector('[type=submit]'),copy=$('#copy'),download=$('#download')
+ const mode=$('#mode'),copy=$('#copy'),download=$('#download')
  const hints={
-   new:t('助手会核对并分配新编号。','The assistant will assign a new ID.'),
-   revise:t('沿用来源机体的编号，选稿前保留原机。','Keep the source ID. The original stays intact until you choose a concept.'),
-   variant:t('分配新编号，保留来源机体。','Use a new ID and keep the source mecha intact.')
+   new:t('Agent 会在本地自动生成机体 ID。','Your agent generates a new model ID locally.'),
+   revise:t('沿用原机体 ID 和已有作品号，选稿前保留原机。','Keep the model ID and any existing work number. The original stays intact until you choose a concept.'),
+   variant:t('Agent 会生成新机体 ID 并记录来源，原机保持不变。','Your agent generates a new model ID and records the source. The original stays intact.')
  }
  const update=()=>{
-   const isMachine=f.elements.kind.value==='0'
+   const kind=kinds[+f.elements.kind.value]
+   const isMachine=kind==='machine'
    idea.placeholder=[
      t('例如，设计一台在潮间带勘察礁石的轻型机甲。','A lightweight mecha that surveys reefs at low tide.'),
      t('例如，从竹编器物中提炼一种轻质装甲风格。','Light armor inspired by woven bamboo baskets.'),
@@ -221,9 +298,29 @@ function brief(use={}){
    idea.setCustomValidity('')
    $('#machineFields').hidden=$('#profiles').hidden=!isMachine
    $('#sourceField').hidden=$('#keepField').hidden=!isMachine||mode.value==='new'
-   $('#idHint').textContent=hints[mode.value]
-   result.hidden=true
-   submit.hidden=false
+   const source=machine($('#source').value)
+   const number=source&&workNumber(source)
+   const longLabel=number&&mode.value!=='new'&&$('#source').selectedOptions[0].textContent.length>30
+   $('#idHint').textContent=(longLabel?t('作品号 '+number+'。','Work number '+number+'. '):'')+hints[mode.value]
+   copy.innerHTML=copyLabel(t('复制创作提示词','Copy creation prompt'))
+   result.hidden=!idea.value.trim()
+   $('#steps').hidden=!result.hidden
+   if(result.hidden){
+     $('#steps').innerHTML=creationSteps(kind,mode.value)
+     out.value=''
+     return
+   }
+   out.value=makeBrief({kind,idea:idea.value,mode:mode.value,source,keep:$('#keep').value,
+     style:profile($('#sty').value),world:setting($('#uni').value),english:en})
+   const suffix=!isMachine?kind:mode.value==='new'?'new':source.id+'-'+mode.value
+   download.onclick=()=>{
+     const file=new Blob([out.value],{type:'text/plain;charset=utf-8'})
+     const link=document.createElement('a')
+     link.href=URL.createObjectURL(file)
+     link.download='MECHAIDOLL-'+suffix+'-brief.txt'
+     link.click()
+     setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+   }
  }
  f.oninput=update;update()
  f.onsubmit=e=>{
@@ -232,37 +329,19 @@ function brief(use={}){
      idea.setCustomValidity(t('请填写你的想法','Enter your idea'))
      return idea.reportValidity()
    }
-   const kind=kinds[+f.elements.kind.value]
-   const source=machine($('#source').value)
-   out.value=makeBrief({kind,idea:idea.value,mode:mode.value,source,keep:$('#keep').value,
-     style:profile($('#sty').value),world:setting($('#uni').value),english:en})
-   submit.hidden=true
-   copy.innerHTML=icon('copy')+t(' 复制任务',' Copy brief')
-   result.hidden=false
-   result.scrollIntoView({block:'nearest'})
-   download.onclick=()=>{
-     const file=new Blob([out.value],{type:'text/plain;charset=utf-8'})
-     const link=document.createElement('a')
-     link.href=URL.createObjectURL(file)
-     const suffix=kind!=='machine'?kind:mode.value==='new'?'new':source.id+'-'+mode.value
-     link.download='MECHAIDOLL-'+suffix+'-brief.txt'
-     link.click()
-     setTimeout(()=>URL.revokeObjectURL(link.href),1000)
-   }
- }
- copy.onclick=async()=>{
-  try{await navigator.clipboard.writeText(out.value);copy.innerHTML=icon('check')+t(' 已复制',' Copied')}
-  catch{out.focus();out.select();copy.textContent=t('请复制选中的文字','Copy selection')}
+   copyPrompt(copy,out)
  }
 }
 initLanguage()
 translate($('#platform'),{
  '机偶工坊首页':'MECHAIDOLL home','主导航':'Main navigation','首页':'Home','机库':'Hangar','风格':'Styles','世界观':'Worlds',
- '创作指南':'Guide','开始创作':'Create','机体设计 © vv4k3r':'Mecha designs © vv4k3r','许可说明':'Licenses',
+ '创作指南':'Guide','开始创作':'Create','首批四台机体设计 © vv4k3r':'Original four mecha designs © vv4k3r','许可说明':'Licenses',
  '枫唤 MapleWaker':'MapleWaker','枫唤 / MapleWaker':'MapleWaker'
 })
 if(en)$('meta[name=description]').content='An open-source platform by MapleWaker for creating original mecha. Explore designs, styles and worlds, prepare a brief or open the 3D workbench.'
 $('#guide').insertAdjacentHTML('afterbegin',icon('book-open'))
+$('#repository').insertAdjacentHTML('beforeend',arrow)
+$('#repository').title=repository
 $('#create').insertAdjacentHTML('afterbegin',icon('plus'))
 $('#guide').onclick=guide
 $('#create').onclick=()=>brief()

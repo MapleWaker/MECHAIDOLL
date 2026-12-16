@@ -1,6 +1,7 @@
 // 独立工作台与多机库都从同一份页面模板生成，离线版在打包时直接嵌入样式和脚本。
 const fs = require('node:fs')
 const path = require('node:path')
+const { workNumber } = require('./templates/identity.mjs')
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8')
 const icon = key => read('node_modules/lucide-static/icons/' + key + '.svg').replace(/<!--[\s\S]*?-->/, '').trim()
 const template = read('index.html')
@@ -10,6 +11,7 @@ const { version } = require('./package.json')
 const leaf = `<img alt="" class="maple" src="data:image/svg+xml;base64,${Buffer.from(read('templates/maplewaker.svg')).toString('base64')}">`
 // Profile names can contain markup or icon tokens. Use them only in text nodes.
 const profileName = name => name.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('@', '&#64;')
+const workTag = number => number ? `<small class="work-number" title="作品号">${number}</small>` : ''
 
 function bay(m, id) {
   const current = m.id === id
@@ -18,7 +20,7 @@ function bay(m, id) {
   return `<article class="bay" data-machine="${m.id}" aria-labelledby="bay-${m.id}">
     <div class="bay-view"><img src="${m.image}" loading="lazy" alt=""></div>
     <div class="bay-info">
-      <span class="bay-id">${m.id}</span>
+      <div class="model-codes"><span class="bay-id" title="机体 ID">${m.id}</span>${workTag(workNumber(m))}</div>
       <strong id="bay-${m.id}">${m.name} <i lang="en">${m.latin}</i></strong>
       <span class="bay-meta">${m.height} mm <b>·</b> ${m.parts} 组零件</span>
       ${m.worldProfile ? `<button class="bay-world" data-world="${m.world}" aria-haspopup="dialog" aria-controls="stylePanel">@orbit ${profileName(m.worldProfile.name)}</button>` : ''}
@@ -79,8 +81,13 @@ function page(spec, count, assets, machines) {
   const local = spec.localOnly === true
   if (local && (assets || machines)) throw Error('仅本地学习的机体不能生成站点或加入机库')
   const revision = assets?.lab && spec.assembly
+  const number = workNumber(spec)
   const labels = {
     ...spec, count, version, leaf, spaced: [...spec.name].join(' '),
+    workTag: workTag(number),
+    aboutNumber: number ? `<dt>作品号</dt><dd>${number}</dd>` : '',
+    aboutSource: spec.derivedFrom ? `<dt>源自</dt><dd>${spec.derivedFrom}</dd>` : '',
+    repository: local ? '' : '<a class="about-source" href="https://github.com/MapleWaker/MECHAIDOLL" target="_blank" rel="noopener noreferrer">GitHub · MapleWaker/MECHAIDOLL @arrow-up-right</a>',
     website: local ? '' : '<a itemprop="url" href="https://www.maplewaker.com/" target="_blank" rel="noopener noreferrer" aria-label="访问枫唤 MapleWaker 官网（新标签页）">访问官网 @arrow-up-right</a>',
     switcher: local ? '<span id="localOnly">@lock-keyhole 仅本地学习</span>'
       : machines ? '<a id="homeOpen" href="./">@house 首页</a><button id="hangarOpen" aria-haspopup="dialog" aria-controls="hangar">@layout-grid 机库</button>' : '',

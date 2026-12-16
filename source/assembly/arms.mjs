@@ -23,10 +23,11 @@ function shoulder(kit,a,s){
       .map(([u,v,z])=>[u*s,v,t*z])),'gun')
     p.put(face(mirroredCap(s),t*7.91,t*10.74,.51),'ivory')
     if(t>0&&s>0){
-      // Inlaid 07. It shares the arm's material groups and stays with the front shell.
+      // Inlaid 01. It shares the arm's material groups and stays with the front shell.
       const zero=cut(bevel([28.67,100.07,11.58],4.27,6.11,.27,.58),bevel([28.67,100.07,11.58],1.83,4.13,1,.32))
-      const seven=prism([[31.35,103.12],[35.57,103.12],[35.57,102.23],[33.55,97.02],[32.08,97.02],[34.17,102.02],[31.35,102.02]],11.58,.27)
-      p.put(union(zero,seven).translate([-31,-100,0]).rotate([0,0,10]).translate([31,100,0]),'blue')
+      const one=prism([[31.35,102.04],[33.08,103.12],[34.17,103.12],[34.17,98.04],[35.57,98.04],[35.57,97.02],
+        [31.35,97.02],[31.35,98.04],[32.77,98.04],[32.77,101.6],[31.35,100.78]],11.58,.27)
+      p.put(union(zero,one).translate([-31,-100,0]).rotate([0,0,10]).translate([31,100,0]),'blue')
     }
     if(t>0){
       // Relief plane follows the 45° shoulder sweep. Leave the pivot fixed.

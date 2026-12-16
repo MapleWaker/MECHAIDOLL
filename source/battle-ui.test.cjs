@@ -59,7 +59,7 @@ async function play(browser,mobile){
     await key.press('r')
     await captured()
   }
-  await page.goto(new URL('ay-05.html#battle',site).href)
+  await page.goto(new URL('v4-003.html#battle',site).href)
   await page.waitForSelector('#playMatch')
   try{
     if(!mobile){
@@ -68,7 +68,7 @@ async function play(browser,mobile){
         await new Promise(resolve=>setTimeout(resolve,350))
         await route.continue()
       },{times:1})
-      for(const {id} of fleet.filter(m=>m.id!=='AY-05').concat({id:'AY-05'})){
+      for(const {id} of fleet.filter(m=>m.id!=='V4-003').concat({id:'V4-003'})){
         await click(unit(id))
         await page.waitForSelector(unit(id)+'[aria-current]')
         await page.waitForFunction(()=>performance.getEntriesByType('paint').length>0)
@@ -95,7 +95,7 @@ async function play(browser,mobile){
     assert.equal(await text('#ratedHP'),'145')
     assert.equal(await page.locator('[data-glow="1"]').getAttribute('aria-pressed'),'true')
     await snap('fit')
-    await checkFlight('AY-05')
+    await checkFlight('V4-003')
     await click('#playRange')
     await selected(1)
     assert.equal(await text('.health b'),'HP 145 / 145')
@@ -122,9 +122,9 @@ async function play(browser,mobile){
       await click('#flightPause')
       await click('#backToGear')
       await snap('landscape')
-      await click(unit('KX-07'))
-      await page.waitForSelector(unit('KX-07')+'[aria-current]')
-      await checkFlight('KX-07')
+      await click(unit('V4-001'))
+      await page.waitForSelector(unit('V4-001')+'[aria-current]')
+      await checkFlight('V4-001')
       await click('[data-fit="2"]')
       await click('#playMatch')
       await selected(2)

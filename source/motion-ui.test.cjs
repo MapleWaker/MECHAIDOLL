@@ -6,9 +6,9 @@ const { chromium } = require('playwright')
 const url = (process.env.MECHAIDOLL_URL || pathToFileURL(__dirname + '/../MECHAIDOLL.html').href).split('#')[0]
 
 const mechanisms = {
-  'AY-05': { rest:{wings:100}, moving:['C11','C30'] },
-  'SF-06': { rest:{wings:100}, moving:['C11','C28'] },
-  'DS-02': { rest:{vector:0,nozzle:0}, moving:['C06','C19','C10','C23'] }
+  'V4-003': { rest:{wings:100}, moving:['C11','C30'] },
+  'V4-004': { rest:{wings:100}, moving:['C11','C28'] },
+  'V4-002': { rest:{vector:0,nozzle:0}, moving:['C06','C19','C10','C23'] }
 }
 
 async function readAnimation(bytes, count, duration, moving) {
@@ -87,7 +87,7 @@ async function exercise(browser, mobile) {
     readAnimation(await download('#saveAnimation'), parts, duration, moving)
   const channels = await page.locator('#mechanismPick option').evaluateAll(options => options.map(o => o.value))
   if (fixture) assert.deepEqual(channels, Object.keys(fixture.rest))
-  if (id==='KX-07') assert.deepEqual(channels, [])
+  if (id==='V4-001') assert.deepEqual(channels, [])
   assert.equal(await page.locator('#mechanismTools').evaluate(el => el.hidden), !channels.length)
   assert.equal(await page.locator('#clipList button').count(), channels.length ? 39 : 38)
   if (fixture) {

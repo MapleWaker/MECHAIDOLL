@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Matrix4,Vector3,Box3} from 'three'
-import {kestrel} from './model.mjs'
+import {gyrfalcon} from './model.mjs'
 import {palette} from './palette.js'
 import {compile,massProperties} from './compile.mjs'
 import {inspectSeats} from './fit-check.mjs'
@@ -20,7 +20,7 @@ import {sectionGeometry,sectionPlane,padSection} from './section.js'
 import {buildMeshes} from './render.js'
 import {exchange,single,table} from './export.js'
 
-const kit=kestrel()
+const kit=gyrfalcon()
 const pkg=compile(kit,{motion:true})
 const {parts,count}=pkg
 const meshes=buildMeshes(parts)
@@ -152,6 +152,7 @@ test('任一外甲或关节都能按依赖拆下并复装，销未穿时不给�
 
 test('上臂和前裙的最小试合组能逐件从 B02 起装，也可续装全部余件',()=>{
   const trial=trialProgress(parts),a=new Assembly(parts)
+  assert.equal(trial.model,'V4-001')
   assert.equal(trial.installed.length,11)
   a.installed=a.prefix(1)
   for(const id of trial.installed.slice(1))a.move(byId.get(id),true)
@@ -166,10 +167,11 @@ test('进度只接受属于本版本且所有前置件齐全的无重复清单�
   const a=new Assembly(parts)
   a.installed=a.prefix(count)
   const data=a.export()
+  assert.equal(data.model,'V4-001')
   const b=new Assembly(parts)
   b.load(data)
   assert.deepEqual(a.export(),b.export())
-  for(const invalid of [null,{},[],{model:'KX-07',version:1,parts:{}},{...data,revision:'R02'},{...data,model:'AY-05'},
+  for(const invalid of [null,{},[],{model:'V4-001',version:1,parts:{}},{...data,revision:'R02'},{...data,model:'V4-003'},
     ...[[],['E06'],['B02','D05'],['B02','B02'],['B02','__proto__'],{}].map(installed=>({...data,installed}))]){
     assert.throws(()=>b.load(invalid))
     assert.deepEqual(b.export(),data)
@@ -323,6 +325,9 @@ test('12 个承力关节的双面环垫按压紧力阻滞，接触反力计入�
 
 test('STL 的 119 件网格均闭合，方向一致，尺寸表和导出层级对应同一实例',()=>{
   const {root,animations}=exchange(parts,meshes)
+  assert.equal(root.name,'V4-001 R03')
+  assert.match(root.userData.credit,/V4-001 GYRFALCON/)
+  assert.match(byId.get('E04').use,/「01」/)
   assert.deepEqual(animations.map(a=>a.name),['Joint study','Assembly'])
   assert.equal(animations[1].tracks.length,2*(parts.length-1))
   const size=new Box3().setFromObject(root).getSize(new Vector3()).multiplyScalar(1000).toArray()
@@ -330,6 +335,7 @@ test('STL 的 119 件网格均闭合，方向一致，尺寸表和导出层级�
   assert.equal(table(parts).trimEnd().split('\r\n').length,120)
   for(const p of parts){
     const view=new DataView(single(meshes.get(p.id)))
+    assert.ok(Buffer.from(view.buffer,0,80).toString().startsWith('V4-001 R03 '+p.id))
     verifyPart(new Uint8Array(view.buffer),p,meshes.get(p.id))
     const n=view.getUint32(80,true)
     assert.equal(n*3,p.faces.reduce((n,[,count])=>n+count,0))

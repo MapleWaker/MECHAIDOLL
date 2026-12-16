@@ -614,7 +614,7 @@ function setSheet(isSheet){
  }
  img.src=isSheet?sheet:concept
  img.alt=spec.id+(isSheet?t(' 建模基准图',' reference drawing'):t(' 原始设定图',' concept art'))
- $('#caption').textContent=isSheet?t('依据三维模型正交投影生成 · 单位 mm · 尺寸取模型外形包围盒，未包含制造公差','Orthographic views of the 3D model · Bounding dimensions in mm, excluding manufacturing tolerances'):t('概念设定 · 细节与视角以建模基准图为准','Concept art · See the reference drawing for model details and views')
+ $('#caption').textContent=isSheet?t('依据三维模型正交投影生成 · 单位 mm · 尺寸取模型外形包围盒，未包含制造公差','Orthographic views of the 3D model · Bounding dimensions in mm, excluding manufacturing tolerances'):t(spec.id+' '+spec.name+' · 原始设定图保留创作时的标注，细节以建模基准图为准',spec.id+' '+spec.latin+' · Original concept with draft markings. See the reference drawing for current details.')
  redrawPaper()
 }
 on('#blueprints',()=>{leaveMotion();finishTween();stopSpin();$('#blue').showModal();setSheet(true)})

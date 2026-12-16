@@ -34,7 +34,7 @@ export function openAssembly(pkg){
   const style=document.createElement('style')
   style.textContent=css
   document.head.append(style)
-  document.title=tr('红隼 R03 · 实体装配实验 | MECHAIDOLL','Kestrel R03 · Assembly Lab | MECHAIDOLL')
+  document.title=tr('白隼 R03 · 实体装配实验 | MECHAIDOLL','Gyrfalcon R03 · Assembly Lab | MECHAIDOLL')
   const brand=document.querySelector('.brand').outerHTML
   const lab=document.createElement('div')
   lab.id='r03'
@@ -508,7 +508,7 @@ export function openAssembly(pkg){
     if(playing){stop();refresh()}
     const axis=parts.filter(p=>p.joint).length
     const cam=sweep.followers[0]
-    $('report-body').innerHTML='<p>'+tr('红隼','Kestrel')+' R03　·　'+pkg.size.join(' × ')+' mm</p><dl>'+
+    $('report-body').innerHTML='<p>'+tr('白隼','Gyrfalcon')+' R03　·　'+pkg.size.join(' × ')+' mm</p><dl>'+
       prop('封闭实体',N+tr(' 件 / 96 组',' parts / 96 groups'))+prop('骨架与外装',count+' + '+(N-count)+tr(' 件',' parts'))+
       prop('装配态体积干涉',tr('0 对','0 pairs'))+prop('路径阻挡关系',pkg.pairs+tr(' 对，已纳入顺序',' pairs accounted for in sequence'))+
       prop('截面复核',seats.keys+tr(' 个榫位 · ',' keys · ')+seats.pins+tr(' 组销孔',' pin sets'))+
@@ -526,7 +526,7 @@ export function openAssembly(pkg){
         'Parts follow the same path in and out. Checks cover obstructions during travel and solid overlaps when assembled. Individual and linked motions are sampled. Other poses may still collide.')+'</p>'+
       '<p>'+tr('重心与转动惯量按封闭体积和主材料密度估算。松手时固定胸梁，施加重力、黏性阻尼、可调干摩擦和非弹性限位，不计地面反力。磁吸、衬圈、垫片压紧力、摩擦、变形与强度仍需试制验证。',
         'Mass distribution and inertia use solid volumes and nominal material densities. The release test fixes the chest and simulates gravity, viscous damping, adjustable friction and inelastic stops. It omits ground reaction forces. Magnets, collars, preload, friction, deformation and strength still need physical tests.')+'</p>'+
-      '<small>© 2026 vv4k3r · KX-07 KESTREL · R03 '+tr('装配改稿','assembly revision')+' · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small>'
+      '<small>© 2026 vv4k3r · V4-001 GYRFALCON · R03 '+tr('装配改稿','assembly revision')+' · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></small>'
     $('trial').onclick=()=>{
       $('report').close()
       change('assemble');remember();showSites=false

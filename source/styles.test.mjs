@@ -10,11 +10,11 @@ test('新建、派生、导入和选用独立造型风格，旧机体保留自�
   fs.mkdirSync(parent,{recursive:true})
   const dir=fs.mkdtempSync(path.join(parent,'.styles-'))
   t.after(()=>fs.rmSync(dir,{force:true,recursive:true}))
-  for (const f of ['mech.mjs','model-assets.mjs','templates']) {
+  for (const f of ['mech.mjs','catalog.mjs','model-assets.mjs','templates']) {
     fs.cpSync(path.join(src,f),path.join(dir,'source',f),{recursive:true})
   }
   // 即使项目中有首台机体的设定图，默认风格也应独立于该图。
-  const concept='models/KX-07/KX-07-Concept.jpg'
+  const concept='models/V4-001/V4-001-Concept.jpg'
   fs.cpSync(path.join(src,'..',concept),path.join(dir,concept))
   const text=f=>fs.readFileSync(path.join(dir,f),'utf8')
   const json=f=>JSON.parse(text(f))
@@ -75,7 +75,7 @@ test('新建、派生、导入和选用独立造型风格，旧机体保留自�
   assert.match(combined,/天冕 \(AUREON\)/)
   for(const field of ['theme','era','premise','rules','factions','design'])assert.ok(combined.includes(w[field]))
   assert.doesNotMatch(combined,/至点|18\.4 m|AUREON-01/)
-  assert.deepEqual(fs.readdirSync(path.join(dir,'models')),['KX-07'])
+  assert.deepEqual(fs.readdirSync(path.join(dir,'models')),['V4-001'])
   cli('world new ../bad 失败',/世界观 ID/)
   cli('world new draft 草案')
   cli('world check draft',/草稿/)
@@ -97,7 +97,7 @@ test('新建、派生、导入和选用独立造型风格，旧机体保留自�
   assert.equal(json('models/QA-04/machine.json').world,'aureon')
   write('source/templates/worlds/aureon.json',{...w,premise:'已改变'})
   assert.deepEqual(json('models/QA-04/world.json'),w)
-  assert.doesNotMatch(preview,/KX-07|红隼|supplied style reference/)
+  assert.doesNotMatch(preview,/V4-001|白隼|supplied style reference/)
   cli('new QA-01 参照 FIRST')
   assert.ok(!Object.hasOwn(json('models/QA-01/machine.json'),'world'))
   assert.ok(!fs.existsSync(path.join(dir,'models/QA-01/world.json')))
@@ -112,7 +112,7 @@ test('新建、派生、导入和选用独立造型风格，旧机体保留自�
   assert.deepEqual(json('models/QA-02/style.json'),json(profile('streamline')))
   const b=text('models/QA-02/prompt.txt')
   assert.match(b,/流线 \(STREAMLINE\)/)
-  assert.doesNotMatch(b,/KX-07|棱甲|1.35–1.65|supplied style reference|{{/)
+  assert.doesNotMatch(b,/V4-001|棱甲|1.35–1.65|supplied style reference|{{/)
   cli('style check glaze')
   cli('new GL-01 青瓷 CELADON 160 --style glaze')
   const glaze=json('models/GL-01/style.json')
@@ -123,7 +123,7 @@ test('新建、派生、导入和选用独立造型风格，旧机体保留自�
   assert.match(brief,/陶釉 \(GLAZE\)/)
   assert.match(brief,/瓷白釉面/)
   assert.match(brief,/黄铜关节/)
-  assert.doesNotMatch(brief,/dark joints|棱甲|KX-07|supplied style reference|1.35–1.65|{{/)
+  assert.doesNotMatch(brief,/dark joints|棱甲|V4-001|supplied style reference|1.35–1.65|{{/)
   // Keep arbitrary custom IDs and opt-in measurements, including on older profiles.
   cli('style new sun-sd 日光 --from facet-sd')
   const derived=json(profile('sun-sd'))
@@ -157,7 +157,7 @@ test('新建、派生、导入和选用独立造型风格，旧机体保留自�
   cli('style import input.json',/已存在/)
   cli('style check test-sd')
   cli('new QA-03 新作 THIRD --style test-sd')
-  assert.doesNotMatch(text('models/QA-03/prompt.txt'),/KX-07|棱甲|外扩肩线|1.35–1.65|standing height/)
+  assert.doesNotMatch(text('models/QA-03/prompt.txt'),/V4-001|棱甲|外扩肩线|1.35–1.65|standing height/)
   checkConstruction(text('models/QA-03/prompt.txt'),p)
   write(profile('test-sd'),{...p,finish:'</script><strong>已改变</strong>'})
   assert.equal(json('models/QA-03/style.json').finish,'玻璃釉')

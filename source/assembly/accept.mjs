@@ -12,6 +12,7 @@ export async function testLab(browser,dist,report,base,screenshots){
   const target=screenshots?path.join(screenshots,'assembly'):base?null:dir
   if(target)fs.mkdirSync(target,{recursive:true})
   assert.equal(meta.parts.length,report.assembly.parts)
+  assert.equal(report.assembly.id,'V4-001')
   assert.equal(report.assembly.poses,meta.sweep.samples)
   assert.equal(meta.parts.length,119)
   assert.equal(meta.count,40)
@@ -59,7 +60,7 @@ export async function testLab(browser,dist,report,base,screenshots){
     const get=async type=>{
       await hit('#r-export')
       const [d]=await Promise.all([p.waitForEvent('download'),hit('[data-save="'+type+'"]')])
-      assert.match(d.suggestedFilename(),/^KX-07-R03-/)
+      assert.match(d.suggestedFilename(),/^V4-001-R03-/)
       return fs.readFileSync(await d.path())
     }
     const input=buffer=>p.locator('#r-file').setInputFiles({name:'test.json',mimeType:'application/json',buffer})
@@ -95,9 +96,9 @@ export async function testLab(browser,dist,report,base,screenshots){
       }else await hit(`.bay[data-machine="${report.assembly.id}"] #assemblyOpen`)
       await p.locator('#r03[data-ready=true]').waitFor()
       await wait()
-      assert.equal(new URL(p.url()).search,'?assembly=R03')
+      assert.equal(p.url(),new URL('v4-001.html?assembly=R03',root).href)
       assert.equal(await p.locator('#model').count(),0)
-      assert.match(await p.title(),/红隼 R03/)
+      assert.match(await p.title(),/白隼 R03/)
       assert.equal(await txt('#r-name'),'左上臂甲')
       await count(119);await fit()
       await shot('assembled')
@@ -132,6 +133,7 @@ export async function testLab(browser,dist,report,base,screenshots){
       await count(41)
       await hit('#r-undo');await count(40)
       const progress=await get('json')
+      assert.equal(JSON.parse(progress).model,'V4-001')
       assert.equal(JSON.parse(progress).installed.length,40)
       await hit('[data-preset=start]');await count(1)
       await hit('#r-next');await count(2)
@@ -169,7 +171,7 @@ export async function testLab(browser,dist,report,base,screenshots){
         const stl=await get('stl')
         verifySTL(stl,meta.parts.find(p=>p.id==='D05'))
         assert.equal((await get('csv')).toString(),table(meta.parts))
-        if(target)fs.writeFileSync(path.join(target,'KX-07-R03.glb'),glb)
+        if(target)fs.writeFileSync(path.join(target,'V4-001-R03.glb'),glb)
       }
       if(mobile)await hit('#r-picked')
       await hit('#r-follow')
@@ -254,7 +256,8 @@ export async function testLab(browser,dist,report,base,screenshots){
       assert.equal(await status(),prior,'实验改变了原机库的本地存储')
       await hit('.r-return')
       await p.locator('#partCode').filter({hasText:/[A-H]\d\d/}).waitFor({state:'attached'})
-      assert.equal(await txt('.kicker'),'KX-07')
+      assert.equal(await txt('.kicker'),'V4-001')
+      assert.equal(p.url(),new URL('v4-001.html',root).href)
       assert.equal(Number(await txt('#partsCount')),96)
       const returned = new Map(JSON.parse(prior))
       returned.set(recentMachineKey(root),report.assembly.id)
@@ -262,7 +265,7 @@ export async function testLab(browser,dist,report,base,screenshots){
       assert.equal(await status(),expected,'离开时修改了原涂装')
       if(!mobile){
         const review=async query=>{
-          await p.goto(new URL('?assembly=R03&'+query,root).href)
+          await p.goto(new URL('v4-001.html?assembly=R03&'+query,root).href)
           await p.waitForSelector('#r03[data-ready=true]')
           await wait()
         }

@@ -150,11 +150,11 @@ async function check(browser, mobile) {
   await page.goto(mobile ? url + '#motion' : url)
   const machine = (await page.textContent('.kicker')).trim()
   assert.match(machine, /^[A-Z][A-Z0-9-]{1,9}$/)
-  if (!process.env.MECHAIDOLL_URL) assert.equal(machine, 'KX-07')
+  if (!process.env.MECHAIDOLL_URL) assert.equal(machine, 'V4-001')
   const original = await page.inputValue('#hex')
   const color = original === '#315EE3' ? '#EF4240' : '#315EE3'
   const count = Number(await page.textContent('#partsCount'))
-  if (machine === 'KX-07') {
+  if (machine === 'V4-001') {
     assert.equal(original, '#F1F0E8')
     assert.equal(count, 96)
   }
@@ -217,10 +217,10 @@ async function check(browser, mobile) {
     assert.equal(nodes.length, count)
     const ids = await page.locator('#detailList option').evaluateAll(options => options.map(o => o.value))
     assert.deepEqual(nodes.map(n => n.extras.id).sort(), ids.sort())
-    // 通用基准取左臂，红隼对两臂逐一核验。
+    // 通用基准取左臂，白隼对两臂逐一核验。
     // 自动绑定只写入本次构建的检查目录。源文件里始终保留 'auto'。
     const metadata = url.startsWith('file:') && fileURLToPath(new URL('checks/machine.json', url))
-    const spec = machine === 'KX-07' ? null : require(metadata && fs.existsSync(metadata)
+    const spec = machine === 'V4-001' ? null : require(metadata && fs.existsSync(metadata)
       ? metadata : '../models/' + machine + '/machine.json')
     const fore = !spec ? ['E08', 'F08'] : spec.motion === 'auto'
       ? nodes.filter(n => n.extras.id.startsWith('E') && Math.abs(n.rotation?.[0]) > .1).map(n => n.extras.id)

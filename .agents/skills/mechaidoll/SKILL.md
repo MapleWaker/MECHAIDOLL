@@ -1,6 +1,6 @@
 ---
 name: mechaidoll
-description: Design original mecha in MECHAIDOLL, refine styles and fictional settings, and build or validate articulated Three.js models. 用于机偶工坊的原创机甲设定、造型风格、系列世界观、概念图选稿、分件建模、拆解涂装、关节动作与社区复现实验。
+description: Set up MECHAIDOLL, submit work for maintainer review, design original mecha, refine styles and fictional settings, and build or validate articulated Three.js models. 用于机偶工坊的开发环境准备、作品投稿、原创机甲设定、造型风格、系列世界观、概念图选稿、分件建模、拆解涂装、关节动作与社区复现实验。
 ---
 
 # MECHAIDOLL · 机偶工坊
@@ -11,32 +11,60 @@ description: Design original mecha in MECHAIDOLL, refine styles and fictional se
 
 用户明确指定已有定稿或沿用已确认的图时，核对版本后直接使用。只做风格、分析偏差、调动作或维护工作台且不改外形时，按任务范围处理。仅测试草模流程时无需生图，按[制作手册](references/workflow.md)标明测试用途。
 
+## 让 Agent 准备开发环境
+
+创作者和主仓库维护者使用同一份项目 Skill、源码和本地机库。接到环境或创作提示词后直接动手，无需让创作者手动配置 Git、安装全局 Skill 或先注册 GitHub 账号。
+
+1. **找到项目。** 在当前工作区或指定位置查找含有 `source/mech.mjs` 和 `.agents/skills/mechaidoll/SKILL.md` 的项目。复用已有副本，保留分支、远端和未提交改动。没有项目时用 Git 将 [MECHAIDOLL](https://github.com/MapleWaker/MECHAIDOLL) 克隆到新目录。进入项目根目录，读 `AGENTS.md` 和项目内这份 Skill。未自动加载技能的 Agent 可直接阅读文件。源码包无 Git 元数据时也可本地创作。
+2. **补齐依赖。** 使用项目的 `.nvmrc` 指定的 Node.js 24 和 npm。优先复用本机工具，缺少时按平台在可用权限内安装。首次构建或依赖不匹配时在根目录运行 `npm --prefix source ci`。机库构建和测试需要 Google Chrome（Playwright 的 `chrome` 通道）、WebGL 2 和系统中文字体。Windows 还要能创建目录符号链接。若仅生成提示词或检查档案，用 Node 即可。遇到系统授权或网络限制时说明具体缺口，继续能完成的步骤。
+3. **按意图继续。** 只要求环境时，运行 `npm --prefix source run dev`，或复用当前项目已验证且与源码一致的完整机库。核对 [本地首页](http://127.0.0.1:8788/)，保持服务运行并交付链接，到此结束。端口被其他服务占用时保留原服务。远程环境应使用用户能访问的预览通道。收到创作任务则直接接着做，按下文交付，无需让用户再发一次任务。环境准备不授权推送或投稿。
+
+## 机体 ID 与作品号
+
+`V4` 是 vv4k3r 的个人系列代号。按[公开目录](../../../docs/numbering.md#公开目录)核对来源。新投稿用 `M-XXXXXXXX`，收录后固定机体 ID 和作品号。
+
+- **新建与衍生。** 在本地运行一次 `node source/mech.mjs id`，将输出的机体 ID 用于这次提案、选稿后建模和全部后续交付。示例 `M-H7K4P9W2` 需替换。取号不会建立目录。衍生时在 `prompt` 和 `new` 后都追加 `--from V4-003`（替换为来源机体 ID），在 `derivedFrom` 记录原作。不要继承原作者的作品号。
+- **改稿。** 可用 `node source/mech.mjs catalog vv4k3r/003` 查到 `V4-003`。沿用原机体 ID、署名、作品号和来源。机体 ID 始终用于源码目录、文件、网址和存档。概念图版号、零件 ID 各自保持独立。
+- **署名。** 默认允许私人草稿暂不署名。作者已有明确的公开署名时，`prompt` 和 `new` 可加 `--author sky-works`（替换为认可的署名）。系统按作者分配序号，第一件为 `sky-works/001`。不要从本机路径、私有用户名或上游作者信息猜测署名。完整规则见[编号说明](../../../docs/numbering.md)。
+
+## 投稿与合并
+
+- **本地创作。** 按同一套选稿、建模、验证流程迭代。交付可编辑的源文件、关键参数和预览链接。用户只要 PR 草稿时只返回文本。网页创作提示词、选择概念图和认可成品都不表示用户同意公开作品。
+- **作者明确要求投稿后**，由 Agent 处理以下步骤。投稿完成以返回 PR 链接为准。只有主仓库维护者决定是否合并和发布，投稿 Agent 不直接推送主仓库 `main` 或 `codex/gh-pages`，不代为合并、不启用自动合并。
+
+1. 识别本次作品及来源，范围不清时向作者核对。检查 Git 状态、与上游 `main` 的差异及未跟踪文件，按作品类型完成[相关验证](../../../CONTRIBUTING.md#checks)，核实署名和再分发依据。素材许可不明时先解决该项，避免公开。浏览器里的私有存档不会自动进入仓库。
+2. 机体投稿先对照最新上游与相关待合并作品。缺少署名时只向作者核对希望公开的名字，运行 `node source/mech.mjs credit <ID> <author>`，再用 `node source/mech.mjs catalog <ID>` 检查全库与本次作品。若作者内序号冲突，在已包含前作的工作区对未发表的新作品重跑 `credit`，必要时追加指定序号，保留机体 ID。未经许可不能占用他人的署名。风格、世界观仍用各自的档案 ID。
+3. 核对 GitHub 当前账号和远端，复用作者可写的独立作品分支。需要时通过已授权账号创建或复用个人 Fork，添加独立远端，保留原远端。无需重新下载或清空本地项目。只暂存相关源码、可分发素材与文档，检查暂存差异和待推送的完整提交范围，排除无关提交、凭据、私人参考、构建目录和测试下载。用中文说明改动和原因，推送到作者的作品分支。
+4. 按[贡献指南](../../../CONTRIBUTING.md#申请官网收录)和 [PR 模板](../../../.github/pull_request_template.md)，向 `MapleWaker/MECHAIDOLL` 的 `main` 发起或更新同一作品的 Pull Request，写明作品 ID、保留项、预览方式、实际验证结果和素材许可。返回链接，后续修改沿用同一 PR。缺少 GitHub 授权时保留本地成果与投稿说明，指出需要登录的账号，勿索要密钥或声称已经投稿。
+
 ## 接收网页创作任务
 
 用户可能粘贴首页「开始创作 / Create」生成的正文，或附上 `MECHAIDOLL-…-brief.txt`。按正文和用户最新说明执行，保留原始语言、任务意图、来源机号、保留项和明确选择的风格、世界观 ID。网页只生成文字，不能替用户选稿。先核对项目中的真实机体与档案，勿把界面译名当作 ID。已有信息直接沿用。
 
 | 操作 | 接手方式 |
 | --- | --- |
-| 新建 / New mecha | 核对可用编号，提案时说明建议编号与尺寸。确认前只出候选图。 |
-| 改稿 / Revise design | 读来源机体的原稿、建模笔记与快照。保留机号、未修改部位和已有零件编号，选稿后再改原机并回读旧涂装。不要执行 `new`。 |
-| 衍生 / Make a variant | 说明继承与更改范围。保留来源机体，核对新编号。选稿后为衍生机独立运行 `new` 并记录来源、定稿版号与保留项。 |
+| 新建 / New mecha | 取一次机体 ID，提案时说明 ID 与尺寸。确认前只出候选图。 |
+| 改稿 / Revise design | 读来源机体的原稿、建模笔记与快照。保留机号、未修改部位和已有零件编号，选稿后再改原机并回读同一机体改稿前的涂装。不要执行 `new`。 |
+| 衍生 / Make a variant | 说明继承与更改范围。保留来源机体，另取机体 ID。选稿后为衍生机独立运行 `new` 并记录来源、定稿版号与保留项。 |
 | 风格或世界观 / Style or World | 按[档案字段](references/styles.md)交付可单独导入的 JSON 和示例提示词。先检查 ID 冲突，用 [validateProfile](../../../source/templates/profiles.mjs) 或 [validateWorld](../../../source/templates/world-profile.mjs) 校验成品，第二个参数传 `true`。 |
 
-独立档案附上可用工作台的[风格](http://127.0.0.1:8788/kx-07.html#style)或[世界观](http://127.0.0.1:8788/kx-07.html#world)直达链接，指明「导入 JSON / Import JSON」。在首页浏览预设时没有这个按钮。文字风格可供提示词使用，导入后不会自动重建三维零件。
+独立档案附上可用工作台的[风格](http://127.0.0.1:8788/v4-001.html#style)或[世界观](http://127.0.0.1:8788/v4-001.html#world)直达链接，指明「导入 JSON / Import JSON」。在首页浏览预设时没有这个按钮。文字风格可供提示词使用，导入后不会自动重建三维零件。
 
 用户从动作工作台单独附上 `MECHAIDOLL.Motion` 文件时，按[动作格式](../../../source/src/motion/sequence.js)核对来源、目标和机构 ID。保留原文件，在目标机体的空草稿中回读改编，说明实际生效和无法迁移的部分。交付单段动作 JSON 与目标机体的 `#motion` 链接。完整收藏备份导入会覆盖草稿和收藏，单段动作导入只会追加。
 
 工作台「导出设定提示词 / Export prompt」输出绘图草稿，`[NEW-ID]`、`[NEW-NAME]`、`[HEIGHT]` 是待定字段。先按任务补全，保留选稿步骤。浏览器里的自定义档案不会随文字自动传输，缺少档案时先查项目及随附 JSON。只在缺失信息影响本次任务时询问。
 
-交付时给出本次机体在完整机库中的直达链接，按保留项列出已验证结果和仍需目视复核的地方。英文任务使用 `?lang=en`，例如 [Kestrel](http://127.0.0.1:8788/kx-07.html?lang=en)，动作锚点跟在查询参数之后。流程见[网页交接与验收](../../../docs/phase-one.md)。
+交付时给出本次机体在完整机库中的直达链接，按保留项列出已验证结果和仍需目视复核的地方。英文任务使用 `?lang=en`，例如 [Gyrfalcon](http://127.0.0.1:8788/v4-001.html?lang=en)，动作锚点跟在查询参数之后。流程见[网页交接与验收](../../../docs/phase-one.md)。
 
 ## 选择入口
 
-在包含 `source/mech.mjs` 和 `.agents/skills/mechaidoll/` 的项目根目录执行命令。技能通过符号链接加载时，沿实际技能目录向上三级找到同一仓库。先看仓库约定、版本与当前改动。使用 Node.js 24，预览提示词和检查风格无需安装依赖。建模前按需运行 `npm --prefix source ci`，构建和网页验收需 Chrome，图纸需要中文字体。
+主仓库维护者决定收录时，把机体 ID 和作品号加入 [published 清单](../../../source/catalog.mjs)，检查新作品与来源。主仓库维护者明确要求发布官网时，快速迭代期按[快速发布说明](../../../README.zh-CN.md#构建和发布机库)执行。运行 `npm --prefix source run build:pages`，推送源码和 Pages，给出正式网址供用户人工体验。下文的建模验收和本地试玩针对开发任务，发布时不重复执行。
 
-- **浏览或维护平台**。本地合站默认进入[独立首页](http://127.0.0.1:8788/)，可用「开始创作」整理任务，或浏览[机库](http://127.0.0.1:8788/#hangar)、[风格](http://127.0.0.1:8788/#style)和[世界观](http://127.0.0.1:8788/#world)。选中机体后才进入对应工作台，看图、试玩和导出。红隼的工作台在 `kx-07.html`。检查实体装配时用 `npm --prefix source run dev:assembly`，在红隼工作台与机库卡片分别核对入口。普通构建保留机体资料和试玩，省去装配实验。
+在包含 `source/mech.mjs` 和 `.agents/skills/mechaidoll/` 的项目根目录执行命令。技能通过符号链接加载时，沿实际技能目录向上三级找到同一仓库。先看仓库约定、版本与当前改动。
 
-- **设计原创机甲**。从[制作手册](references/workflow.md)第 1 节开始。先提取任务、轮廓、配色、附件和交付范围。未指定时可拟定编号与名称，默认机高 160 mm。保留已有编号，新机体各自放进 `models/<ID>/`。KX-07 红隼的特例在 `source/src/`，其他机体独立标定与存档。
+- **浏览或维护平台**。本地合站默认进入[独立首页](http://127.0.0.1:8788/)，可用「开始创作」整理任务，或浏览[机库](http://127.0.0.1:8788/#hangar)、[风格](http://127.0.0.1:8788/#style)和[世界观](http://127.0.0.1:8788/#world)。选中机体后才进入对应工作台，看图、试玩和导出。白隼的工作台在 `v4-001.html`。检查实体装配时用 `npm --prefix source run dev:assembly`，在白隼工作台与机库卡片分别核对入口。普通构建保留机体资料和试玩，省去装配实验。
+
+- **设计原创机甲**。从[制作手册](references/workflow.md)第 1 节开始。先提取任务、轮廓、配色、附件和交付范围。未指定时自动取号并拟定名称，默认机高 160 mm。保留已有编号，新机体各自放进 `models/<ID>/`。V4-001 白隼的特例在 `source/src/`，其他机体独立标定与存档。
 - **开发或比较风格**。查看[风格库](references/styles.md)和 `node source/mech.mjs style list`。默认采用[棱甲](references/style.md)。内置风格不预设头身比例，按机体任务与用户要求设计体形，以选定的概念图为准。复现已有机体时查阅其 `style.json` 与实际提示词。只要求风格时交付独立 JSON 与示例。跨模型尝试或提交失败案例时按[复现实验](references/experiments.md)记录变量、证据与适用范围。
 - **整理系列主题或世界观**。查阅[世界观库](references/styles.md#世界观库)和 `node source/mech.mjs world list`。把共用造型写进风格，把时代、主题、规则和阵营写进独立的世界观。只提炼风格或世界观时交付 JSON 和提示词示例。保留各候选稿的差异，代表机体的名称和尺寸留在档案里。
 - **标定关节或修改动作**。读[双足动作](references/motion.md)，有可动附件时参照[机械关节与联动](references/mechanisms.md)。只调运动时保留原图、装配外形与涂装编号。
@@ -45,10 +73,10 @@ description: Design original mecha in MECHAIDOLL, refine styles and fictional se
 
 为游戏设计机甲且用户未指定体形时，可建议试试 [SD 比例](references/styles.md#游戏机甲的比例建议)。把比例作为单机选项，保留内置风格的通用规则。已有明确比例或定稿时沿用用户的选择。
 
-用未占用的编号输出提示词草稿。已有机体改造型时保留原目录，从原稿与本机规则另拟候选。
+用本次取得的机体 ID 输出提示词草稿。已有机体改造型时保留原目录，从原稿与本机规则另拟候选。
 
 ```sh
-node source/mech.mjs prompt ML-02 苍鹭 HERON 180 --style facet
+node source/mech.mjs prompt M-H7K4P9W2 苍鹭 HERON 180 --style facet
 node source/mech.mjs prompt AR-02 巡星 ORBITER 160 --style aureon --world aureon
 ```
 
@@ -66,8 +94,8 @@ node source/mech.mjs prompt AR-02 巡星 ORBITER 160 --style aureon --world aure
 
 ## 定稿后建模与验证
 
-1. 新机体按确认参数运行 `node source/mech.mjs new ML-02 苍鹭 HERON 180 --style facet`。保留真实格式的 `concept.jpg` 或 `concept.png`、实际提示词、选定版号与来源。在「风格」中测量可见比例，按手册第 2 节记录像素标定、遮挡假设和视图冲突。
+1. 新机体按确认参数运行 `node source/mech.mjs new M-H7K4P9W2 苍鹭 HERON 180 --style facet`。保留真实格式的 `concept.jpg` 或 `concept.png`、实际提示词、选定版号与来源。在「风格」中测量可见比例，按手册第 2 节记录像素标定、遮挡假设和视图冲突。
 2. 按定稿重做 `geometry.js` 的轮廓、面部、关节、装甲分界与背面，补齐 `machine.json` 的色板和默认零件。30 组草模只用于起步。按[手册第 3 节](references/workflow.md)逐件声明用途 `purpose`、安装位置 `mount` 和主材质 `material`，曲面用 `curve` 写明依据。双足机体保留 `"motion": "auto"`。用 `bind(forearm, 'fore', elbowPin)` 复用几何轴件，盖板只需 `bind(cover, 'fore')`。特殊底盘先检查模块与运动模板是否适用。
 3. 可动附件用 `kit.js` 的 `mechanism` 声明稳定的功能 ID、父子关系和行程。独立运动的外壳单独分件。让同一轴带动的零件共用绑定。
-4. 运行 `node source/mech.mjs check ML-02` 和 `node source/mech.mjs build ML-02 --test`。有概念图和标定时安装 `npm --prefix source/compare ci` 并在构建命令加 `--compare`。按手册第 4 节比对真实投影、拆解图、涂装、接地和间隙。宽翼另查装配层次与转向取景。有可动附件时检查 `checks/report.json` 中的 `motion.mechanisms` 和 `checks/motion.png`，逐项试 0%、50%、100%，再试联动、叠加、恢复站姿和动画 GLB 回读。修改共享流程时另跑红隼和工作流回归。
-5. 按[手册第 5 节](references/workflow.md)在完整机库验收。主动运行 `npm --prefix source run dev`，本次新机体用 `-- ML-02` 追加。通过实际 HTTP 地址验证功能，保持服务运行，给用户可点击的本地机库网址，无需提醒或确认。不要发单机 HTML 试玩。报告机高、可涂装组数、核验结果和推定部位。几何一致性、对定稿的还原程度和实物制造条件分开说明。文件只取本次成功构建的实体目录。仅在用户要求上线时发布。
+4. 运行 `node source/mech.mjs check M-H7K4P9W2` 和 `node source/mech.mjs build M-H7K4P9W2 --test`。有概念图和标定时安装 `npm --prefix source/compare ci` 并在构建命令加 `--compare`。按手册第 4 节比对真实投影、拆解图、涂装、接地和间隙。宽翼另查装配层次与转向取景。有可动附件时检查 `checks/report.json` 中的 `motion.mechanisms` 和 `checks/motion.png`，逐项试 0%、50%、100%，再试联动、叠加、恢复站姿和动画 GLB 回读。修改共享流程时另跑白隼和工作流回归。
+5. 按[手册第 5 节](references/workflow.md)在完整机库验收。主动运行 `npm --prefix source run dev`，本次新机体用 `-- M-H7K4P9W2` 追加。通过实际 HTTP 地址验证功能，保持服务运行，给用户可点击的本地机库网址，无需提醒或确认。不要发单机 HTML 试玩。报告机高、可涂装组数、核验结果和推定部位。几何一致性、对定稿的还原程度和实物制造条件分开说明。文件只取本次成功构建的实体目录。发布官网由主仓库维护者决定。

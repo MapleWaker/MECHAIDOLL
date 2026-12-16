@@ -18,7 +18,7 @@ export async function drawings(dir,pkg){
       const url=await page.evaluate(fn=>window.lab[fn](),fn)
       const bytes=Buffer.from(url.split(',')[1],'base64')
       if(bytes.length<80000||problems.length)throw Error('R03 图纸渲染失败 '+name+' '+problems.join(' '))
-      fs.writeFileSync(path.join(dir,'KX-07-R03-'+name+'.png'),bytes)
+      fs.writeFileSync(path.join(dir,'V4-001-R03-'+name+'.png'),bytes)
     }
   }finally{await browser.close()}
 }

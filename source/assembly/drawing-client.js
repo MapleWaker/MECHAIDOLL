@@ -37,13 +37,13 @@ export function sheets(pkg){
   function header(title,n,meta){
     rect(0,0,W,H,paper)
     rect(70,56,16,89,orange)
-    words('KX-07',124,101,66,ink,750,'left',true)
-    words('R03',354,101,66,orange,750,'left',true)
-    words('红隼　'+title,560,101,62,ink,700)
+    words('V4-001',124,101,66,ink,750,'left',true)
+    words('R03',394,101,66,orange,750,'left',true)
+    words('白隼　'+title,560,101,62,ink,700)
     words(meta,W-76,103,34,quiet,550,'right')
     stroke(70,194,W-70,194,ink,3)
     stroke(70,H-119,W-70,H-119,ink,3)
-    words('KX-07 KESTREL  /  vv4k3r  /  CC BY 4.0',76,H-61,26,quiet,500,'left',true)
+    words('V4-001 GYRFALCON  /  vv4k3r  /  CC BY 4.0',76,H-61,26,quiet,500,'left',true)
     words('MECHAIDOLL　·　R03 实验改稿　　尺寸单位 mm　　装配间隙为设计值，实物待验证',W/2+124,H-61,26,quiet,500,'center')
     words('0'+n+' / 04',W-74,H-61,32,ink,700,'right',true)
   }

@@ -1,6 +1,6 @@
 {
   "name": "mechaidoll",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
   "description": "MECHAIDOLL · 机偶工坊是枫唤 MapleWaker 的开源原创机甲创作平台，支持 AI 辅助设计、造型风格、世界观和参数化三维机体。",
   "scripts": {
@@ -9,6 +9,7 @@
     "book:assembly": "node assembly/handbook.mjs",
     "preview": "node preview.mjs",
     "build": "node build.cjs",
+    "build:pages": "node hangar.mjs --pages",
     "check": "npm run build && npm run verify && npm run test:unit",
     "verify": "node drawing/verify.mjs && node gap.mjs",
     "test": "node qa.cjs",

@@ -1,4 +1,4 @@
-// KX-07 R03. All model coordinates are millimetres. +X is the machine's left.
+// V4-001 R03. All model coordinates are millimetres. +X is the machine's left.
 // Only the build process uses Manifold. The browser receives the checked meshes.
 import Module from 'manifold-3d'
 import labels from './r03.json' with {type:'json'}

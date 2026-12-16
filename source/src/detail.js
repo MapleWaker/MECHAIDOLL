@@ -28,7 +28,9 @@ export function draft(st,p){
    g.restore()
  }
  rect(0,0,1700,1160,paper)
- type(38,73,spec.id,Math.min(49,215/spec.id.length),ink,800)
+ // Reserve the gap before the slash even for a ten-character ID full of wide letters.
+ g.fillStyle=ink;g.font='800 '+Math.min(49,215/spec.id.length)+'px Arial'
+ g.fillText(spec.id,38,73,156)
  type(202,73,'/',49,orange,800);type(237,73,p.idCode,49,ink,800)
  type(393,70,term(modules[p.mod][1])+' · '+partText(p.label),en?24:29)
  type(1645,47,spec.latin+'   /   COMPONENT DETAIL',17,mid,600,'right')

@@ -1,4 +1,4 @@
-# AY-05 岚翎 · GALEPLUME
+# V4-003 青鸾 · AZUREWING
 
 [03 版定稿](concept.png) 将 02A 的蓝色高冠、四枚白色冠羽与青色双目，配到 02C 的机身、金色翼轴与上下两组羽翼上。原图为 8192 × 2048 的 RGB PNG。通过 vv-nb 的 Gemini API 通道调用 `gemini-nano-banana-3`，在同一会话中从初版三视图、02 三款同页比选继续到 [03 版提示词](prompt.txt)。本机保留棱甲的风格快照。
 
@@ -18,7 +18,7 @@
 
 ## 分件和动作
 
-装配态宽 275.59 mm、高 160.00 mm、深 120.37 mm。8 个组件共 169 组可涂装零件。色板沿用工坊已有键名，钴蓝、香槟金和朱砂分别使用 orange、steel、glass。涂装按 AY-05 编号单独保存。
+装配态宽 275.59 mm、高 160.00 mm、深 120.37 mm。8 个组件共 169 组可涂装零件。色板沿用工坊已有键名，钴蓝、香槟金和朱砂分别使用 orange、steel、glass。涂装按 V4-003 编号单独保存。
 
 | 组件 | 组数 | 可独立查看的细节 |
 | --- | ---: | --- |
@@ -39,7 +39,7 @@
 
 ## 本地复验
 
-运行 `node source/mech.mjs check AY-05` 与 `node source/mech.mjs build AY-05 --test --compare`。按[动作验收](../../.agents/skills/mechaidoll/references/motion.md)启动本次完整机库，运行 `MECHAIDOLL_URL=http://127.0.0.1:8788/ay-05.html node source/motion.test.cjs`。
+运行 `node source/mech.mjs check V4-003` 与 `node source/mech.mjs build V4-003 --test --compare`。按[动作验收](../../.agents/skills/mechaidoll/references/motion.md)启动本次完整机库，运行 `MECHAIDOLL_URL=http://127.0.0.1:8788/v4-003.html node source/motion.test.cjs`。
 
 - GLB 回读 55,384 个三角面，零件尺寸、颜色、中心与位移均与尺寸表一致。固定拆解布局的默认斜视最小间距 4.018 mm，正视 4.003 mm。
 - 三视图的轮廓交并比分别为正视 93.99%、侧视 88.76%、背视 94.29%。该数值只衡量轮廓，侧面差异主要可见于头冠、翼根和羽片后掠。

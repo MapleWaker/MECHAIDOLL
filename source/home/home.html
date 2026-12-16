@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="MECHAIDOLL 机偶工坊是枫唤 MapleWaker 的开源原创机甲创作平台。浏览机体、造型风格和世界观，整理创作任务，或选择机体进入三维工作台。">
+<meta name="description" content="MECHAIDOLL 机偶工坊是枫唤 MapleWaker 的开源原创机甲创作平台。浏览机体、造型风格和世界观，复制创作提示词给 Agent，或选择机体进入三维工作台。">
 <title>机偶工坊 · MECHAIDOLL</title>
 <link rel="icon" href="{{logoUrl}}"><link rel="stylesheet" href="{{css}}"><link rel="license" href="./licenses.txt">
 </head><body>
@@ -9,10 +9,10 @@
 <header><div class="wrap top">
 <a class="logo" href="#home" aria-label="机偶工坊首页">{{logo}}<span>MECH<i>AI</i>DOLL<small>{{leaf}}by MapleWaker</small></span></a>
 <nav aria-label="主导航"><a href="#home">首页</a><a href="#hangar">机库</a><a href="#style">风格</a><a href="#world">世界观</a></nav>
-<div class="tools"><button id="guide" title="创作指南" aria-label="创作指南"><span>创作指南</span></button><button id="language">EN</button><button class="primary" id="create"><span>开始创作</span></button></div>
+<div class="tools"><a id="repository" href="{{repository}}" target="_blank" rel="noopener noreferrer">GitHub</a><button id="guide" title="创作指南" aria-label="创作指南"><span>创作指南</span></button><button id="language">EN</button><button class="primary" id="create"><span>开始创作</span></button></div>
 </div></header>
 <main class="wrap"></main>
-<footer class="wrap"><div>MECHAIDOLL　<span>机体设计 © vv4k3r　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></span></div><div><a href="./licenses.txt">许可说明</a>　<span>v{{version}}</span></div></footer>
+<footer class="wrap"><div>MECHAIDOLL　<span>首批四台机体设计 © vv4k3r　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></span></div><div><a href="./licenses.txt">许可说明</a>　<span>v{{version}}</span></div></footer>
 <dialog id="sheet" aria-labelledby="dialogtitle"></dialog>
 </div>
 <script src="{{js}}"></script>

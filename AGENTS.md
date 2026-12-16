@@ -6,9 +6,12 @@ MECHAIDOLL 是开源的原创机甲创作平台。机库、风格、世界观是
 - source/package.json 是版本入口。每次发布更新版本与开发日志并核对构建。使用 Node.js 构建静态站点，不依赖其他项目。
 - 维护零件编号及涂装 JSON 的兼容性。新增持久设置时同步更新导入、导出和回归测试。
 - 在线与离线版共享 source/src。不要直接改生成的网页或嵌入模块。几何修改同步更新模型、尺寸表与图纸，并运行 README 中的核验与浏览器测试。
-- 生产发布仅包含 dist。禁止提交密钥、平台登录文件、用户数据、截图和测试下载。
-- 新机体先读 .agents/skills/mechaidoll/SKILL.md，使用 source/mech.mjs 创建和构建。保留已有编号，勿将其他机体写入红隼的源码或生产目标。
-- 修改公共流程后运行 npm --prefix source run test:workflow 以及 README 中的红隼回归。只有成功构建的本次实体目录可用于交付。
+- 创作者和维护者按同一份 [项目 Skill](.agents/skills/mechaidoll/SKILL.md) 准备环境、创作和本地预览。只有作者明确要求投稿时，Agent 才将本次作品推到个人分支并向主仓库 `main` 发起或更新 PR，返回链接。投稿不包含合并或发布，是否合入由主仓库维护者决定。
+- **快速迭代期发布**。主仓库维护者说「发布」时，更新版本、锁文件与开发日志，运行 `npm --prefix source run build:pages`。将本次源码提交并推送至 `main`，仅把命令输出的 `artifacts/pages/<本次构建>/dist/` 内容发布到 `codex/gh-pages` 根目录。确认推送与 Pages 部署状态，直接给出正式网址，由用户人工体验。禁止提交密钥、平台登录文件、用户数据、截图和测试下载。
+- 发布默认跳过回归、轮廓对照、本地与线上浏览器验收、全站下载比对。下列开发和试玩检查不作为发布步骤。只有用户明确要求验收或恢复稳定期流程时才加回。构建失败不可发布旧产物。
+- 新机体先读 .agents/skills/mechaidoll/SKILL.md，用 `node source/mech.mjs id` 取机体 ID，选稿后再创建和构建。衍生使用 `--from`，改稿保留原机体 ID 和作品号。机体投稿前运行 `node source/mech.mjs catalog <ID>` 核对[作品号和来源](docs/numbering.md)。仅主仓库维护者决定收录并更新 `source/catalog.mjs` 中的 `published`。勿将其他机体写入白隼的源码或生产目标。
+- `V4` 是 vv4k3r 首批四台原作的个人系列代号。新投稿按 `M-XXXXXXXX` 取号。作品收录后固定机体 ID 和作品号。
+- 修改公共流程后运行 npm --prefix source run test:workflow 以及 README 中的白隼回归。只有成功构建的本次实体目录可用于交付。
 - 试玩与验收默认在完整机库进行。改动后直接运行 `npm --prefix source run dev`，本次新增并已确认的机体用 `-- ML-02` 追加。仅复用已核验的本次合站时运行 `npm --prefix source run preview`。主动启动或复用本地 Web 服务，在 http://127.0.0.1:8788/ 完成浏览器验收，确认服务在交付后仍可访问。给用户可点击的网址，无需再询问。不要单独交付 HTML 试玩。仅在明确要求时另交付离线包或发布到公网。
 - 修改共享代码、Skill、界面或交互时同步检查英文首页和中文手册。通用代码、Skill 和文档采用 MIT。机体专属文件按 ASSETS.md 处理，保留第三方和对照工具原许可。新增素材时记录来源、作者和再分发依据。
-- 保留旧版存档使用的键名和 JSON 格式标识。新机体按编号独立保存。新项目的离线入口是 MECHAIDOLL.html，浏览器测试目标用 MECHAIDOLL_URL 指定。
+- 按机体 ID 独立保存。后续改稿保留同一机体的存档键名和 JSON 格式标识。新项目的离线入口是 MECHAIDOLL.html，浏览器测试目标用 MECHAIDOLL_URL 指定。

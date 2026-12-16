@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {kestrel} from './model.mjs'
+import {gyrfalcon} from './model.mjs'
 import {plan} from './sweep.mjs'
 import {staticCheck} from './probe.mjs'
 import measures from '../drawing/measure.json' with {type:'json'}
@@ -57,7 +57,7 @@ export function massProperties(solid,density){
   return {volume:round(volume),mass,centroid,inertia}
 }
 export const round=x=>Math.round(x*1000)/1000
-export function compile(kit=kestrel(),{motion=false}={}){
+export function compile(kit=gyrfalcon(),{motion=false}={}){
   const issues=staticCheck(kit)
   assert.deepEqual(issues,[],'装配态实体检查 '+JSON.stringify(issues))
   const {ordered,missing,needs,hits}=plan(kit)

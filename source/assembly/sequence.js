@@ -57,10 +57,10 @@ export class Assembly{
     this.installed=new Set(ids)
   }
   export(){
-    return {format:'MECHAIDOLL.Assembly',version:1,model:'KX-07',revision:'R03',installed:[...this.installed]}
+    return {format:'MECHAIDOLL.Assembly',version:1,model:'V4-001',revision:'R03',installed:[...this.installed]}
   }
   load(data){
-    if(data?.format!=='MECHAIDOLL.Assembly'||data.version!==1||data.model!=='KX-07'||data.revision!=='R03')throw Error('需要红隼 R03 试装进度文件。')
+    if(data?.format!=='MECHAIDOLL.Assembly'||data.version!==1||data.model!=='V4-001'||data.revision!=='R03')throw Error('需要白隼 R03 试装进度文件。')
     this.restore(data.installed)
   }
 }

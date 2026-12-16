@@ -6,7 +6,7 @@ export const markup=(brand,pkg)=>`
     <div class="r-modes">${[['assemble','blocks','组装台'],['inspect','scan','接口检查'],['exercise','orbit','关节试动']].map(([key,i,label])=>`<button data-mode="${key}">${icon(i)}${label}</button>`).join('')}</div>
     <button class="r-link" id="r-check" title="查看数字样机核验报告">${icon('shield-check')}<span>核验</span></button>
     <button class="r-link" id="r-export" aria-expanded="false" title="导出与导入">${icon('download')}<span>导出</span></button>
-    <a href="./kx-07.html" class="r-return" aria-label="返回工作台">${icon('arrow-left')}<span>返回工作台</span></a>
+    <a href="./v4-001.html" class="r-return" aria-label="返回工作台">${icon('arrow-left')}<span>返回工作台</span></a>
     <div class="r-pop" id="r-menu" hidden>
       <button data-save="glb">${icon('box')} 整机与装配动画 <em>GLB</em></button>
       <button data-save="csv">${icon('table-2')} 尺寸与装配表 <em>CSV</em></button>
@@ -30,9 +30,9 @@ export const markup=(brand,pkg)=>`
     <div id="r-middle">
       <div class="r-stage">
         <div class="r-base" hidden></div>
-        <canvas id="r-model" tabindex="0" aria-label="红隼 R03 实体装配视图"></canvas>
+        <canvas id="r-model" tabindex="0" aria-label="白隼 R03 实体装配视图"></canvas>
         <div id="r-anchors" hidden></div>
-        <div class="r-mark"><div><i></i> KX-07　/　R03</div><strong>红隼</strong> <em>KESTREL</em><small>160 MM</small></div>
+        <div class="r-mark"><div><i></i> V4-001　/　R03</div><strong>白隼</strong> <em>GYRFALCON</em><small>160 MM</small></div>
         <svg id="r-support" aria-hidden="true" hidden><polygon/><path/><circle r="6"/><circle r="4"/></svg>
         <div id="r-section-key" hidden></div><span id="r-contact" hidden></span><div id="r-load" hidden></div>
         <div class="r-leader" hidden><svg><path/><circle r="4"/></svg><b></b></div>

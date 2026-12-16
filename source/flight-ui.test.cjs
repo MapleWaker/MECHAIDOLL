@@ -4,9 +4,9 @@ const path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const {chromium}=require('playwright')
 
-const dir=fs.realpathSync(process.argv[2]||path.resolve(__dirname,'../artifacts/AY-05/latest'))
+const dir=fs.realpathSync(process.argv[2]||path.resolve(__dirname,'../artifacts/V4-003/latest'))
 const report=JSON.parse(fs.readFileSync(path.join(dir,'checks/report.json')))
-assert.ok(report.id==='AY-05'&&report.browserTest,'请传入通过 --test 的岚翎构建目录')
+assert.ok(report.id==='V4-003'&&report.browserTest,'请传入通过 --test 的青鸾构建目录')
 const out=fs.mkdtempSync(path.resolve(__dirname,'../artifacts/flight-check-'))
 
 async function play(browser,mobile){

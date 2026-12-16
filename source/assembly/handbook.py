@@ -19,11 +19,11 @@ lookup = {p["id"]: p for p in parts}
 order = sorted(parts, key=lambda p: p["id"])
 total = 5 + (len(parts) + 2) // 3
 width, height = landscape(A4)
-target = work / "KX-07-R03-Assembly.pdf"
+target = work / "V4-001-R03-Assembly.pdf"
 c = canvas.Canvas(str(target), pagesize=(width, height), pageCompression=1)
-c.setTitle("红隼 KX-07 R03  实体装配手册")
+c.setTitle("白隼 V4-001 R03  实体装配手册")
 c.setAuthor("MECHAIDOLL / vv4k3r / Codex")
-c.setSubject("KX-07 KESTREL, CC BY 4.0. R03 experimental assembly and fit studies.")
+c.setSubject("V4-001 GYRFALCON, CC BY 4.0. R03 experimental assembly and fit studies.")
 ink, dim, edge, faint = "#1d2937", "#516275", "#d1dae1", "#f0f4f6"
 orange, blue, teal, white = "#d94810", "#125b81", "#087b70", "#ffffff"
 for code, system, index in [("SC", "STHeiti Light.ttc", 1), ("Bold", "STHeiti Medium.ttc", 1),
@@ -90,7 +90,7 @@ def goto(n, x, y, w, h):
 
 
 def web(query, x, y, w, h):
-    c.linkURL("http://127.0.0.1:8788/?assembly=R03" + query, area(x, y, w, h), relative=0, thickness=0)
+    c.linkURL("http://127.0.0.1:8788/v4-001.html?assembly=R03" + query, area(x, y, w, h), relative=0, thickness=0)
 
 
 def number(p):
@@ -105,8 +105,8 @@ def start(n, title, note="", front=False):
     if front:
         return
     rect(28, 23, 5, 22, orange)
-    text(45, 40, "KX-07", 15.5, "Code")
-    text(104, 40, "R03", 15.5, "Code", orange)
+    text(45, 40, "V4-001", 15.5, "Code")
+    text(113, 40, "R03", 15.5, "Code", orange)
     text(156, 41, title, 18.2, "Bold", limit=370)
     text(810, 39, note, 10, color=dim, align="right", limit=284)
     line(28, 58, 814, 58, ink, 1)
@@ -114,7 +114,7 @@ def start(n, title, note="", front=False):
 
 def finish(n):
     line(28, 552, 814, 552, ink, .9)
-    text(29, 572, "KX-07 KESTREL  /  vv4k3r  /  CC BY 4.0", 8, "Mono", dim)
+    text(29, 572, "V4-001 GYRFALCON  /  vv4k3r  /  CC BY 4.0", 8, "Mono", dim)
     text(252, 572, "R03 实验改稿    实物配合待验证    尺寸单位 mm", 8.5, color=dim)
     for x, label, page in [(546, "试合组", 2), (599, "查件索引", 3), (664, "试动与配合", total)]:
         text(x, 572, label, 9, "Bold", blue)
@@ -124,12 +124,12 @@ def finish(n):
 
 
 def cover():
-    start(1, "红隼实体装配手册", front=True)
+    start(1, "白隼实体装配手册", front=True)
     rect(30, 32, 37, 6, orange)
-    text(31, 65, "MECHAIDOLL   /   KESTREL", 11, "Code", dim)
-    text(28, 133, "KX-07", 45, "Code")
-    text(186, 133, "R03", 45, "Code", orange)
-    text(31, 186, "红隼", 37, "Bold")
+    text(31, 65, "MECHAIDOLL   /   GYRFALCON", 11, "Code", dim)
+    text(28, 133, "V4-001", 42, "Code")
+    text(198, 133, "R03", 42, "Code", orange)
+    text(31, 186, "白隼", 37, "Bold")
     text(123, 184, "实体装配手册", 21, "Bold")
     line(31, 219, 277, 219)
     text(31, 251, "从胸腔主架装到整机", 15.5, "Bold")
@@ -327,7 +327,7 @@ for p in parts:
     assert p["id"] in extracted[2]+extracted[3]
     if p["sites"] and p["sites"][0]["type"] == "key":
         assert f'{sum(s["landMM2"] for s in p["sites"]):.3f} mm²' in row
-assert "红隼" in extracted[0] and "滑靴" in extracted[-1]
+assert "白隼" in extracted[0] and "滑靴" in extracted[-1]
 # Check the links in the final PDF, not only the page numbers printed beside them.
 def destinations(page):
     return [a.get_object()["/Dest"][0].idnum for a in page["/Annots"] if "/Dest" in a.get_object()]
@@ -347,7 +347,7 @@ for i in range(0, len(parts), 3):
     rows = parts[i:i+3]
     for p in rows:
         query = "&mode=inspect&part=" + p["id"] + "&section=1" if p.get("parent") else "&stage=start"
-        expected.append("http://127.0.0.1:8788/?assembly=R03" + query)
+        expected.append("http://127.0.0.1:8788/v4-001.html?assembly=R03" + query)
     assert links == expected
     parents = [page_ref(lookup[p["parent"]]) for p in rows if p.get("parent")]
     assert destinations(page)[:len(parents)] == parents

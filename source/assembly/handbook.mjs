@@ -25,7 +25,7 @@ export async function renderHandbook(dir,work){
   const checks=path.join(dir,'checks','assembly')
   const report=read(path.join(dir,'checks','report.json'))
   assert.ok(report.browserTest&&report.assembly?.kit)
-  assert.equal(sha(fs.readFileSync(path.join(checks,'KX-07-R03-Kit.zip'))),report.assembly.kit.sha256)
+  assert.equal(sha(fs.readFileSync(path.join(checks,'V4-001-R03-Kit.zip'))),report.assembly.kit.sha256)
   const {parts}=compile(),meshes=buildMeshes(parts)
   const metadata=read(path.join(checks,'assessment.json'))
   const files=read(path.join(checks,'locations.json'))
@@ -84,7 +84,7 @@ if(import.meta.main){
   try{
     await renderHandbook(dir,work)
     const python=process.env.ASSEMBLY_PYTHON||'python3'
-    const name='KX-07-R03-Assembly.pdf'
+    const name='V4-001-R03-Assembly.pdf'
     execFileSync(python,[path.join(import.meta.dirname,'handbook.py'),work],{stdio:'inherit'})
     const dest=path.join(checks,'output/pdf')
     fs.mkdirSync(dest,{recursive:true})

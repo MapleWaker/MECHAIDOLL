@@ -33,7 +33,7 @@ const views=['front','side','back'].filter(v=>cal[v]!=null).map(v=>{
 })
 if(!views.length) throw Error('Specify at least one calibrated view or omit calibration.')
 // These stroke repairs belong to one exact scan. A different sheet with the same model ID must not inherit them.
-const original=machine.id==='KX-07' &&
+const original=machine.id==='V4-001' &&
   createHash('sha256').update(source).digest('hex')==='2a72bbdbd8311a46a100f59e36d30e5fce42130d34fcd35c1741998b8c61fedc'
 const G=(x,y)=>{const i=(y*ref.width+x)*4;return ref.data[i]*.299+ref.data[i+1]*.587+ref.data[i+2]*.114}
 function comps(data,w,value,diagonals){

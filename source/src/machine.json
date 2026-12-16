@@ -1,7 +1,9 @@
 {
-  "id": "KX-07",
-  "name": "红隼",
-  "latin": "KESTREL",
+  "id": "V4-001",
+  "author": "vv4k3r",
+  "serial": 1,
+  "name": "白隼",
+  "latin": "GYRFALCON",
   "height": 160,
   "requireDesign": true,
   "concept": "jpg",

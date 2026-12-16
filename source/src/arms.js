@@ -63,7 +63,7 @@ export function arms(){
       p=pauldron(s===1?'肩甲前板':'肩甲后板','white',49,23,s*14,{material:'armor',mount:code+'02',purpose:s===1?'遮挡肩架前侧':'遮挡肩架后侧'})
       poly(p,plate,s*9.08,4.06,1.14)
       const face=group(p,[0,0,s*11.11],[0,s===1?0:Math.PI,0])
-      if(sign===1 && s===1)mark(face,'07',[-1.12,1.04,.022],6.97)
+      if(sign===1 && s===1)mark(face,'01',[-1.12,1.04,.022],6.97)
       for(const [x,y,a,w] of [[8.08,5.1,.62,1.78],[4.65,-4.11,-.8,2.21],[-6.51,-4.62,1.13,2.15]]){
         const tab=group(face,[s*x,y,.02],[0,0,a*s])
         box(tab,origin,[w,.85,.11],.04,origin,'steel')

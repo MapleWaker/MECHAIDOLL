@@ -7,7 +7,7 @@ import {buildMeshes} from './render.js'
 import {single,table} from './export.js'
 import {trialProgress} from './sequence.js'
 
-const slug='KX-07-R03'
+const slug='V4-001-R03'
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex')
 const fileName=p=>'STL/'+(p.kind==='frame'?'01-Frame':'02-Shell')+'/'+String(p.index+1).padStart(3,'0')+'-'+p.id+'.stl'
 
@@ -73,18 +73,18 @@ export function packLab(checks){
   const progress=slug+'-Trial.json'
   files[progress]=Buffer.from(JSON.stringify(trial,null,2)+'\n')
   fs.writeFileSync(path.join(dir,progress),files[progress])
-  const guide=`KX-07 红隼 R03 · 实体装配实验
+  const guide=`V4-001 白隼 R03 · 实体装配实验
 =================================
 
-先看 KX-07-R03-Reference.png 总图和 KX-07-R03-Interfaces.png 接口图。
-KX-07-R03-Contact.png 显示大腿甲滑靴顶起前裙的剖面及角度曲线。
-KX-07-R03-Trial.png 为 11 件试合组。导入 KX-07-R03-Trial.json 可从这一步续装。
+先看 V4-001-R03-Reference.png 总图和 V4-001-R03-Interfaces.png 接口图。
+V4-001-R03-Contact.png 显示大腿甲滑靴顶起前裙的剖面及角度曲线。
+V4-001-R03-Trial.png 为 11 件试合组。导入 V4-001-R03-Trial.json 可从这一步续装。
 GLB 保留装配层级、定位轴、材料和两条动作轨。Assembly 从 B02 开始装配，Joint study 演示联动。
 在 MECHAIDOLL 仓库运行 npm --prefix source run dev:assembly 后，可在本地机库内试装。
 
 装配方法
 --------
-按 KX-07-R03.csv 的顺序先装骨架，再装外甲。共 ${manifest.length} 个独立实体。
+按 V4-001-R03.csv 的顺序先装骨架，再装外甲。共 ${manifest.length} 个独立实体。
 U 和 T 后缀分别表示上臂梁、大腿梁。P 表示轴销。拆卸时反向操作。
 STL 的长度单位为毫米。各件以自身包围盒最小角为原点，方向和静止装配态相同。
 关闭导入软件的自动居中、旋转与缩放。按 locations.json 的 translationMM 逐件平移即可复装。
@@ -100,7 +100,7 @@ assessment.json 保留每件的承接件、路径、轴心、行程、估算质�
 几何间隙未含制造误差。保持力、材料强度、变形、耐久度和工艺可行性均待实测。
 整机文件用于查看装配关系，不能当作已验证的整体打印件。
 
-KX-07 KESTREL from MECHAIDOLL by vv4k3r, © 2026.
+V4-001 GYRFALCON from MECHAIDOLL by vv4k3r, © 2026.
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Adaptation by Codex. New R03 frame, detachable panels, joints, sections and assembly animation.
 `
@@ -109,10 +109,10 @@ Adaptation by Codex. New R03 frame, detachable panels, joints, sections and asse
   for(const name of [progress,slug+'-Trial.png',slug+'-Interfaces.png',...subset.map(p=>p.file)])sample[name]=files[name]
   sample['locations.json']=Buffer.from(JSON.stringify(subset,null,2)+'\n')
   sample[slug+'-Trial.csv']=Buffer.from(table(parts.filter(p=>trial.installed.includes(p.id))))
-  sample['README.txt']=Buffer.from(`KX-07 红隼 R03 · 首次试合
+  sample['README.txt']=Buffer.from(`V4-001 白隼 R03 · 首次试合
 =================================
 
-这是从整机提取的 ${subset.length} 件原件。用工装固定 B02，按图 KX-07-R03-Trial.png 试合。
+这是从整机提取的 ${subset.length} 件原件。用工装固定 B02，按图 V4-001-R03-Trial.png 试合。
 文件名前缀和 CSV 序号沿用整机原序号。图中 01–11 为本组的局部顺序。
 
 ${trial.installed.join(' → ')}

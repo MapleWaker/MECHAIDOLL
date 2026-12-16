@@ -62,7 +62,7 @@ function ribbons(){
   return {mesh,pair,finish,dispose(){geometry.dispose();material.dispose();mesh.removeFromParent()}}
 }
 
-// AY-05 anchors live on the moving part, in its own millimetre coordinates.
+// V4-003 anchors live on the moving part, in its own millimetre coordinates.
 // Sample the outermost vertex once so each ribbon tracks its feather's sweep.
 function wing(part){
   const attr=part.children[0].geometry.attributes.position

@@ -1,5 +1,5 @@
 import {plan} from './sweep.mjs'
-import {kestrel} from './model.mjs'
+import {gyrfalcon} from './model.mjs'
 export function nearby(a,b,tol=0){
   return a.min.every((v,i)=>v<=b.max[i]+tol&&a.max[i]>=b.min[i]-tol)
 }
@@ -32,7 +32,7 @@ export function staticCheck(kit){
   return problems
 }
 if(import.meta.main){
-  const kit=kestrel()
+  const kit=gyrfalcon()
   const errors=staticCheck(kit)
   for(const issue of errors)console.log(...issue)
   if(!errors.length){

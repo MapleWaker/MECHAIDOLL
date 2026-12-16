@@ -25,13 +25,15 @@ export async function bundleLab(pkg=compile(undefined,{motion:true})){
 export async function prepareLab(checks){
   const {bytes,pkg}=await bundleLab()
   const {parts,feet,...stats}=pkg
+  const summary={id:'V4-001',revision:'R03',parts:parts.length,frame:pkg.count,axes:parts.filter(p=>p.joint).length}
+  if(!checks)return {bytes,summary}
   const metadata={...stats,parts:parts.map(({data,indices,...p})=>p)}
   const dir=path.join(checks,'assembly')
   fs.mkdirSync(dir,{recursive:true})
   metadata.reassembledMaxErrorMM=saveSolids(dir,parts)
   await drawings(dir,pkg)
-  fs.writeFileSync(path.join(dir,'KX-07-R03.csv'),table(parts))
+  fs.writeFileSync(path.join(dir,'V4-001-R03.csv'),table(parts))
   fs.writeFileSync(path.join(dir,'assessment.json'),JSON.stringify(metadata,null,2)+'\n')
-  return {bytes,summary:{id:'KX-07',revision:'R03',parts:parts.length,frame:pkg.count,axes:parts.filter(p=>p.joint).length,
+  return {bytes,summary:{...summary,
     maxErrorMM:metadata.reassembledMaxErrorMM,size:pkg.size,seats:pkg.seats,poses:pkg.sweep.samples,blockers:pkg.pairs}}
 }

@@ -14,7 +14,7 @@ const {pathToFileURL}=require('url'),path=require('path')
   // A full-site URL starts at the catalog. Single-machine builds open directly.
   if(await page.locator('main.home').count()){
     await hit('nav a[href="#hangar"]')
-    await Promise.all([page.waitForURL(new URL('kx-07.html',page.url()).href),hit('.fleet .view[data-machine="KX-07"]')])
+    await Promise.all([page.waitForURL(new URL('v4-001.html',page.url()).href),hit('.fleet .view[data-machine="V4-001"]')])
   }
   const check=async target=>assert.equal(await page.inputValue('#hex'),target)
   const capture=async k=>{await wait(350);await page.screenshot({path:k+'.png'})}

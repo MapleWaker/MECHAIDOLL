@@ -3,12 +3,12 @@ import path from 'node:path'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { execFileSync } from 'node:child_process'
+import {fleet,resolveId} from './catalog.mjs'
+export {fleet}
 
 const root = path.resolve(import.meta.dirname, '..')
 const hangars = path.join(root, 'artifacts/hangar')
 const host = '127.0.0.1', port = 8788, url = `http://${host}:${port}/`
-// Keep drafts and local studies out of the default hangar.
-export const fleet = ['KX-07', 'DS-02', 'AY-05', 'SF-06']
 const mime = {
   '.html':'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript',
   '.png':'image/png', '.jpg':'image/jpeg', '.svg':'image/svg+xml',
@@ -60,7 +60,7 @@ export function previewServer(dir = hangars) {
 }
 
 async function main([mode, ...extra]) {
-  if (mode === '--build' && extra.every(id => id === '--assembly' || /^[A-Z][A-Z0-9-]{1,9}$/.test(id))) build(extra)
+  if (mode === '--build') build(extra.map(id=>id==='--assembly'?id:resolveId(id)))
   else if (mode !== undefined && (mode !== '--serve' || extra.length)) throw Error('用法 npm run dev -- [--assembly] [机体编号 ...] 或 npm run preview')
   if (!fs.existsSync(path.join(hangars, 'latest'))) throw Error('请先运行 npm --prefix source run dev')
   const {release, report, dist} = current(hangars)

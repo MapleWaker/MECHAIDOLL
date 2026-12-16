@@ -6,7 +6,7 @@ import {arms} from './arms.mjs'
 import {legs} from './legs.mjs'
 import {head} from './head.mjs'
 
-export function kestrel(){
+export function gyrfalcon(){
   const kit=new Kit()
   skeleton(kit)
   skirts(kit)

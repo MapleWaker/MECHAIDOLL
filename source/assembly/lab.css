@@ -319,6 +319,7 @@
 /* Give the English labels room without changing the model viewport. */
 #r03:lang(en){grid-template-columns:minmax(0,1fr)}
 #r03:lang(en) .r-mark em{display:none}
+#r03:lang(en) .r-mark strong{font:italic 800 clamp(19px,3vw,28px) BarlowC}
 #r03:lang(en) .r-view button{width:38px;font-size:12px}
 #r03:lang(en) .r-entry span{white-space:normal;line-height:1.3;padding:5px 0}
 #r03:lang(en) .r-pop{width:min(248px,94vw)}

@@ -9,7 +9,7 @@ import {Box3} from 'three'
 // local modules by machine, and share Three.js exactly as mech.mjs does.
 async function assemble(id){
   const shared=new URL('./src/',import.meta.url)
-  const model=id==='KX-07'?shared:new URL('../models/'+id+'/',import.meta.url)
+  const model=id==='V4-001'?shared:new URL('../models/'+id+'/',import.meta.url)
   const hooks=registerHooks({resolve(path,context,next){
     if(path.startsWith('three'))return next(path,{...context,parentURL:import.meta.url})
     if(!path.startsWith('.'))return next(path,context)
@@ -36,10 +36,10 @@ async function assemble(id){
     hooks.deregister()
   }
 }
-const gale=await assemble('AY-05')
+const gale=await assemble('V4-003')
 const {parts,refs,lowest,update}=gale
 
-test('岚翎悬停展开、推进后掠、横移压低同侧翼，复位无残留',()=>{
+test('青鸾悬停展开、推进后掠、横移压低同侧翼，复位无残留',()=>{
   const idle=spawn()
   update(idle,0)
   const start=parts.map(p=>p.position.clone())
@@ -77,7 +77,7 @@ test('跑步、短冲、上升、悬停、反向、俯冲、落地的机体网�
 
 for(const id of Object.keys(machines)){
   test(id+' 换装、瞄准、击发、挥刃、失衡与复起保持装备跟手，切回试飞隐藏道具',async()=>{
-    const {parts,root,lowest,update,gear}=id==='AY-05'?gale:await assemble(id)
+    const {parts,root,lowest,update,gear}=id==='V4-003'?gale:await assemble(id)
     const original=new Set(root.children)
     const state=spawn()
     const visible=()=>root.children.filter(c=>!original.has(c)&&c.visible)
