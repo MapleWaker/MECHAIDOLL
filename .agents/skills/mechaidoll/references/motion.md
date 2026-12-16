@@ -45,15 +45,13 @@ if (s < 0) {
 3. `sole` 是 `foot` 中触地的左脚编号，右脚默认镜像，可用 `soleR` 改写。脚尖、鞋跟和侧缘的全部顶点都参与接地计算。
 4. 装配姿势已屈肘时，可在 `motion` 中设置 `"gain": {"elbowL": [0.8], "elbowR": [0.8]}`，把两肘的预设幅度调到原来的 80%。每个值在 −1 至 1 之间，顺序见[关节限位](../../../../source/src/motion/rig.js)。手调和导入保留原角度。
 
-## 看一次构建结果
+## 在机库中验收动作
+
+按[制作手册第 5 节](workflow.md)运行 `npm --prefix source run dev`，待 Web 验收通过后在另一终端检查对应机体。根地址打开首页，所有工作台按小写编号进入，例如 `kx-07.html`。以下以澜鲸为例。
 
 ```sh
 set -e
-id=DS-02
-node source/mech.mjs check "$id"
-node source/mech.mjs build "$id" --test
-out="$(realpath "artifacts/$id/latest")"
-url="$(node -p 'require("node:url").pathToFileURL(process.argv[1]).href' "$out/MECHAIDOLL.html")"
+url="http://127.0.0.1:8788/ds-02.html"
 MECHAIDOLL_URL="$url" node source/motion.test.cjs
 MECHAIDOLL_URL="$url" node source/motion-ui.test.cjs
 ```

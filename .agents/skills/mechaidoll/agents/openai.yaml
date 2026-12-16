@@ -1,4 +1,4 @@
 interface:
   display_name: "MECHAIDOLL · 机偶工坊"
-  short_description: "设计原创机甲、迭代风格，验证分件、关节、拆解与涂装"
+  short_description: "探索机库、创作造型风格与世界观，设计和验证原创机甲"
   default_prompt: "用 $mechaidoll 设计一台原创机甲，先展示带版号的概念图，等我选定后再制作可拆解、涂装和编排动作的模型。"
