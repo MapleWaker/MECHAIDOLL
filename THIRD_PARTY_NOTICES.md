@@ -1,6 +1,6 @@
 # 素材与第三方许可说明
 
-MECHAIDOLL 的自有代码（含机体建模脚本）、配置、技能、提示词及文档采用 [MIT](LICENSE)。六台示例机体的美术、模型及演示素材采用 [CC BY 4.0](ASSETS.md)，作者署名 vv4k3r。[轮廓对照工具](source/compare/LICENSE)保留 ISC 许可，仅用于本地构建。其他依赖遵循各自许可。
+MECHAIDOLL 的自有代码（含机体建模脚本）、配置、技能、提示词及文档采用 [MIT](LICENSE)。四台示例机体的美术、模型及演示素材采用 [CC BY 4.0](ASSETS.md)，作者署名 vv4k3r。[轮廓对照工具](source/compare/LICENSE)保留 ISC 许可，仅用于本地构建。其他依赖遵循各自许可。
 
 ## 组织标志
 
@@ -8,14 +8,12 @@ MECHAIDOLL 的自有代码（含机体建模脚本）、配置、技能、提示
 
 ## 机体与设定图
 
-六台机体用 JavaScript 描述造型。KX-07 的机体文件位于 `source/src/`，包括 `geometry.js`、`helmet.js`、`body.js`、`arms.js`、`legs.js`、`offsets.js`、`machine.json` 和 `layout.json`。其余五台的造型、配置、提示词与标定说明位于 [models](models)。
+四台机体用 JavaScript 描述造型。KX-07 的机体文件位于 `source/src/`，包括 `geometry.js`、`helmet.js`、`body.js`、`arms.js`、`legs.js`、`offsets.js`、`machine.json` 和 `layout.json`。其余三台的造型、配置、提示词与标定说明位于 [models](models)。
 
 | 机体 | 图像输入与来源记录 |
 | --- | --- |
 | KX-07 红隼 | [设定图](models/KX-07/KX-07-Concept.jpg)经 vv-nb 的 Antigravity 通道生成，见[红隼说明](README.zh-CN.md#首台机体-kx-07-红隼)。 |
 | DS-02 澜鲸 | [第三版设定](models/DS-02/notes.md)由 Antigravity 基于第二版调整背部。记录中没有可核实的模型 ID。 |
-| GL-03 镇岳 | [设定图](models/GL-03/notes.md)由 Antigravity 按风格和提示词生成。记录中没有可核实的模型 ID。 |
-| QF-04 青钛剑仙 | [02B 定稿](models/QF-04/master-02B.png)与[辅助三视图](models/QF-04/concept.png)分别留档。[制作记录](models/QF-04/notes.md)明确了三视图经 Gemini API 生成，定稿的图片元数据含 OpenAI 与 ChatGPT 标记。 |
 | AY-05 岚翎 | [03 版定稿](models/AY-05/notes.md)经 Gemini API 生成，结合了两款先前方案的设计。 |
 | SF-06 绯曜 | [01A 正视图](models/SF-06/notes.md)截自 Nano Banana 3 API 生成的三案原稿。 |
 

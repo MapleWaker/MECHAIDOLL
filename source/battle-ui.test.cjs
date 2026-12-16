@@ -8,7 +8,7 @@ const {machines}=require('./src/flight/roster.js')
 const dir=fs.realpathSync(process.argv[2]||path.resolve(__dirname,'../artifacts/hangar/latest'))
 const report=JSON.parse(fs.readFileSync(path.join(dir,'checks/report.json')))
 const fleet=report.machines?.filter(m=>machines[m.id])||[]
-assert.equal(fleet.length,6,'请指定六机机库的本次构建目录')
+assert.deepEqual(fleet.map(m=>m.id).sort(),Object.keys(machines).sort(),'请指定完整机库的本次构建目录')
 const out=fs.mkdtempSync(path.resolve(__dirname,'../artifacts/battle-check-'))
 const site=process.env.MECHAIDOLL_URL||pathToFileURL(path.join(dir,'dist')+path.sep).href
 
@@ -75,7 +75,7 @@ async function play(browser,mobile){
         assert.ok(await page.evaluate(()=>performance.getEntriesByType('paint')[0].startTime>=
           performance.getEntriesByType('navigation')[0].domContentLoadedEventStart),id+' 换机先显示了未初始化的工作台')
         assert.equal(await text('.unitTitle span'),id)
-        assert.equal(await page.locator('[data-unit]').count(),6)
+        assert.equal(await page.locator('[data-unit]').count(),fleet.length)
         assert.equal(await page.locator('.unitStrip img').evaluateAll(imgs=>imgs.every(i=>i.complete&&i.naturalWidth>0)),true)
         await snap(id)
         await checkMouseLook('#playRange')
@@ -122,14 +122,16 @@ async function play(browser,mobile){
       await click('#flightPause')
       await click('#backToGear')
       await snap('landscape')
-      await click(unit('QF-04'))
-      await page.waitForSelector(unit('QF-04')+'[aria-current]')
-      await checkFlight('QF-04')
+      await click(unit('KX-07'))
+      await page.waitForSelector(unit('KX-07')+'[aria-current]')
+      await checkFlight('KX-07')
+      await click('[data-fit="2"]')
       await click('#playMatch')
       await selected(2)
       await click('[data-drive=lock]')
       await click('[data-drive=attack]')
-      await kills()
+      await page.waitForFunction(()=>document.querySelector('[data-slot="2"] b').textContent.endsWith('s'))
+      await page.waitForFunction(()=>document.querySelector('[data-slot="2"] b').textContent==='就绪')
       await click('#flightExit')
     }else{
       const m=page.mouse
@@ -202,7 +204,7 @@ async function play(browser,mobile){
     await click('#toBench')
     await page.waitForSelector('#stage #model')
     assert.deepEqual(errors,[])
-    console.log(mobile?'触屏锁定、升空攻击、横屏切机和近战通过':'六机换装、键鼠战斗、胜负结算、重开与返回工作台通过')
+    console.log(mobile?'触屏锁定、升空攻击、横屏切机和近战通过':'全机换装、键鼠战斗、胜负结算、重开与返回工作台通过')
   }catch(e){
     console.error(errors)
     await snap('error')

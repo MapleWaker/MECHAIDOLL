@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
 import {advance,spawn,step} from './src/flight/simulation.js'
+import {machines} from './src/flight/roster.js'
 import {Box3} from 'three'
 
 // Each build owns an independent kit, geometry and joint profile. Cache
@@ -74,13 +75,13 @@ test('跑步、短冲、上升、悬停、反向、俯冲、落地的机体网�
   }
 })
 
-for(const id of ['AY-05','KX-07','DS-02','GL-03','QF-04','SF-06']){
+for(const id of Object.keys(machines)){
   test(id+' 换装、瞄准、击发、挥刃、失衡与复起保持装备跟手，切回试飞隐藏道具',async()=>{
     const {parts,root,lowest,update,gear}=id==='AY-05'?gale:await assemble(id)
     const original=new Set(root.children)
     const state=spawn()
     const visible=()=>root.children.filter(c=>!original.has(c)&&c.visible)
-    const palm=parts.find(p=>p.mod===(id==='QF-04'?'armL':'armR')&&/掌骨|手掌|掌部/.test(p.label))
+    const palm=parts.find(p=>p.mod==='armR'&&/掌骨|手掌|掌部/.test(p.label))
     for(const slot of [0,1,2]){
       const b=state.battle={slot,down:0,aim:0,accent:0x4defff,kick:0,slash:0,hit:0,preview:true}
       update(state,0)

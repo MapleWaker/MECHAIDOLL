@@ -41,9 +41,9 @@ if (s < 0) {
 手工标定只需了解四项。
 
 1. `motion.height` 为设计全高，`machine.height` 是毫米机高。`pivots` 填装配态绝对坐标，三轴同一单位。用正视图定 X、Y，侧视图定 Z。髋、膝、踝自上而下排列。
-2. `bindings` 记录 D 至 H 的零件编号数组，每件恰好归属一次。A 跟头、B 和 C 跟躯干。E、G 默认按序号映射到 F、H。非对称右臂用 `foreR` 等数组和 `elbowR` 等带符号轴心。D 组两侧另列 `frontR`、`rearR`、`skirtR`。参考[对称双臂](../../../../models/DS-02/machine.json)和[跨腿裙甲](../../../../models/GL-03/machine.json)。
+2. `bindings` 记录 D 至 H 的零件编号数组，每件恰好归属一次。A 跟头、B 和 C 跟躯干。E、G 默认按序号映射到 F、H。非对称右臂用 `foreR` 等数组和 `elbowR` 等带符号轴心。D 组两侧另列 `frontR`、`rearR`、`skirtR`。参考[对称双臂](../../../../models/DS-02/machine.json)和[左右裙甲](../../../../source/src/machine.json)。
 3. `sole` 是 `foot` 中触地的左脚编号，右脚默认镜像，可用 `soleR` 改写。脚尖、鞋跟和侧缘的全部顶点都参与接地计算。
-4. 装配姿势已屈肘时，可参考[青钛剑仙](../../../../models/QF-04/machine.json)的 `gain` 调小预设幅度。每个值在 −1 至 1 之间，顺序见[关节限位](../../../../source/src/motion/rig.js)。手调和导入保留原角度。
+4. 装配姿势已屈肘时，可在 `motion` 中设置 `"gain": {"elbowL": [0.8], "elbowR": [0.8]}`，把两肘的预设幅度调到原来的 80%。每个值在 −1 至 1 之间，顺序见[关节限位](../../../../source/src/motion/rig.js)。手调和导入保留原角度。
 
 ## 看一次构建结果
 

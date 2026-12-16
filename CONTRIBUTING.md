@@ -85,4 +85,4 @@ npm --prefix source run test:workflow
 | Paint or styles / 涂装或风格 | `node source/style-ui.test.cjs` |
 | Local study tool / 本地练习工具 | `node --test source/study/test.mjs` |
 | Machine geometry / 机体造型 | `node source/mech.mjs check <ID>` and `node source/mech.mjs build <ID> --test` |
-| Hangar or shared machine features / 机库或跨机体功能 | [Six-machine build and browser tests / 六机合站与浏览器测试](README.zh-CN.md#构建和发布机库) |
+| Hangar or shared machine features / 机库或跨机体功能 | [Full hangar build and browser tests / 完整合站与浏览器测试](README.zh-CN.md#构建和发布机库) |

@@ -112,7 +112,7 @@ function hurt(s,shot){
     b.locked=null
     b.windup=b.chainTime=0
     event(b,'death',core(s))
-  }else if(b.stagger>=(s.tune.poise||3)){
+  }else if(b.stagger>=3){
     b.stagger=0
     b.stun=.86
     b.invuln=1.15
@@ -166,7 +166,7 @@ function attack(s){
   b.queue=0
   a.wait=g.cooldown
   if(i===2){
-    b.lunge=b.locked?.visible&&distance(p,b.locked)<(s.tune.blade?24:19)
+    b.lunge=b.locked?.visible&&distance(p,b.locked)<19
     b.windup=b.lunge?min(.48,max(.1,(distance(p,b.locked)-4)/s.tune.speed+.065)):.1
     return
   }
@@ -197,7 +197,7 @@ function sweep(s){
     if(rangeToWall(p,toward(p,t),d)<d)continue
     if(!landed)b.hitCount++
     landed=true
-    hit(s,t,Math.round(g.damage*s.tune.attack*(s.tune.blade||1)),2,{x:t.x,y:t.y,z:t.z})
+    hit(s,t,Math.round(g.damage*s.tune.attack),2,{x:t.x,y:t.y,z:t.z})
   }
 }
 export function tickBattle(s,c){

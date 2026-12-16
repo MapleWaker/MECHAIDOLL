@@ -1,6 +1,6 @@
 # MECHAIDOLL · 机偶工坊 — Asset license / 机体资产许可
 
-© 2026 vv4k3r. The six original mecha designs and the assets listed below are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See the [full terms](https://creativecommons.org/licenses/by/4.0/legalcode.en).
+© 2026 vv4k3r. The four original mecha designs and the assets listed below are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See the [full terms](https://creativecommons.org/licenses/by/4.0/legalcode.en).
 
 You may share and adapt these assets, including commercially. Credit vv4k3r, link to the license, retain applicable notices and indicate changes. You can include the credit with the model or in accompanying documentation.
 
@@ -9,11 +9,11 @@ You may share and adapt these assets, including commercially. Credit vv4k3r, lin
 ## CC BY 4.0 · Artwork and models / 美术与模型
 
 - **KX-07** — The concept, reference sheet, parts table and GLB in `models/KX-07/`, plus `source/assets/*.png`, `source/fallback.png` and the measurements in `source/drawing/measure.json`.
-- **DS-02, GL-03, QF-04, AY-05, SF-06** — The `concept.jpg` or `concept.png` in each `models/<ID>/` directory and `models/QF-04/master-02B.png`.
+- **DS-02, AY-05, SF-06** — The `concept.jpg` or `concept.png` in each `models/<ID>/` directory.
 - **AY-05 demo** — `models/AY-05/AY-05-demo.mp4` and `models/AY-05/AY-05-preview.webp`.
-- **Exports** — The six designs as represented in meshes, drawings, parts tables, renders and animated or static model exports. You choose the license for your own original designs.
+- **Exports** — The four designs as represented in meshes, drawings, parts tables, renders and animated or static model exports. You choose the license for your own original designs.
 
-六台示例机体的美术造型、七份设定图、模型、图纸、尺寸表、预览图及岚翎演示视频采用 CC BY 4.0。允许分享、修改和商用。请署名 vv4k3r，附许可链接，保留相关声明并说明所作修改。导出示例机体时可将署名和许可放在随附说明中。你可以自行决定独立原创机体的许可。
+四台示例机体的美术造型、四份设定图、模型、图纸、尺寸表、预览图及岚翎演示视频采用 CC BY 4.0。允许分享、修改和商用。请署名 vv4k3r，附许可链接，保留相关声明并说明所作修改。导出示例机体时可将署名和许可放在随附说明中。你可以自行决定独立原创机体的许可。
 
 ## MIT · Source code / 源代码
 

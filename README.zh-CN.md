@@ -4,7 +4,7 @@
 
 MECHAIDOLL 机偶工坊是 <a href="https://www.maplewaker.com/"><img src="source/templates/maplewaker.svg" width="20" height="20" align="absmiddle" alt=""> 枫唤 MapleWaker</a> 旗下的开源 3D 机甲创作工具。你可以在浏览器里拆解原创机甲、设计涂装和编排动作。
 
-**[在线体验六机机库](https://maplewaker.github.io/MECHAIDOLL/)** · 点击左上角「机库」切换机体，或直接[观看岚翎展翼](https://maplewaker.github.io/MECHAIDOLL/ay-05.html#motion?clip=fly)。
+**[在线体验完整机库](https://maplewaker.github.io/MECHAIDOLL/)** · 点击左上角「机库」切换机体，或直接[观看岚翎展翼](https://maplewaker.github.io/MECHAIDOLL/ay-05.html#motion?clip=fly)。
 
 **我们希望机甲之于 3D 游戏，就像像素画之于 2D 游戏。**
 
@@ -15,7 +15,7 @@ MECHAIDOLL 机偶工坊是 <a href="https://www.maplewaker.com/"><img src="sourc
   <strong>AY-05 岚翎</strong> · <a href="models/AY-05/AY-05-demo.mp4?raw=true">观看完整实机演示</a> · 27.5 秒 · 1080p60 · MP4
 </p>
 
-可以先体验机库里的六台机甲，也可以用 [`$mechaidoll` 技能](.agents/skills/mechaidoll/SKILL.md) 设计自己的机甲。选定概念图后，用 JavaScript 定义参数化零件和关节，再到 Three.js 工作台里检查它们如何联动。
+可以先体验机库里的四台机甲，也可以用 [`$mechaidoll` 技能](.agents/skills/mechaidoll/SKILL.md) 设计自己的机甲。选定概念图后，用 JavaScript 定义参数化零件和关节，再到 Three.js 工作台里检查它们如何联动。
 
 > [!TIP]
 > 设计新机体时，建议搭配使用 **Astra6.3 + nano banana3**，以获得更好的创作效果。离线体验已有机体无需 AI 账号或 API 密钥。
@@ -47,18 +47,16 @@ npm --prefix source run build
 3. 打开「设计图 → 零件详图」，查看前板的当前涂装和装配尺寸。
 4. 选择「导出 → 保存涂装」，将配色保存为 JSON 文件。
 
-[备份与恢复存档](#备份与恢复存档) · [编排动作](#动作试玩) · [试飞与对战](#第三人称驾驶与单人战斗) · [构建六机机库](#构建和发布机库) · [运行回归测试](#共享工作台与红隼回归测试)
+[备份与恢复存档](#备份与恢复存档) · [编排动作](#动作试玩) · [试飞与对战](#第三人称驾驶与单人战斗) · [构建完整机库](#构建和发布机库) · [运行回归测试](#共享工作台与红隼回归测试)
 
 ## 机库
 
-六台机体的设计高度均为 160 mm。点击机体名称查看装配数据或建模笔记。
+四台机体的设计高度均为 160 mm。点击机体名称查看装配数据或建模笔记。
 
 | 机体 | 涂装组 | 值得一试 | 设定图 |
 | --- | ---: | --- | --- |
 | [KX-07 红隼](#首台机体-kx-07-红隼) | 96 | 对照基准图，拆看肩甲顶盖、前板和内框。 | [初始设定](models/KX-07/KX-07-Concept.jpg) |
 | [DS-02 澜鲸](models/DS-02/notes.md) | 126 | 转到背面，分别调整双推进器的转向和喷口瓣甲的开合。 | [第三版](models/DS-02/concept.jpg) |
-| [GL-03 镇岳](models/GL-03/notes.md) | 110 | 给胸前三峰山纹上色，再拆看背后铜镜的乳钉和碧玉镜钮。 | [陶釉](models/GL-03/concept.jpg) |
-| [QF-04 青钛剑仙](models/QF-04/notes.md) | 127 | 分别涂装云弧胸甲和内外襟，查看腰间的双股束绳、碧玉环与山水纹。 | [02B 定稿](models/QF-04/master-02B.png) · [三视图](models/QF-04/concept.png) |
 | [AY-05 岚翎](models/AY-05/notes.md) | 169 | 在「背包」里选取十二片羽翼和白色羽尖，观察展翼时的联动。翼展 275.59 mm。 | [03 定稿](models/AY-05/concept.png) |
 | [SF-06 绯曜](models/SF-06/notes.md) | 171 | 分别涂装日轮聚光镜和铜环，观察霞光晶片随上下翼收展。翼展 262.50 mm。 | [01A 定稿](models/SF-06/concept.png) |
 
@@ -72,7 +70,7 @@ node source/mech.mjs build AY-05 --test
 
 构建成功后，打开 `artifacts/AY-05/latest/MECHAIDOLL.html`，在地址末尾加上 `#motion?clip=fly` 即可观看岚翎展翼。要对照模型与概念图的轮廓，先运行 `npm --prefix source/compare ci`，再给构建命令加上 `--compare`。
 
-在[六机合站版](#构建和发布机库)中，点击工作台左上方的「机库」即可切换机体。新页面会恢复该机体的涂装。视角、选件、拆解进度与撤销历史只在当前页面保留。
+在[合站版](#构建和发布机库)中，点击工作台左上方的「机库」即可切换机体。新页面会恢复该机体的涂装。视角、选件、拆解进度与撤销历史只在当前页面保留。
 
 ## 选择与开发风格
 
@@ -87,8 +85,8 @@ node source/mech.mjs build AY-05 --test
 | --- | --- | --- |
 | [棱甲](source/templates/styles/facet.json)（默认）<br>`facet` | 外扩肩线、分层装甲、平面切角 | 红隼、澜鲸、岚翎、绯曜 |
 | [流线](source/templates/styles/streamline.json)<br>`streamline` | 水滴形舱体、连续曲面、贴身肩甲 | 暂无 |
-| [陶釉](source/templates/styles/glaze.json)<br>`glaze` | 白瓷盖罐的圆肩与圈足、瓷白釉面、黄铜关节 | 镇岳 |
-| [青锋](source/templates/styles/qingfeng.json)<br>`qingfeng` | 青钛叠甲、霜银切边、后掠裙甲 | 青钛剑仙 |
+| [陶釉](source/templates/styles/glaze.json)<br>`glaze` | 白瓷盖罐的圆肩与圈足、瓷白釉面、黄铜关节 | 暂无 |
+| [青锋](source/templates/styles/qingfeng.json)<br>`qingfeng` | 青钛叠甲、霜银切边、后掠裙甲 | 暂无 |
 | [藏相](source/templates/styles/cangxiang.json)<br>`cangxiang` | 取形于中国神话，眉眼藏在承力梁下，肩翼或机身留出透空的轮廓 | 暂无 |
 
 ### 对比风格
@@ -181,7 +179,7 @@ MECHAIDOLL 首次打开时使用出厂设置，之后只自动读取本项目在
 
 在工作台点「战斗试玩」进入整备页，拖动机体可转动预览。选好机体后，点「试飞」进入穿环训练，也可以选择「射击练习」或「AI 对战」。在场内点右上角的返回箭头，或暂停后点「返回整备」，就能用当前机体切换模式。驾驶沿用工作台涂装，返回工作台时保留当前页面的选件与拆解进度。
 
-六机机库可在整备页直接换机，单机 `MECHAIDOLL.html` 只含本机。换机会加载另一台机体的页面，整备和对局数据不跨页面保存。静态站点用 `ay-05.html#battle` 直达岚翎整备页，单独构建时用 `index.html#battle`。旧的 `#flight` 链接仍可直接进入试飞，退出时回到工作台。
+完整机库可在整备页直接换机，单机 `MECHAIDOLL.html` 只含本机。换机会加载另一台机体的页面，整备和对局数据不跨页面保存。静态站点用 `ay-05.html#battle` 直达岚翎整备页，单独构建时用 `index.html#battle`。旧的 `#flight` 链接仍可直接进入试飞，退出时回到工作台。
 
 - **射击练习**　不限时。巡游、重卫和飞梭会移动、闪避和重生，练习时不会还击。右键锁定当前视角附近的目标，左键持续攻击。击破后用 Q 选择下一架。建筑能遮挡攻击，长时间失去视线会解除锁定。
 - **AI 对战**　90 秒内击败 12 架训练机，消耗完 3 次出击机会或超时判负。每击败 4 架，下一阶段敌机的攻击和重生压力都会提高。敌机蓄力时可横移或升空躲避。连续受击会失衡倒地，复起有短暂保护。4 秒内连续击破可加分，结算显示击败数、得分、用时和命中率。
@@ -193,8 +191,6 @@ MECHAIDOLL 首次打开时使用出厂设置，之后只自动读取本项目在
 | AY-05 岚翎 | 空中能耗低，爬升快 |
 | KX-07 红隼 | 远程装备回充时间短 |
 | DS-02 澜鲸 | 持续推进消耗低 |
-| GL-03 镇岳 | 耐久高，受击后较难倒地 |
-| QF-04 青钛剑仙 | 光刃突进距离和伤害提升 |
 | SF-06 绯曜 | 推进极速高，星脉连射容量大 |
 
 | 输入 | 动作 |
@@ -220,7 +216,7 @@ node --test source/flight*.test.mjs
 node source/flight-ui.test.cjs "$(realpath artifacts/AY-05/latest)"
 ```
 
-按下方「构建和发布机库」完成本次六机合站后，运行 `node source/battle-ui.test.cjs "$(realpath artifacts/hangar/latest)"` 核对六机出击、触控、胜负结算与返回工作台。截图在 `artifacts/flight-check-*/` 和 `artifacts/battle-check-*/`。
+按下方「构建和发布机库」完成本次合站后，运行 `node source/battle-ui.test.cjs "$(realpath artifacts/hangar/latest)"` 核对四台机体出击、触控、胜负结算与返回工作台。截图在 `artifacts/flight-check-*/` 和 `artifacts/battle-check-*/`。
 
 ## 动作试玩
 
@@ -234,7 +230,7 @@ node source/flight-ui.test.cjs "$(realpath artifacts/AY-05/latest)"
 - **保存与迁移**　草稿和最多 12 组收藏按机体自动存入本机浏览器，独立于涂装。用「备份全部」跨设备保留草稿与收藏。导入备份会替换当前内容，可撤销。单个动作 JSON 和 BVH 追加到草稿，文件上限 4 MB。跨机体按腿长换算位移。BVH 按常见英文骨名映射相对首帧的局部旋转，抽取最多 32 帧，不导入根位移。
 - **导出和返回**　顶部「导出」可保存 PNG、当前姿势的静态 GLB，或将选中的预设及其叠加动作、自编序列导出为动画 GLB。动画记录机体和连杆随时间的变换。道具、声音、镜头、路面和实时驾驶留在网页中。再次点「动作试玩」或按 Esc 回到工作台。
 
-六台机体共用 14 个主关节、30 个主轴。运动计算从装配态和实际足部网格出发，按可用的腿长求解落脚点。质量和惯性由几何与材料估算。装甲限位使用简化包围盒，极端姿势仍可能相交。跨机体导入或叠加后应复查接触和间隙。
+四台机体共用 14 个主关节、30 个主轴。运动计算从装配态和实际足部网格出发，按可用的腿长求解落脚点。质量和惯性由几何与材料估算。装甲限位使用简化包围盒，极端姿势仍可能相交。跨机体导入或叠加后应复查接触和间隙。
 
 `node source/mech.mjs build KX-07 --test` 生成动作检查图 `checks/motion.png`。橙色编号提示需目视复核的零件组合。按 `checks/motion-review.json` 中的动作和进度定位，例如 `#motion?clip=sit&t=0.65&view=side`。这些检查文件仅保留在本地。
 
@@ -303,15 +299,11 @@ npm --prefix source/compare ci
 node source/mech.mjs build KX-07 --test --compare
 node source/mech.mjs check DS-02
 node source/mech.mjs build DS-02 --test --compare
-node source/mech.mjs check GL-03
-node source/mech.mjs build GL-03 --test --compare
-node source/mech.mjs check QF-04
-node source/mech.mjs build QF-04 --test --compare
 node source/mech.mjs check AY-05
 node source/mech.mjs build AY-05 --test --compare
 node source/mech.mjs check SF-06
 node source/mech.mjs build SF-06 --test --compare
-node source/hangar.mjs "$(realpath artifacts/KX-07/latest)" "$(realpath artifacts/DS-02/latest)" "$(realpath artifacts/GL-03/latest)" "$(realpath artifacts/QF-04/latest)" "$(realpath artifacts/AY-05/latest)" "$(realpath artifacts/SF-06/latest)"
+node source/hangar.mjs "$(realpath artifacts/KX-07/latest)" "$(realpath artifacts/DS-02/latest)" "$(realpath artifacts/AY-05/latest)" "$(realpath artifacts/SF-06/latest)"
 release="$(realpath artifacts/hangar/latest)"
 node source/test-hangar.mjs "$release"
 ```
@@ -335,5 +327,5 @@ MECHAIDOLL 把 Mecha、AI、Idol 和 Doll 四个词拼在一起。中文名「�
 ## 授权范围
 
 - 项目自有代码（含各机体的 JavaScript 建模脚本）、配置、技能、提示词和文档采用 [MIT](LICENSE)。[轮廓对照工具](source/compare/LICENSE)保留 ISC 许可。
-- 六台示例机体的美术造型、模型、图纸、尺寸表、设定图、预览图和演示视频采用 [CC BY 4.0](ASSETS.md)。分享或改编这些素材时，请署名 **vv4k3r**，附上许可链接，保留相关声明并说明所作修改。
+- 四台示例机体的美术造型、模型、图纸、尺寸表、设定图、预览图和演示视频采用 [CC BY 4.0](ASSETS.md)。分享或改编这些素材时，请署名 **vv4k3r**，附上许可链接，保留相关声明并说明所作修改。
 - 素材来源、依赖与随包许可证见[第三方许可说明](THIRD_PARTY_NOTICES.md)。

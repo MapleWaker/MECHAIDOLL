@@ -82,7 +82,7 @@ async function exercise(browser, mobile) {
   const fixture = mechanisms[id]
   const channels = await page.locator('#mechanismPick option').evaluateAll(options => options.map(o => o.value))
   if (fixture) assert.deepEqual(channels, Object.keys(fixture.rest))
-  if (['KX-07','GL-03','QF-04'].includes(id)) assert.deepEqual(channels, [])
+  if (id==='KX-07') assert.deepEqual(channels, [])
   assert.equal(await page.locator('#mechanismTools').evaluate(el => el.hidden), !channels.length)
   assert.equal(await page.locator('#clipList button').count(), channels.length ? 39 : 38)
   if (fixture) {

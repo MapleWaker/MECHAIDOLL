@@ -10,8 +10,8 @@ function run(s,seconds,inputs){
   for(let i=0;i<Math.round(seconds/step);i++)tick(s,inputs)
 }
 
-test('六机数值、装甲与轻量组件影响实际驾驶，整备时不计时',()=>{
-  assert.equal(Object.keys(machines).length,6)
+test('机体数值、装甲与轻量组件影响实际驾驶，整备时不计时',()=>{
+  assert.deepEqual(Object.keys(machines).sort(),['AY-05','DS-02','KX-07','SF-06'])
   for(const id of Object.keys(machines)){
     const base=pilot(1,true,id),light=sortie({id,mod:1}),armored=sortie({id,mod:2},false,true)
     assert.equal(armored.battle.hp,base.battle.hp+40)
@@ -77,14 +77,11 @@ test('耗尽后在后台自动回充，切换不会跳过回充',()=>{
   assert.equal(a.refill,0)
 })
 
-test('青钛剑仙能从更远处突进，横斩多目标只计一次命中',()=>{
-  for(const id of ['AY-05','QF-04']){
-    const s=pilot(2,true,id),b=s.battle
-    tick(s,{lock:true,fire:true})
-    run(s,.55)
-    assert.equal(b.kills,id==='QF-04'?1:0)
-    if(id==='QF-04')assert.ok(s.z<134&&s.energy<100)
-  }
+test('锁定远处目标仍受距离限制，横斩多目标只计一次命中',()=>{
+  const far=pilot(2)
+  tick(far,{lock:true,fire:true})
+  run(far,.55)
+  assert.equal(far.battle.kills,0)
   const s=pilot(2),b=s.battle
   b.bots.forEach((bot,i)=>Object.assign(bot,{x:i-1,z:144,y:3,stun:1,hp:60}))
   tick(s,{fire:true})

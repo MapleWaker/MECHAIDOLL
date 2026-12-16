@@ -3,8 +3,6 @@ export const machines={
   'AY-05':{role:'空中机动',trait:'空中消耗更低，适合长时间悬停',hp:105,speed:52,lift:20,air:.59,slot:0},
   'KX-07':{role:'均衡突击',trait:'远程装备回充时间缩短 25%',hp:130,speed:48,lift:17,reload:.75,slot:0},
   'DS-02':{role:'重装巡航',trait:'双推进器持续推进消耗降低 40%',hp:160,speed:41,lift:15,drain:.6,slot:1},
-  'GL-03':{role:'阵地守卫',trait:'装甲最厚，受击后更难倒地',hp:195,speed:36,lift:13,poise:5,slot:0},
-  'QF-04':{role:'近战突进',trait:'光刃突进更远，斩击伤害提高 40%',hp:125,speed:50,lift:17,blade:1.4,slot:2},
   'SF-06':{role:'高速游击',trait:'推进极速最高，脉冲弹匣容量增加 50%',hp:95,speed:58,lift:19,clip:1.5,slot:1}
 }
 export const gear=[

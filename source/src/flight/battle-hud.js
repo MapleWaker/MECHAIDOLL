@@ -197,6 +197,6 @@ function indicators(panel){
     hurt.style.opacity=b.hit
     hurt.style.setProperty('--angle',((b.incoming||0)-s.yaw)+'rad')
     write(message,b.respawn?'重新出击　'+Math.ceil(b.respawn):b.stun?'失衡 · 恢复中':b.invuln>.3?'保护中':b.killMark?(b.chain>1?b.chain+' 连击':'击破')+'　+'+b.bonus:b.miss?'未发现目标':'')
-    write($('.stateTag'),selected?b.hidden?'目标被遮挡':b.slot===2&&Math.hypot(s.x-selected.x,s.z-selected.z)>(s.tune.blade?24:19)?'靠近目标后突进':'已锁定　·　Q 切换':'自由瞄准　·　右键锁定')
+    write($('.stateTag'),selected?b.hidden?'目标被遮挡':b.slot===2&&Math.hypot(s.x-selected.x,s.z-selected.z)>19?'靠近目标后突进':'已锁定　·　Q 切换':'自由瞄准　·　右键锁定')
   }
 }

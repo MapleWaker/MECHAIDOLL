@@ -217,7 +217,7 @@ async function check(browser, mobile) {
     assert.equal(nodes.length, count)
     const ids = await page.locator('#detailList option').evaluateAll(options => options.map(o => o.value))
     assert.deepEqual(nodes.map(n => n.extras.id).sort(), ids.sort())
-    // 青钛剑仙的右臂已屈肘结诀，通用基准取左臂。红隼仍对两臂逐一核验。
+    // 通用基准取左臂，红隼对两臂逐一核验。
     // 自动绑定只写入本次构建的检查目录。源文件里始终保留 'auto'。
     const metadata = url.startsWith('file:') && fileURLToPath(new URL('checks/machine.json', url))
     const spec = machine === 'KX-07' ? null : require(metadata && fs.existsSync(metadata)

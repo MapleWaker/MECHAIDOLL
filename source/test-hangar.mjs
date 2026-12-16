@@ -153,8 +153,8 @@ async function check(browser, dist, {machines, sha256}, base, screenshots, mobil
     await page.locator('#stylePanel[open]').waitFor()
     assert.equal(await select.inputValue(), m.style)
     const original = await styleModel(m)
-    // 从青钛剑仙切到棱甲时，先看红隼，再选澜鲸。小型机库只核对实际收录的机体。
-    const tour = m === (machines.find(item => item.id === 'QF-04') || machines.at(-1))
+    // 末台机体额外验证同风格换机和跨风格浏览。
+    const tour = m === machines.at(-1)
     if (tour) {
       await select.selectOption('facet')
       await styleModel(m)

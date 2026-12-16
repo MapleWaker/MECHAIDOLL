@@ -15,7 +15,7 @@ A few blocks of color can give a sprite a distinctive silhouette. In 3D, armor p
   <strong>AY-05 Galeplume</strong> · <a href="models/AY-05/AY-05-demo.mp4?raw=true">Watch the full demo</a> · 27.5 s · 1080p60 · MP4
 </p>
 
-Start with one of the six included designs, or use the [`$mechaidoll` skill](.agents/skills/mechaidoll/SKILL.md) to explore concepts for your own. Once you choose a concept, define its parts and joints in JavaScript and test how they move in the Three.js workbench.
+Start with one of the four included designs, or use the [`$mechaidoll` skill](.agents/skills/mechaidoll/SKILL.md) to explore concepts for your own. Once you choose a concept, define its parts and joints in JavaScript and test how they move in the Three.js workbench.
 
 > [!TIP]
 > For better results when designing a new mecha, we recommend **Astra6.3 + nano banana3**. You can explore the included models offline without an AI account or API key.
@@ -55,14 +55,12 @@ MECHAIDOLL saves paint and motion separately for each model in your browser. It 
 
 [Back up and restore your work](README.zh-CN.md#备份与恢复存档) · [Edit and export animations](README.zh-CN.md#动作试玩) · [Try flight training](README.zh-CN.md#第三人称驾驶与单人战斗)
 
-## Explore the six mecha
+## Explore the four mecha
 
 | Model | Paint groups | Details to explore |
 | --- | ---: | --- |
 | [KX-07 Kestrel](models/KX-07) | 96 | Compare the shoulder plates with the assembly drawing. |
 | [DS-02 Cetus](models/DS-02/notes.md) | 126 | Tilt the twin thrusters and open the nozzle petals. |
-| [GL-03 Zhenyue](models/GL-03/notes.md) | 110 | Repaint the three peaks on the chest seal or the jade knob on the bronze mirror. |
-| [QF-04 Jianxian](models/QF-04/notes.md) | 127 | Inspect the layered chest plates and the braided waist cords. |
 | [AY-05 Galeplume](models/AY-05/notes.md) | 169 | Watch the twelve wing feathers sweep back in sequence. |
 | [SF-06 Solflare](models/SF-06/notes.md) | 171 | Fold the upper and lower wings and inspect the crystal inserts. |
 
@@ -111,5 +109,5 @@ The original mecha series is called **AIDA** (矮达, "EYE-dah"). The name is a 
 ## Licenses
 
 - [MIT](LICENSE) covers the project's code, including the JavaScript that builds each mecha, configuration files, skill, prompts, and documentation. The [comparison tool](source/compare/LICENSE) retains its ISC license.
-- [CC BY 4.0](ASSETS.md) covers the six example designs and their models, drawings, parts tables, concept art, previews, and demo video. When sharing or adapting these assets, credit **vv4k3r**, link to the license, retain the notices, and describe any changes.
+- [CC BY 4.0](ASSETS.md) covers the four example designs and their models, drawings, parts tables, concept art, previews, and demo video. When sharing or adapting these assets, credit **vv4k3r**, link to the license, retain the notices, and describe any changes.
 - [Third-party notices](THIRD_PARTY_NOTICES.md) list asset sources and dependency licenses.

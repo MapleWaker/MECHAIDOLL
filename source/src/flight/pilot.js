@@ -63,7 +63,7 @@ function airborne({forward,right,turn,speed,power,hover,lift,dive},breath){
   return p
 }
 
-// QF-04's bent right arm is already making a gesture in the assembled model.
+// Keep the right arm free when the resting pose already has that hand raised.
 export function gripSide(){
   const {wristR,elbowR}=profile.points
   return wristR.y>elbowR.y?'L':'R'

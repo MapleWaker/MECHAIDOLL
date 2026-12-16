@@ -11,7 +11,7 @@ export function training(st,parts,stage,prepare,restore){
   const {panel,combat,audio}=interfaceFor(stage)
   const $=q=>panel.querySelector(q)
   const canvas=st.renderer.domElement,anchor=canvas.nextSibling
-  const config={id:spec.id,mod:0,accent:accents[0],slot:machines[spec.id].slot,rotation:spec.id==='QF-04'?.45:-.45}
+  const config={id:spec.id,mod:0,accent:accents[0],slot:machines[spec.id].slot,rotation:-.45}
   const screen=battleHUD(panel,config,{start,close})
   const input=controls(panel,{pause,restart})
   const hud=instruments(panel)
